@@ -318,6 +318,67 @@
     .go-box { background: #331e0f; border: 2px solid #9e6b33; border-radius: 10px; padding: 8px; }
     .go-lbl { font-size: 11px; color: #d6b889; }
     .go-val { font-size: 20px; font-weight: 800; color: #fff6e0; }
+
+    /* Resource plaque (Madeira / Ouro) */
+    #resPlaque {
+      display: inline-flex; align-items: center; gap: 10px; padding: 3px 10px;
+      font-size: 12px; font-weight: 800; color: #fff4d2;
+      width: fit-content;
+    }
+    #resPlaque .r-wood { color: #e8b87d; }
+    #resPlaque .r-gold { color: #ffe061; }
+
+    /* Floating Build Bar above hotbar */
+    #buildBar {
+      display: none; position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%);
+      z-index: 12; padding: 6px 8px; gap: 6px; align-items: center;
+      background: rgba(66, 38, 19, 0.96); border: 3px solid #f5c247; border-radius: 14px;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.5);
+    }
+    #buildBar.open { display: flex; }
+    .build-btn {
+      padding: 5px 9px; border-radius: 10px; cursor: pointer;
+      background: #3d2414; border: 2px solid #a87033; color: #fff6e0;
+      font-size: 11px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 1px;
+      min-width: 78px;
+    }
+    .build-btn.sel { background: #734f24; border-color: #ffe061; box-shadow: 0 0 0 2px rgba(255,224,97,0.45); }
+    .build-btn .b-cost { font-size: 10px; color: #ffd97d; font-weight: 700; }
+
+    /* NPC Trade Modal */
+    .trade-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .trade-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-radius: 12px;
+      background: #3b2212; border: 2px solid #a87033; color: #fff6e0;
+    }
+    .trade-row .t-info { display: flex; flex-direction: column; gap: 2px; }
+    .trade-row .t-name { font-size: 14px; font-weight: 800; color: #ffe061; }
+    .trade-row .t-desc { font-size: 11px; color: #ead09e; }
+    .trade-row .gold-btn { padding: 7px 12px; font-size: 12px; white-space: nowrap; }
+
+    /* Expanded World Map */
+    #mapCanvas {
+      border-radius: 50%; border: 4px solid #f5c64c; background: #57913d;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55); margin: 0 auto; display: block;
+      max-width: 90vw; max-height: 60vh;
+    }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; font-size: 11px; color: #f2e6cb; }
+    .map-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+    /* Expanded Inventory Modal */
+    .inv-sec { font-size: 12px; font-weight: 800; color: #ffe061; text-align: left; margin-top: 4px; }
+    .inv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 560px) { .inv-grid { grid-template-columns: repeat(2, 1fr); } }
+    .inv-card {
+      padding: 8px 6px; border-radius: 12px; cursor: pointer;
+      background: #3b2212; border: 2px solid #a87033; color: #fff6e0;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700;
+    }
+    .inv-card img { width: 38px; height: 38px; object-fit: contain; }
+    .inv-card.locked { opacity: 0.38; cursor: default; filter: grayscale(0.8); }
+    .inv-card.equipped { background: #734f24; border: 3px solid #ffe061; }
+    .inv-card .ic-sub { font-size: 10px; color: #ffd97d; }
   </style>
 </head>
 <body>
@@ -337,6 +398,10 @@
           <span id="hudLv" class="lv-num">Nv 1</span>
           <div class="xp-track"><div id="xpFill" class="xp-fill"></div></div>
           <span id="hudScore">0 pts</span>
+        </div>
+        <div id="resPlaque" class="wood-panel">
+          <span class="r-wood">Madeira: <span id="hudWood">8</span></span>
+          <span class="r-gold">Ouro: <span id="hudGold">15</span></span>
         </div>
         <div id="turboWrap" class="turbo-plaque">
           <span>TURBO</span>
@@ -359,8 +424,11 @@
 
     <!-- Top-Right Minimap & Buttons -->
     <div id="hudTR">
-      <canvas id="minimapCanvas" width="148" height="148"></canvas>
+      <canvas id="minimapCanvas" width="148" height="148" title="Abrir Mapa (V)" style="cursor:pointer"></canvas>
       <div class="tr-btns">
+        <button id="btnInv" class="mini-btn" type="button" title="Inventário (C)">Inventário</button>
+        <button id="btnBuild" class="mini-btn" type="button" title="Construir (B)">Construir</button>
+        <button id="btnMap" class="mini-btn" type="button" title="Mapa (V)">Mapa</button>
         <button id="btnAuto" class="mini-btn" type="button">Auto</button>
         <button id="btnMute" class="mini-btn" type="button">Som</button>
         <button id="btnPause" class="mini-btn" type="button">Pausa</button>
@@ -490,6 +558,61 @@
         <div id="goBest" style="font-size:14px;color:#fae8c8">Recorde: 0 pts</div>
         <div id="goNewRec" style="display:none;font-size:15px;font-weight:800;color:#ffe64d">NOVO RECORDE!</div>
         <button id="btnRetry" class="gold-btn" style="padding:13px;font-size:16px" type="button">JOGAR DE NOVO (A / Start)</button>
+      </div>
+    </div>
+
+    <!-- Floating Build Bar (B) -->
+    <div id="buildBar">
+      <button class="build-btn sel" data-b="fence" type="button"><span>[5] Cerca</span><span class="b-cost">2 Madeira</span></button>
+      <button class="build-btn" data-b="lantern" type="button"><span>[6] Lanterna</span><span class="b-cost">3 Madeira</span></button>
+      <button class="build-btn" data-b="turret" type="button"><span>[7] Torreta</span><span class="b-cost">5 Mad • 8 Ouro</span></button>
+      <button class="build-btn" data-b="hut" type="button"><span>[8] Cabana</span><span class="b-cost">8 Mad • 12 Ouro</span></button>
+      <button id="btnBuildClose" class="mini-btn" type="button">X</button>
+    </div>
+
+    <!-- NPC Trade Overlay (E) -->
+    <div id="ovTrade" class="overlay hidden">
+      <div class="modal" style="max-width:460px">
+        <h2 id="tradeTitle">Comerciante</h2>
+        <p id="tradeSub">Escolha uma troca abaixo:</p>
+        <div id="tradeRes" style="font-size:13px;font-weight:800;color:#ffe061">Madeira: 8 • Ouro: 15</div>
+        <div id="tradeList" class="trade-list"></div>
+        <button id="btnTradeClose" class="mini-btn" style="padding:9px;font-size:13px" type="button">Fechar (E / Esc)</button>
+      </div>
+    </div>
+
+    <!-- Expanded World Map Overlay (V) -->
+    <div id="ovMap" class="overlay hidden">
+      <div class="modal" style="max-width:500px">
+        <h2>Mapa do Mundo Infinito</h2>
+        <canvas id="mapCanvas" width="380" height="380"></canvas>
+        <div class="map-legend">
+          <span><i class="map-dot" style="background:#fa3d33"></i>J1</span>
+          <span><i class="map-dot" style="background:#47ccff"></i>J2</span>
+          <span><i class="map-dot" style="background:#ff66d9"></i>J3</span>
+          <span><i class="map-dot" style="background:#ffd43b"></i>NPCs</span>
+          <span><i class="map-dot" style="background:#e8b87d"></i>Construções</span>
+          <span><i class="map-dot" style="background:#f59f00"></i>Bosque</span>
+          <span><i class="map-dot" style="background:#b197fc"></i>Lavanda</span>
+          <span><i class="map-dot" style="background:#40b5e6"></i>Lagoa</span>
+        </div>
+        <button id="btnMapClose" class="gold-btn" style="padding:10px" type="button">Fechar Mapa (V / Esc)</button>
+      </div>
+    </div>
+
+    <!-- Expanded Inventory Overlay (C) -->
+    <div id="ovInv" class="overlay hidden">
+      <div class="modal" style="max-width:560px">
+        <h2>Inventário da Vila</h2>
+        <div id="invRes" style="font-size:13px;font-weight:800;color:#ffe061">Madeira: 8 • Ouro: 15</div>
+        <div class="inv-sec">Armas (clique para equipar no J1)</div>
+        <div id="invWeapons" class="inv-grid"></div>
+        <div class="inv-sec">Itens e Chaves</div>
+        <div id="invItems" class="inv-grid"></div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button id="btnInvBuild" class="gold-btn" style="padding:9px 16px;font-size:13px" type="button">Ir Construir (B)</button>
+          <button id="btnInvClose" class="mini-btn" style="padding:9px 16px;font-size:13px" type="button">Fechar (C / Esc)</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1265,6 +1388,44 @@
       let unlockedWeapons = [true, false, false, false, true, true, true];
       let breadCount = 1, potionCount = 1;
       let invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
+      let wood = 8, gold = 15;
+      let buildMode = false, buildType = 'fence';
+      let activeNpc = null;
+      let builds = [];
+      const BUILD_DEFS = {
+        fence: { name: 'Cerca', wood: 2, gold: 0, r: 24, hp: 140 },
+        lantern: { name: 'Lanterna', wood: 3, gold: 0, r: 16, hp: 110, healT: 0 },
+        turret: { name: 'Torreta', wood: 5, gold: 8, r: 22, hp: 180, cd: 0.4 },
+        hut: { name: 'Cabana', wood: 8, gold: 12, r: 52, hp: 320 }
+      };
+      const npcs = [
+        {
+          id: 'mimi', name: 'Dona Mimi (Padeira)', init: 'M', x: MARKET_POS.x + 56, y: MARKET_POS.y + 84,
+          col: '#ffd43b', scarf: '#f08c00',
+          trades: [
+            { title: '1 Pão Quentinho', desc: 'Cura +2 corações no uso', costTxt: '10 Ouro', gold: 10, wood: 0, run: () => { breadCount++; sfx.heal(); } },
+            { title: '1 Poção Azul', desc: 'Modo Turbo por 10s', costTxt: '15 Ouro', gold: 15, wood: 0, run: () => { potionCount++; sfx.key(); } },
+            { title: 'Pacote de Madeira', desc: '+6 Madeira para construir', costTxt: '16 Ouro', gold: 16, wood: 0, run: () => { wood += 6; sfx.key(); } }
+          ]
+        },
+        {
+          id: 'bento', name: 'Seu Bento (Construtor)', init: 'B', x: HOME_POS.x - 108, y: HOME_POS.y + 102,
+          col: '#ff922b', scarf: '#e8590c',
+          trades: [
+            { title: 'Tábuas da Vila', desc: '+8 Madeira para cercas/torretas', costTxt: '14 Ouro', gold: 14, wood: 0, run: () => { wood += 8; sfx.key(); } },
+            { title: 'Torreta da Casa', desc: 'Melhora a defesa da casa principal', costTxt: '12 Madeira', gold: 0, wood: 12, run: () => { houseTurretLv++; sfx.chest(); } },
+            { title: 'Ferramentas Douradas', desc: '+20% Dano do time inteiro', costTxt: '25 Ouro', gold: 25, wood: 0, run: () => { dmgMult *= 1.20; sfx.levelup(); } }
+          ]
+        },
+        {
+          id: 'tita', name: 'Tita (Exploradora)', init: 'T', x: BLUE_POS.x - 36, y: BLUE_POS.y + 92,
+          col: '#b197fc', scarf: '#7048e8',
+          trades: [
+            { title: 'Trocar Madeira por Ouro', desc: 'Vende 6 Madeira por 12 Ouro', costTxt: '6 Madeira', gold: 0, wood: 6, run: () => { gold += 12; sfx.key(); } },
+            { title: 'Chave Colorida', desc: 'Recebe a próxima chave necessária', costTxt: '28 Ouro', gold: 28, wood: 0, run: () => { const k = nextNeededKey(); invKeys[k] = (invKeys[k] || 0) + 1; sfx.chest(); showToast('Chave ' + k + ' obtida!', '', 2.2); } }
+          ]
+        }
+      ];
       let houseTurretLv = 0, houseTurretCd = 0.6;
       let melonTimer = 0, melonOwner = 0, melonCd = 0.6;
 
@@ -1287,6 +1448,12 @@
       const ovPause = document.getElementById('ovPause');
       const ovLevelUp = document.getElementById('ovLevelUp');
       const ovGameOver = document.getElementById('ovGameOver');
+      const ovTrade = document.getElementById('ovTrade');
+      const ovMap = document.getElementById('ovMap');
+      const ovInv = document.getElementById('ovInv');
+      const buildBar = document.getElementById('buildBar');
+      const mapCanvas = document.getElementById('mapCanvas');
+      const mapCtx = mapCanvas.getContext('2d');
       const btn1P = document.getElementById('btn1P');
       const btn2P = document.getElementById('btn2P');
       const btn3P = document.getElementById('btn3P');
@@ -1300,8 +1467,13 @@
         ovPause.classList.toggle('hidden', m !== 'paused');
         ovLevelUp.classList.toggle('hidden', m !== 'levelup');
         ovGameOver.classList.toggle('hidden', m !== 'gameover');
+        ovTrade.classList.toggle('hidden', m !== 'trade');
+        ovMap.classList.toggle('hidden', m !== 'map');
+        ovInv.classList.toggle('hidden', m !== 'inv');
         touchJoyEl.classList.toggle('playing', m === 'playing');
         if (m !== 'playing') { mouse.down = false; touchAtkHeld = false; touchJoy.active = false; touchJoy.dx = 0; touchJoy.dy = 0; touchKnobEl.style.transform = ''; }
+        if (m === 'map') renderBigMap();
+        if (m === 'inv') renderInv();
       }
 
       function setTitleSel(idx) {
@@ -1445,6 +1617,8 @@
         unlockedWeapons = [true, false, false, false, true, true, true];
         breadCount = 1; potionCount = 1;
         invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
+        wood = 8; gold = 15; builds = []; buildMode = false; lastBiomeToast = '';
+        buildBar.classList.remove('open');
         houseTurretLv = 0; houseTurretCd = 0.6;
         melonTimer = 0; melonOwner = 0;
 
@@ -1877,13 +2051,17 @@
         burst(e.x, e.y - 30, e.scol, e.boss ? 22 : 12, e.boss ? 220 : 150);
         if (e.boss) {
           addShake(10, 0.4);
-          showToast('REI ABACAXI DERROTADO!', '+' + e.pts + ' pontos e tesouros!', 3.0);
+          gold += 18; wood += 8;
+          showToast('REI ABACAXI DERROTADO!', '+' + e.pts + ' pts, +18 Ouro e +8 Madeira!', 3.0);
           for (let k = 0; k < 5; k++) { const a = Math.PI * 2 * k / 5; spawnDrop(e.x + Math.cos(a) * 34, e.y + Math.sin(a) * 34, 'xp', 32); }
           spawnDrop(e.x - 24, e.y + 14, 'bread');
           spawnDrop(e.x + 24, e.y + 14, 'potion');
           spawnDrop(e.x, e.y, 'key', 0, nextNeededKey());
         } else {
           spawnDrop(e.x, e.y, 'xp', e.xp);
+          gold += 2;
+          if (Math.random() < 0.38) { wood += 1; addFloat(e.x, e.y - 52, '+1 Madeira', '#e8b87d'); }
+          else addFloat(e.x, e.y - 52, '+2 Ouro', '#ffe061');
           const r = Math.random();
           if (!firstKeyDropped && kills >= 4) { firstKeyDropped = true; spawnDrop(e.x + 18, e.y + 8, 'key', 0, nextNeededKey()); }
           else if (r < 0.09) spawnDrop(e.x + 16, e.y + 8, 'key', 0, nextNeededKey());
@@ -2316,6 +2494,43 @@
               const d = Math.hypot(tgt.x - HOME_POS.x, tgt.y - (HOME_POS.y - 70)) || 1;
               houseTurretCd = Math.max(0.35, 1.15 - houseTurretLv * 0.14);
               projectiles.push({ player: true, x: HOME_POS.x, y: HOME_POS.y - 70, vx: ((tgt.x - HOME_POS.x) / d) * 560, vy: ((tgt.y - (HOME_POS.y - 70)) / d) * 560, r: 8, dmg: 22 + houseTurretLv * 10, kb: 110, life: 1.1, col: '#ffe64d', kind: 'orb' });
+            }
+          }
+        }
+
+        // Player-built structures update (turrets, lanterns, enemy barrier)
+        for (const bl of builds) {
+          if (bl.type === 'turret') {
+            bl.cd = (bl.cd || 0) - dt;
+            if (bl.cd <= 0) {
+              const tgt = nearestEnemy(bl.x, bl.y - 34, 380);
+              if (tgt) {
+                const d = Math.hypot(tgt.x - bl.x, (tgt.y - 24) - (bl.y - 34)) || 1;
+                bl.cd = 0.72;
+                projectiles.push({ player: true, x: bl.x, y: bl.y - 34, vx: ((tgt.x - bl.x) / d) * 580, vy: (((tgt.y - 24) - (bl.y - 34)) / d) * 580, r: 8, dmg: 26 * dmgMult, kb: 120, life: 0.9, col: '#ffe047', kind: 'orb' });
+              }
+            }
+          } else if (bl.type === 'lantern') {
+            bl.healT = (bl.healT || 0) + dt;
+            if (bl.healT >= 8) {
+              const near = players.find(pl => !pl.downed && pl.hp < pl.maxHp && Math.hypot(pl.x - bl.x, pl.y - bl.y) < 130);
+              if (near) {
+                bl.healT = 0;
+                near.hp = Math.min(near.maxHp, near.hp + 1);
+                sfx.heal();
+                addFloat(near.x, near.y - 68, '+1 ❤ Luz', '#ffe066');
+              } else bl.healT = 6;
+            }
+          }
+          // Block enemies softly on fences and huts
+          if (bl.type === 'fence' || bl.type === 'hut') {
+            for (const e of enemies) {
+              const dx = e.x - bl.x, dy = e.y - bl.y, d = Math.hypot(dx, dy);
+              const mr = bl.r + e.r;
+              if (d > 0.1 && d < mr) {
+                e.x = bl.x + (dx / d) * mr;
+                e.y = bl.y + (dy / d) * mr;
+              }
             }
           }
         }
@@ -3102,6 +3317,70 @@
             }});
           }
         }
+        // Friendly Merchant NPCs
+        for (const n of npcs) {
+          if (Math.abs(n.x - cam.x) > halfVW + 120 || Math.abs(n.y - cam.y) > halfVH + 140) continue;
+          list.push({ y: n.y, fn: () => {
+            const bob = Math.sin(simTime * 3.2 + n.x) * 2.5;
+            ctx.fillStyle = 'rgba(20,34,12,0.28)';
+            ctx.beginPath(); ctx.ellipse(n.x, n.y + 4, 28, 10, 0, 0, Math.PI * 2); ctx.fill();
+            // Highlight ring
+            ctx.strokeStyle = n.col; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.ellipse(n.x, n.y + 2, 30, 12, 0, 0, Math.PI * 2); ctx.stroke();
+            // Scarf / body accent
+            drawImgAnchored(imgs.capivara, n.x, n.y + 4 + bob, 0.36, 0.90, false);
+            ctx.fillStyle = n.scarf;
+            ctx.beginPath(); ctx.roundRect(n.x - 16, n.y - 36 + bob, 32, 9, 4); ctx.fill();
+            // Name badge
+            ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1f1208';
+            ctx.strokeText(n.name, n.x, n.y - 78 + bob);
+            ctx.fillStyle = n.col;
+            ctx.fillText(n.name, n.x, n.y - 78 + bob);
+            // [E] Trocar prompt when any player is close
+            if (players.some(pl => !pl.downed && Math.hypot(pl.x - n.x, pl.y - n.y) < 118)) {
+              ctx.fillStyle = 'rgba(54,30,14,0.92)'; ctx.strokeStyle = '#ffe061'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.roundRect(n.x - 42, n.y - 108 + bob, 84, 22, 7); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#ffe061'; ctx.font = 'bold 12px sans-serif';
+              ctx.fillText('[E] Trocar', n.x, n.y - 93 + bob);
+            }
+          }});
+        }
+        // Player-built structures
+        for (const bl of builds) {
+          if (Math.abs(bl.x - cam.x) > halfVW + 140 || Math.abs(bl.y - cam.y) > halfVH + 160) continue;
+          list.push({ y: bl.y, fn: () => {
+            if (bl.type === 'fence') {
+              ctx.fillStyle = 'rgba(18,32,10,0.28)';
+              ctx.beginPath(); ctx.ellipse(bl.x, bl.y + 4, 28, 9, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#52331f'; ctx.fillRect(bl.x - 24, bl.y - 26, 10, 30); ctx.fillRect(bl.x + 14, bl.y - 26, 10, 30);
+              ctx.fillStyle = '#a86f3b'; ctx.fillRect(bl.x - 22, bl.y - 24, 6, 26); ctx.fillRect(bl.x + 16, bl.y - 24, 6, 26);
+              ctx.fillStyle = '#52331f'; ctx.fillRect(bl.x - 26, bl.y - 22, 52, 8); ctx.fillRect(bl.x - 26, bl.y - 10, 52, 8);
+              ctx.fillStyle = '#c4864a'; ctx.fillRect(bl.x - 24, bl.y - 20, 48, 4); ctx.fillRect(bl.x - 24, bl.y - 8, 48, 4);
+            } else if (bl.type === 'lantern') {
+              ctx.fillStyle = 'rgba(18,32,10,0.26)';
+              ctx.beginPath(); ctx.ellipse(bl.x + 2, bl.y + 4, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
+              drawImgAnchored(imgs.prop_poste, bl.x, bl.y + 6, 0.50, 0.90, false);
+              const fl = 0.30 + Math.sin(simTime * 7 + bl.x) * 0.08;
+              const lg = ctx.createRadialGradient(bl.x + 18, bl.y - 38, 4, bl.x + 18, bl.y - 38, 110);
+              lg.addColorStop(0, `rgba(255,226,120,${fl})`);
+              lg.addColorStop(1, 'rgba(255,200,80,0)');
+              ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(bl.x + 18, bl.y - 38, 110, 0, Math.PI * 2); ctx.fill();
+            } else if (bl.type === 'turret') {
+              ctx.fillStyle = 'rgba(18,32,10,0.32)';
+              ctx.beginPath(); ctx.ellipse(bl.x, bl.y + 4, 24, 10, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#6b4226'; ctx.strokeStyle = '#3b1e0a'; ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.roundRect(bl.x - 16, bl.y - 30, 32, 32, 6); ctx.fill(); ctx.stroke();
+              const pulse = 10 + Math.sin(simTime * 8 + bl.x) * 2;
+              ctx.fillStyle = 'rgba(255,224,71,0.45)'; ctx.beginPath(); ctx.arc(bl.x, bl.y - 38, pulse + 5, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#ffe047'; ctx.strokeStyle = '#b57b00'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(bl.x, bl.y - 38, pulse * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else if (bl.type === 'hut') {
+              ctx.fillStyle = 'rgba(20,36,12,0.30)';
+              ctx.beginPath(); ctx.ellipse(bl.x, bl.y + 6, 56, 20, 0, 0, Math.PI * 2); ctx.fill();
+              drawImgAnchored(imgs.casa_azul, bl.x, bl.y + 28, 0.44, 0.88, false);
+            }
+          }});
+        }
         chests.forEach(ch => list.push({ y: ch.y, fn: () => {
           ctx.fillStyle = 'rgba(20,34,10,0.32)';
           ctx.beginPath(); ctx.ellipse(ch.x, ch.y + 4, 34, 12, 0, 0, Math.PI * 2); ctx.fill();
@@ -3279,6 +3558,25 @@
         }
         ctx.globalAlpha = 1;
 
+        // Build Mode translucent placement preview
+        if (buildMode && mode === 'playing') {
+          const def = BUILD_DEFS[buildType];
+          const wx = mouse.x ? cam.x + (mouse.x - viewW * 0.5) / cam.zoom : (players[0].x + Math.cos(players[0].angle) * 64);
+          const wy = mouse.y ? cam.y + (mouse.y - viewH * 0.5) / cam.zoom : (players[0].y + Math.sin(players[0].angle) * 64);
+          const canAfford = wood >= def.wood && gold >= def.gold;
+          ctx.save();
+          ctx.globalAlpha = 0.65;
+          ctx.fillStyle = canAfford ? 'rgba(115,255,115,0.28)' : 'rgba(255,80,80,0.32)';
+          ctx.strokeStyle = canAfford ? '#73ff73' : '#ff5555';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(wx, wy, def.r + 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.globalAlpha = 1; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1f1208'; ctx.lineWidth = 3;
+          ctx.strokeText(def.name + (canAfford ? ' (Clique / F)' : ' (Sem recurso)'), wx, wy - def.r - 12);
+          ctx.fillText(def.name + (canAfford ? ' (Clique / F)' : ' (Sem recurso)'), wx, wy - def.r - 12);
+          ctx.restore();
+        }
+
         ctx.restore();
 
         // Screen-space warm golden diagonal storybook sunbeams
@@ -3319,6 +3617,8 @@
         mctx.strokeStyle = '#3dade6'; mctx.lineWidth = 8;
         mctx.beginPath(); for(let i=0;i<18;i++){const rv=riverCenterAt(i/17); const [mx,my]=toM(rv.x,rv.y); i?mctx.lineTo(mx,my):mctx.moveTo(mx,my);} mctx.stroke();
         houses.forEach(ho => { const [mx,my]=toM(ho.pos.x,ho.pos.y); mctx.fillStyle='#472914'; mctx.fillRect(mx-6,my-5,12,10); mctx.fillStyle=ho.mapCol; mctx.fillRect(mx-4.5,my-3.5,9,7); });
+        builds.forEach(bl => { const [mx,my]=toM(bl.x,bl.y); mctx.fillStyle='#e8b87d'; mctx.fillRect(mx-2.5,my-2.5,5,5); });
+        npcs.forEach(n => { const [mx,my]=toM(n.x,n.y); mctx.fillStyle='#ffd43b'; mctx.beginPath(); mctx.arc(mx,my,3.4,0,Math.PI*2); mctx.fill(); });
         chests.forEach(ch => { if(ch.opened)return; const [mx,my]=toM(ch.x,ch.y); mctx.fillStyle='#331f0f'; mctx.beginPath(); mctx.arc(mx,my,4.5,0,Math.PI*2); mctx.fill(); mctx.fillStyle=ch.col; mctx.beginPath(); mctx.arc(mx,my,3.2,0,Math.PI*2); mctx.fill(); });
         drops.forEach(d => { if(d.kind!=='key')return; const [mx,my]=toM(d.x,d.y); mctx.fillStyle='#fff'; mctx.beginPath(); mctx.arc(mx,my,3.6,0,Math.PI*2); mctx.fill(); mctx.fillStyle=d.col; mctx.beginPath(); mctx.arc(mx,my,2.4,0,Math.PI*2); mctx.fill(); });
         enemies.forEach(e => { const [mx,my]=toM(e.x,e.y); mctx.fillStyle=e.boss?'#ffd92e':'#f23838'; mctx.beginPath(); mctx.arc(mx,my,e.boss?4.2:2.4,0,Math.PI*2); mctx.fill(); });
@@ -3346,6 +3646,134 @@
         });
       }
 
+      function renderBigMap() {
+        const w = mapCanvas.width, h = mapCanvas.height, c = w / 2, r = w * 0.47;
+        mapCtx.clearRect(0, 0, w, h);
+        const range = 2600;
+        const toB = (x, y) => {
+          let rx = (x - cam.x) / range, ry = (y - cam.y) / range;
+          const l = Math.hypot(rx, ry); if (l > 0.94) { rx = (rx / l) * 0.94; ry = (ry / l) * 0.94; }
+          return [c + rx * r, c + ry * r];
+        };
+        mapCtx.save();
+        mapCtx.beginPath(); mapCtx.arc(c, c, r, 0, Math.PI * 2); mapCtx.clip();
+        mapCtx.fillStyle = '#5c9640'; mapCtx.fillRect(0, 0, w, h);
+        // Infinite scenic biome circles
+        const nb = getNearbyInfBiomes(cam.x, cam.y, range, range);
+        for (const b of nb) {
+          const [mx, my] = toB(b.x, b.y);
+          const br = Math.max(10, (b.radius / range) * r);
+          const col = b.type === 'autumn' ? 'rgba(245,159,0,0.48)' : (b.type === 'lavender' ? 'rgba(177,151,252,0.48)' : (b.type === 'pond' ? 'rgba(64,181,230,0.62)' : 'rgba(218,184,122,0.58)'));
+          mapCtx.fillStyle = col;
+          mapCtx.beginPath(); mapCtx.arc(mx, my, br, 0, Math.PI * 2); mapCtx.fill();
+        }
+        // Roads & river
+        mapCtx.strokeStyle = '#e0b875'; mapCtx.lineWidth = 6; mapCtx.lineCap = 'round';
+        mapCtx.beginPath(); [[660,1260],[880,1145],[1220,1125],[1580,1290],[2040,1460]].forEach(([x,y],i)=>{const [mx,my]=toB(x,y); i?mapCtx.lineTo(mx,my):mapCtx.moveTo(mx,my);}); mapCtx.stroke();
+        mapCtx.strokeStyle = '#3dade6'; mapCtx.lineWidth = 7;
+        mapCtx.beginPath(); for(let i=0;i<18;i++){const rv=riverCenterAt(i/17); const [mx,my]=toB(rv.x,rv.y); i?mapCtx.lineTo(mx,my):mapCtx.moveTo(mx,my);} mapCtx.stroke();
+        // Houses, builds, chests, NPCs, enemies, players
+        houses.forEach(ho => { const [mx,my]=toB(ho.pos.x,ho.pos.y); mapCtx.fillStyle='#472914'; mapCtx.fillRect(mx-6,my-5,12,10); mapCtx.fillStyle=ho.mapCol; mapCtx.fillRect(mx-4.5,my-3.5,9,7); });
+        builds.forEach(bl => { const [mx,my]=toB(bl.x,bl.y); mapCtx.fillStyle='#e8b87d'; mapCtx.fillRect(mx-3,my-3,6,6); });
+        chests.forEach(ch => { if(ch.opened)return; const [mx,my]=toB(ch.x,ch.y); mapCtx.fillStyle=ch.col; mapCtx.strokeStyle='#241208'; mapCtx.lineWidth=1.5; mapCtx.beginPath(); mapCtx.arc(mx,my,4.5,0,Math.PI*2); mapCtx.fill(); mapCtx.stroke(); });
+        npcs.forEach(n => { const [mx,my]=toB(n.x,n.y); mapCtx.fillStyle='#ffd43b'; mapCtx.strokeStyle='#241208'; mapCtx.lineWidth=1.5; mapCtx.beginPath(); mapCtx.arc(mx,my,6,0,Math.PI*2); mapCtx.fill(); mapCtx.stroke(); mapCtx.fillStyle='#241208'; mapCtx.font='bold 8px sans-serif'; mapCtx.textAlign='center'; mapCtx.fillText(n.init,mx,my+3); });
+        enemies.forEach(e => { const [mx,my]=toB(e.x,e.y); mapCtx.fillStyle=e.boss?'#ffd92e':'#f23838'; mapCtx.beginPath(); mapCtx.arc(mx,my,e.boss?5:2.8,0,Math.PI*2); mapCtx.fill(); });
+        players.forEach(p => { const [mx,my]=toB(p.x,p.y); mapCtx.fillStyle=p.mapCol; mapCtx.strokeStyle='#fff'; mapCtx.lineWidth=2; mapCtx.beginPath(); mapCtx.arc(mx,my,5.5,0,Math.PI*2); mapCtx.fill(); mapCtx.stroke(); });
+        mapCtx.restore();
+      }
+
+      function openTrade(npc) {
+        activeNpc = npc;
+        document.getElementById('tradeTitle').textContent = npc.name;
+        document.getElementById('tradeSub').textContent = 'Troque seu Ouro e Madeira por itens e melhorias:';
+        renderTradeList();
+        setMode('trade');
+      }
+      function renderTradeList() {
+        if (!activeNpc) return;
+        document.getElementById('tradeRes').textContent = `Madeira: ${wood} • Ouro: ${gold}`;
+        const listEl = document.getElementById('tradeList');
+        listEl.innerHTML = '';
+        activeNpc.trades.forEach(tr => {
+          const ok = gold >= tr.gold && wood >= tr.wood;
+          const row = document.createElement('div');
+          row.className = 'trade-row';
+          row.innerHTML = `<div class="t-info"><span class="t-name">${tr.title}</span><span class="t-desc">${tr.desc}</span></div>`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'gold-btn ' + (ok ? 'selected' : 'unselected');
+          btn.textContent = tr.costTxt;
+          btn.disabled = !ok;
+          btn.onclick = () => {
+            if (gold < tr.gold || wood < tr.wood) return;
+            gold -= tr.gold; wood -= tr.wood;
+            tr.run();
+            syncHud();
+            renderTradeList();
+          };
+          row.appendChild(btn);
+          listEl.appendChild(row);
+        });
+      }
+
+      function renderInv() {
+        document.getElementById('invRes').textContent = `Madeira: ${wood} • Ouro: ${gold} • Construções: ${builds.length}`;
+        const wGrid = document.getElementById('invWeapons');
+        wGrid.innerHTML = '';
+        WEAPONS.forEach(w => {
+          const owned = !!unlockedWeapons[w.id];
+          const eq = players[0] && players[0].weaponIdx === w.id;
+          const card = document.createElement('div');
+          card.className = 'inv-card' + (!owned ? ' locked' : (eq ? ' equipped' : ''));
+          card.innerHTML = `<img src="${SPRITE_DATA[w.key]}" alt=""/><span>${w.name}</span><span class="ic-sub">${!owned ? 'Baú' : (eq ? 'Equipada' : 'Equipar')}</span>`;
+          if (owned) card.onclick = () => { if (players[0]) { players[0].weaponIdx = w.id; sfx.key(); syncHud(); renderInv(); } };
+          wGrid.appendChild(card);
+        });
+        const iGrid = document.getElementById('invItems');
+        iGrid.innerHTML = '';
+        const items = [
+          { ico: SPRITE_DATA.pao, name: 'Pão', sub: 'x' + breadCount + ' (Usar)', fn: () => { useBread(players[0]); renderInv(); } },
+          { ico: SPRITE_DATA.pocao_azul, name: 'Poção Azul', sub: 'x' + potionCount + ' (Usar)', fn: () => { usePotion(); renderInv(); } },
+          { ico: SPRITE_DATA.chave_prata, name: 'Chave Prata', sub: 'x' + (invKeys.prata || 0) },
+          { ico: SPRITE_DATA.chave_verde, name: 'Chave Verde', sub: 'x' + (invKeys.verde || 0) },
+          { ico: SPRITE_DATA.chave_vermelha, name: 'Chave Verm.', sub: 'x' + (invKeys.vermelha || 0) },
+          { ico: SPRITE_DATA.chave_azul, name: 'Chave Azul', sub: 'x' + (invKeys.azul || 0) }
+        ];
+        items.forEach(it => {
+          const card = document.createElement('div');
+          card.className = 'inv-card';
+          card.innerHTML = `<img src="${it.ico}" alt=""/><span>${it.name}</span><span class="ic-sub">${it.sub}</span>`;
+          if (it.fn) card.onclick = it.fn;
+          iGrid.appendChild(card);
+        });
+      }
+
+      function toggleBuildMode(force) {
+        buildMode = force !== undefined ? force : !buildMode;
+        buildBar.classList.toggle('open', buildMode);
+        document.getElementById('btnBuild').classList.toggle('active', buildMode);
+        if (buildMode) showToast('Modo Construção ATIVO', 'Clique no chão ou aperte F para construir!', 2.0);
+      }
+      function selectBuildType(t) {
+        if (!BUILD_DEFS[t]) return;
+        buildType = t;
+        document.querySelectorAll('#buildBar .build-btn').forEach(b => b.classList.toggle('sel', b.dataset.b === t));
+      }
+      function placeBuild(wx, wy) {
+        const def = BUILD_DEFS[buildType];
+        if (!def) return;
+        if (wood < def.wood || gold < def.gold) {
+          showToast('Recursos insuficientes!', `Precisa: ${def.wood} Madeira` + (def.gold ? ` e ${def.gold} Ouro` : ''), 1.8);
+          return;
+        }
+        wood -= def.wood; gold -= def.gold;
+        builds.push({ type: buildType, x: wx, y: wy, r: def.r, hp: def.hp, cd: 0.3, healT: 0 });
+        sfx.chest();
+        burst(wx, wy - 12, '#ffe066', 14, 140);
+        addFloat(wx, wy - 42, def.name + ' construída!', '#ffe066');
+        syncHud();
+      }
+
       function syncHud() {
         if (!players.length) return;
         const p1 = players[0];
@@ -3354,6 +3782,8 @@
         document.getElementById('hudLv').textContent = 'Nv ' + level;
         document.getElementById('xpFill').style.width = Math.min(100, (xp / Math.max(1, xpNext)) * 100) + '%';
         document.getElementById('hudScore').textContent = score + ' pts';
+        document.getElementById('hudWood').textContent = String(wood);
+        document.getElementById('hudGold').textContent = String(gold);
         document.getElementById('startBest').textContent = 'Recorde: ' + bestScore + ' pts';
 
         const w1 = WEAPONS[p1.weaponIdx];
@@ -3412,6 +3842,16 @@
       document.getElementById('btnResume').onclick = () => { setMode('playing'); canvas.focus(); };
       document.getElementById('btnRestartPause').onclick = () => startGame(numPlayers);
       document.getElementById('btnRetry').onclick = () => startGame(numPlayers);
+      document.getElementById('btnInv').onclick = () => { if (mode === 'playing') setMode('inv'); else if (mode === 'inv') setMode('playing'); };
+      document.getElementById('btnInvClose').onclick = () => { setMode('playing'); canvas.focus(); };
+      document.getElementById('btnInvBuild').onclick = () => { setMode('playing'); toggleBuildMode(true); canvas.focus(); };
+      document.getElementById('btnBuild').onclick = () => { if (mode !== 'playing') setMode('playing'); toggleBuildMode(); canvas.focus(); };
+      document.getElementById('btnBuildClose').onclick = () => toggleBuildMode(false);
+      document.querySelectorAll('#buildBar .build-btn').forEach(b => b.onclick = () => selectBuildType(b.dataset.b));
+      document.getElementById('btnMap').onclick = () => { if (mode === 'playing') setMode('map'); else if (mode === 'map') setMode('playing'); };
+      document.getElementById('minimapCanvas').onclick = () => { if (mode === 'playing') setMode('map'); else if (mode === 'map') setMode('playing'); };
+      document.getElementById('btnMapClose').onclick = () => { setMode('playing'); canvas.focus(); };
+      document.getElementById('btnTradeClose').onclick = () => { setMode('playing'); canvas.focus(); };
       document.getElementById('btnAuto').onclick = () => { autoAttack = !autoAttack; showToast('Auto-Ataque ' + (autoAttack ? 'LIGADO' : 'DESLIGADO'), '', 1.4); syncHud(); };
       document.getElementById('btnMute').onclick = () => { muted = !muted; if (!muted) ensureAudio(); syncHud(); };
       document.getElementById('btnPause').onclick = () => { if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing'); };
@@ -3429,8 +3869,20 @@
       document.getElementById('btnDash').addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); tryDash(players[0], touchJoy.dx, touchJoy.dy); });
 
       canvas.addEventListener('mousedown', (e) => {
-        if (e.button === 0) { ensureAudio(); mouse.down = true; mouse.x = e.clientX; mouse.y = e.clientY; tryAttack(players[0], false, 0, 0); }
-        else if (e.button === 2) tryDash(players[0], 0, 0);
+        const wx = cam.x + (e.clientX - viewW * 0.5) / cam.zoom;
+        const wy = cam.y + (e.clientY - viewH * 0.5) / cam.zoom;
+        if (e.button === 0 && mode === 'playing') {
+          ensureAudio();
+          // Clicking directly on an NPC opens their trade menu
+          const hitNpc = npcs.find(n => Math.hypot(wx - n.x, wy - (n.y - 26)) < 48);
+          if (hitNpc && !buildMode) { openTrade(hitNpc); return; }
+          if (buildMode) { placeBuild(wx, wy); return; }
+          mouse.down = true; mouse.x = e.clientX; mouse.y = e.clientY; tryAttack(players[0], false, 0, 0);
+        }
+        else if (e.button === 2) {
+          if (buildMode) toggleBuildMode(false);
+          else tryDash(players[0], 0, 0);
+        }
       });
       canvas.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -3439,7 +3891,22 @@
         if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
         keysDown[e.code] = true;
         if (e.repeat) return;
-        if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing'); return; }
+        if (e.code === 'Escape') {
+          if (mode === 'trade' || mode === 'map' || mode === 'inv') { setMode('playing'); return; }
+          if (buildMode) { toggleBuildMode(false); return; }
+          if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing');
+          return;
+        }
+        if (e.code === 'KeyP') { if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing'); return; }
+        if (e.code === 'KeyV') { if (mode === 'playing') setMode('map'); else if (mode === 'map') setMode('playing'); return; }
+        if (e.code === 'KeyC') { if (mode === 'playing') setMode('inv'); else if (mode === 'inv') setMode('playing'); return; }
+        if (e.code === 'KeyE') {
+          if (mode === 'trade') { setMode('playing'); return; }
+          if (mode === 'playing') {
+            const near = npcs.find(n => players.some(pl => !pl.downed && Math.hypot(pl.x - n.x, pl.y - n.y) < 125));
+            if (near) { openTrade(near); return; }
+          }
+        }
         if (mode === 'title') {
           if (e.code === 'ArrowLeft' || e.code === 'KeyA') setTitleSel(titleSelIdx - 1);
           else if (e.code === 'ArrowRight' || e.code === 'KeyD') setTitleSel(titleSelIdx + 1);
@@ -3461,6 +3928,16 @@
           else if (e.code === 'KeyY') { if (players[2]) cycleWeapon(players[2]); }
           else if (e.code === 'Digit2') useBread(players[0]);
           else if (e.code === 'Digit4') usePotion();
+          else if (e.code === 'KeyB') toggleBuildMode();
+          else if (e.code === 'Digit5') { toggleBuildMode(true); selectBuildType('fence'); }
+          else if (e.code === 'Digit6') { toggleBuildMode(true); selectBuildType('lantern'); }
+          else if (e.code === 'Digit7') { toggleBuildMode(true); selectBuildType('turret'); }
+          else if (e.code === 'Digit8') { toggleBuildMode(true); selectBuildType('hut'); }
+          else if (e.code === 'KeyF' && buildMode && players[0]) {
+            const wx = mouse.x ? cam.x + (mouse.x - viewW * 0.5) / cam.zoom : (players[0].x + Math.cos(players[0].angle) * 64);
+            const wy = mouse.y ? cam.y + (mouse.y - viewH * 0.5) / cam.zoom : (players[0].y + Math.sin(players[0].angle) * 64);
+            placeBuild(wx, wy);
+          }
           else if (e.code === 'KeyT') { autoAttack = !autoAttack; showToast('Auto-Ataque ' + (autoAttack ? 'LIGADO' : 'DESLIGADO'), '', 1.4); syncHud(); }
         }
       });
