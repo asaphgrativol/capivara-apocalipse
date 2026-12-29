@@ -602,7 +602,7 @@
 
     <!-- Expanded Inventory Overlay (C) -->
     <div id="ovInv" class="overlay hidden">
-      <div class="modal" style="max-width:560px">
+      <div class="modal" style="max-width:600px;max-height:86vh;overflow-y:auto">
         <h2>Inventário da Vila</h2>
         <div id="invRes" style="font-size:13px;font-weight:800;color:#ffe061">Madeira: 8 • Ouro: 15</div>
         <div class="inv-sec">Armas (clique para equipar no J1)</div>
@@ -677,6 +677,96 @@
         '<line x1="14" y1="54" x2="42" y2="18" stroke="#9e6234" stroke-width="3" stroke-linecap="round"/>' +
         '<circle cx="44" cy="16" r="11" fill="#ffe047" opacity="0.38"/>' +
         '<polygon points="46,4 35,20 43,20 39,33 54,15 46,15" fill="#fff275" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"/>' +
+        '</svg>'
+      );
+
+      // Non-capybara NPC sprites (Raposa, Urso, Coruja, Sapo)
+      SPRITE_DATA.npc_raposa = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72">' +
+        '<ellipse cx="32" cy="54" rx="14" ry="13" fill="#fff3d6" stroke="#4a2810" stroke-width="2.5"/>' +
+        '<path d="M18 46 Q8 54 14 64 Q24 62 24 52" fill="#e66b1c" stroke="#4a2810" stroke-width="2.5"/>' +
+        '<polygon points="16,28 19,10 29,22" fill="#e66b1c" stroke="#4a2810" stroke-width="2.5"/>' +
+        '<polygon points="48,28 45,10 35,22" fill="#e66b1c" stroke="#4a2810" stroke-width="2.5"/>' +
+        '<circle cx="32" cy="30" r="15" fill="#f07c29" stroke="#4a2810" stroke-width="2.5"/>' +
+        '<path d="M19 33 Q32 45 45 33 Q38 41 32 41 Q26 41 19 33" fill="#fff6e0"/>' +
+        '<circle cx="26" cy="28" r="2.4" fill="#231208"/><circle cx="38" cy="28" r="2.4" fill="#231208"/>' +
+        '<circle cx="32" cy="34" r="3" fill="#231208"/>' +
+        '<path d="M22 18 Q32 6 42 18 Z" fill="#ffffff" stroke="#b8a88a" stroke-width="2"/>' +
+        '<rect x="21" y="16" width="22" height="5" rx="2" fill="#f5c247" stroke="#7d5314" stroke-width="1.5"/>' +
+        '</svg>'
+      );
+      SPRITE_DATA.npc_urso = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72">' +
+        '<ellipse cx="32" cy="54" rx="16" ry="14" fill="#3a6b9e" stroke="#1e2b38" stroke-width="2.5"/>' +
+        '<circle cx="19" cy="18" r="6" fill="#7d4f2d" stroke="#3b200d" stroke-width="2.5"/>' +
+        '<circle cx="45" cy="18" r="6" fill="#7d4f2d" stroke="#3b200d" stroke-width="2.5"/>' +
+        '<circle cx="32" cy="30" r="16" fill="#8c5a34" stroke="#3b200d" stroke-width="2.5"/>' +
+        '<ellipse cx="32" cy="35" rx="8" ry="6" fill="#d9b38c"/>' +
+        '<circle cx="26" cy="27" r="2.3" fill="#1f1208"/><circle cx="38" cy="27" r="2.3" fill="#1f1208"/>' +
+        '<ellipse cx="32" cy="33" rx="3.4" ry="2.5" fill="#231208"/>' +
+        '<path d="M18 20 Q32 7 46 20 Z" fill="#ffd43b" stroke="#8a6000" stroke-width="2"/>' +
+        '<rect x="16" y="18" width="32" height="4" rx="2" fill="#f5b800" stroke="#8a6000" stroke-width="1.5"/>' +
+        '</svg>'
+      );
+      SPRITE_DATA.npc_coruja = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72">' +
+        '<ellipse cx="32" cy="52" rx="15" ry="15" fill="#7950a3" stroke="#2d1a40" stroke-width="2.5"/>' +
+        '<ellipse cx="32" cy="54" rx="9" ry="10" fill="#e8dcf5"/>' +
+        '<circle cx="32" cy="30" r="15" fill="#8b62b8" stroke="#2d1a40" stroke-width="2.5"/>' +
+        '<circle cx="25" cy="29" r="6.5" fill="#fff8e7" stroke="#2d1a40" stroke-width="1.8"/>' +
+        '<circle cx="39" cy="29" r="6.5" fill="#fff8e7" stroke="#2d1a40" stroke-width="1.8"/>' +
+        '<circle cx="25" cy="29" r="2.8" fill="#1f1208"/><circle cx="39" cy="29" r="2.8" fill="#1f1208"/>' +
+        '<polygon points="32,32 28,38 36,38" fill="#f59f00" stroke="#6b3e00" stroke-width="1.5"/>' +
+        '<path d="M16 19 Q32 8 48 19 Z" fill="#5c940d" stroke="#2b4705" stroke-width="2"/>' +
+        '<rect x="14" y="18" width="36" height="4" rx="2" fill="#74b816" stroke="#2b4705" stroke-width="1.5"/>' +
+        '</svg>'
+      );
+      SPRITE_DATA.npc_sapo = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72">' +
+        '<ellipse cx="32" cy="54" rx="15" ry="13" fill="#495057" stroke="#212529" stroke-width="2.5"/>' +
+        '<circle cx="22" cy="19" r="7" fill="#51cf66" stroke="#1e5c29" stroke-width="2.5"/>' +
+        '<circle cx="42" cy="19" r="7" fill="#51cf66" stroke="#1e5c29" stroke-width="2.5"/>' +
+        '<circle cx="22" cy="18" r="3" fill="#1f1208"/><circle cx="42" cy="18" r="3" fill="#1f1208"/>' +
+        '<ellipse cx="32" cy="31" rx="17" ry="13" fill="#51cf66" stroke="#1e5c29" stroke-width="2.5"/>' +
+        '<path d="M22 34 Q32 40 42 34" fill="none" stroke="#1e5c29" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<rect x="18" y="42" width="28" height="8" rx="3" fill="#d9480f" stroke="#5c1d05" stroke-width="2"/>' +
+        '</svg>'
+      );
+
+      // Resource icons: Wood, all Ores & extra non-infected Fresh Fruits
+      const makeOreSvg = (mainCol, shineCol, rockCol = '#6c757d') => 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+        '<polygon points="10,42 18,18 42,14 54,32 46,52 18,52" fill="' + rockCol + '" stroke="#2b3035" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<polygon points="22,26 30,20 38,28 30,36" fill="' + mainCol + '" stroke="#2b3035" stroke-width="1.8"/>' +
+        '<polygon points="36,34 45,32 46,43 37,44" fill="' + mainCol + '" stroke="#2b3035" stroke-width="1.8"/>' +
+        '<circle cx="28" cy="25" r="2.6" fill="' + shineCol + '"/><circle cx="42" cy="36" r="2" fill="' + shineCol + '"/>' +
+        '</svg>'
+      );
+      SPRITE_DATA.min_madeira = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+        '<rect x="8" y="24" width="48" height="20" rx="8" fill="#a86f3b" stroke="#4a2b12" stroke-width="3.5"/>' +
+        '<ellipse cx="48" cy="34" rx="7" ry="10" fill="#e6c391" stroke="#4a2b12" stroke-width="3"/>' +
+        '<circle cx="48" cy="34" r="3" fill="#a86f3b"/>' +
+        '</svg>'
+      );
+      SPRITE_DATA.min_carvao = makeOreSvg('#2b3035', '#6c757d', '#5c636a');
+      SPRITE_DATA.min_ferro = makeOreSvg('#d0d7de', '#ffffff', '#636c76');
+      SPRITE_DATA.min_cobre = makeOreSvg('#e87c38', '#ffd0ad', '#6c757d');
+      SPRITE_DATA.min_ouro = makeOreSvg('#ffd43b', '#fff9c4', '#6c757d');
+      SPRITE_DATA.min_esmeralda = makeOreSvg('#2fb344', '#b2f2bb', '#5c636a');
+      SPRITE_DATA.min_diamante = makeOreSvg('#3bc9db', '#e3fafc', '#5c636a');
+      SPRITE_DATA.pera_fresca = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+        '<path d="M32 14 Q36 6 40 8" fill="none" stroke="#5c3a1a" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<ellipse cx="38" cy="14" rx="6" ry="3.5" transform="rotate(-25 38 14)" fill="#51cf66" stroke="#2b6e34" stroke-width="1.5"/>' +
+        '<path d="M32 16 C40 16 42 28 48 38 C52 46 46 56 32 56 C18 56 12 46 16 38 C22 28 24 16 32 16 Z" fill="#d8f560" stroke="#5c7a08" stroke-width="3"/>' +
+        '<ellipse cx="26" cy="40" rx="4" ry="8" fill="#fff9db" opacity="0.6"/>' +
+        '</svg>'
+      );
+      SPRITE_DATA.banana_doce = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+        '<path d="M16 18 Q18 50 50 44 Q42 36 32 32 Q24 24 22 14 Z" fill="#ffe047" stroke="#8a6000" stroke-width="3" stroke-linejoin="round"/>' +
+        '<circle cx="19" cy="15" r="3" fill="#5c3a1a"/><circle cx="50" cy="44" r="2.5" fill="#5c3a1a"/>' +
         '</svg>'
       );
 
@@ -1389,6 +1479,18 @@
       let breadCount = 1, potionCount = 1;
       let invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
       let wood = 8, gold = 15;
+      let invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 0, maca: 1, melancia: 0, pera: 1, banana: 1 };
+      let breakables = [];
+      const BREAK_DEFS = {
+        madeira:   { name: 'Tronco', icon: 'min_madeira', hp: 36, r: 24, col: '#c4864a', label: '+Madeira' },
+        carvao:    { name: 'Carvão', icon: 'min_carvao', hp: 42, r: 24, col: '#6c757d', label: '+Carvão' },
+        ferro:     { name: 'Ferro', icon: 'min_ferro', hp: 50, r: 24, col: '#d0d7de', label: '+Ferro' },
+        cobre:     { name: 'Cobre', icon: 'min_cobre', hp: 46, r: 24, col: '#e87c38', label: '+Cobre' },
+        ouro:      { name: 'Veio de Ouro', icon: 'min_ouro', hp: 58, r: 24, col: '#ffd43b', label: '+Ouro' },
+        esmeralda: { name: 'Esmeralda', icon: 'min_esmeralda', hp: 68, r: 25, col: '#2fb344', label: '+Esmeralda' },
+        diamante:  { name: 'Diamante', icon: 'min_diamante', hp: 78, r: 25, col: '#3bc9db', label: '+Diamante' },
+        fruta:     { name: 'Fruta Fresca', icon: 'maca_fresca', hp: 24, r: 22, col: '#73ff73', label: '+Fruta' }
+      };
       let buildMode = false, buildType = 'fence';
       let activeNpc = null;
       let builds = [];
@@ -1400,7 +1502,7 @@
       };
       const npcs = [
         {
-          id: 'mimi', name: 'Dona Mimi (Padeira)', init: 'M', x: MARKET_POS.x + 56, y: MARKET_POS.y + 84,
+          id: 'mimi', name: 'Dona Mimi (Raposa Padeira)', init: 'M', sprite: 'npc_raposa', x: MARKET_POS.x + 56, y: MARKET_POS.y + 84,
           col: '#ffd43b', scarf: '#f08c00',
           trades: [
             { title: '1 Pão Quentinho', desc: 'Cura +2 corações no uso', costTxt: '10 Ouro', gold: 10, wood: 0, run: () => { breadCount++; sfx.heal(); } },
@@ -1409,7 +1511,7 @@
           ]
         },
         {
-          id: 'bento', name: 'Seu Bento (Construtor)', init: 'B', x: HOME_POS.x - 108, y: HOME_POS.y + 102,
+          id: 'bento', name: 'Seu Bento (Urso Construtor)', init: 'B', sprite: 'npc_urso', x: HOME_POS.x - 108, y: HOME_POS.y + 102,
           col: '#ff922b', scarf: '#e8590c',
           trades: [
             { title: 'Tábuas da Vila', desc: '+8 Madeira para cercas/torretas', costTxt: '14 Ouro', gold: 14, wood: 0, run: () => { wood += 8; sfx.key(); } },
@@ -1418,11 +1520,20 @@
           ]
         },
         {
-          id: 'tita', name: 'Tita (Exploradora)', init: 'T', x: BLUE_POS.x - 36, y: BLUE_POS.y + 92,
+          id: 'tita', name: 'Tita (Coruja Exploradora)', init: 'T', sprite: 'npc_coruja', x: BLUE_POS.x - 36, y: BLUE_POS.y + 92,
           col: '#b197fc', scarf: '#7048e8',
           trades: [
             { title: 'Trocar Madeira por Ouro', desc: 'Vende 6 Madeira por 12 Ouro', costTxt: '6 Madeira', gold: 0, wood: 6, run: () => { gold += 12; sfx.key(); } },
             { title: 'Chave Colorida', desc: 'Recebe a próxima chave necessária', costTxt: '28 Ouro', gold: 28, wood: 0, run: () => { const k = nextNeededKey(); invKeys[k] = (invKeys[k] || 0) + 1; sfx.chest(); showToast('Chave ' + k + ' obtida!', '', 2.2); } }
+          ]
+        },
+        {
+          id: 'bras', name: 'Brás (Sapo Ferreiro)', init: 'S', sprite: 'npc_sapo', x: BRIDGE_POS.x - 165, y: BRIDGE_POS.y - 38,
+          col: '#51cf66', scarf: '#2b8a3e',
+          trades: [
+            { title: 'Vender 2 Ferros', desc: 'Troca 2 Ferro por 14 Ouro', costTxt: '2 Ferro', gold: 0, wood: 0, check: () => invMats.ferro >= 2, pay: () => { invMats.ferro -= 2; }, run: () => { gold += 14; sfx.key(); } },
+            { title: 'Forja de Diamante', desc: '+25% Dano do time inteiro', costTxt: '1 Diamante', gold: 0, wood: 0, check: () => invMats.diamante >= 1, pay: () => { invMats.diamante -= 1; }, run: () => { dmgMult *= 1.25; sfx.levelup(); } },
+            { title: 'Polir Esmeralda', desc: 'Troca 1 Esmeralda por 20 Ouro', costTxt: '1 Esmeralda', gold: 0, wood: 0, check: () => invMats.esmeralda >= 1, pay: () => { invMats.esmeralda -= 1; }, run: () => { gold += 20; sfx.key(); } }
           ]
         }
       ];
@@ -1608,6 +1719,62 @@
         drops.push({ x, y, kind, val, keyName, col: keyName ? KEY_COLORS[keyName] : '#52d6ff', life: 35, phase: Math.random() * Math.PI * 2 });
       }
 
+      function spawnBreakable(type, x, y) {
+        const def = BREAK_DEFS[type];
+        if (!def) return;
+        const fruitKinds = ['maca', 'melancia', 'pera', 'banana'];
+        breakables.push({
+          type, x, y, r: def.r, hp: def.hp, maxHp: def.hp, flash: 0,
+          fruitKind: type === 'fruta' ? fruitKinds[Math.floor(Math.random() * fruitKinds.length)] : ''
+        });
+      }
+      function spawnInitialBreakables() {
+        breakables = [];
+        // Hand-placed ring of breakables around the starting village (all ores + wood + non-infected fresh fruits)
+        const preset = [
+          ['madeira', 1050, 1210], ['madeira', 1390, 1185], ['carvao', 960, 1310],
+          ['ferro', 1480, 1260], ['cobre', 1105, 1345], ['ouro', 1320, 1360],
+          ['esmeralda', 1640, 1140], ['diamante', 1840, 1220],
+          ['fruta', 910, 1085], ['fruta', 1455, 965], ['fruta', 1170, 1295], ['fruta', 1690, 1045]
+        ];
+        preset.forEach(([t, x, y]) => spawnBreakable(t, x, y));
+      }
+      function damageBreakable(br, dmg) {
+        const idx = breakables.indexOf(br);
+        if (idx === -1) return;
+        br.hp -= Math.max(1, Math.round(dmg));
+        br.flash = 0.14;
+        sfx.splat(false);
+        const def = BREAK_DEFS[br.type];
+        burst(br.x, br.y - 16, def.col, 6, 100);
+        if (br.hp <= 0) {
+          breakables.splice(idx, 1);
+          burst(br.x, br.y - 18, def.col, 14, 160);
+          sfx.key();
+          if (br.type === 'madeira') { const n = 2 + Math.floor(Math.random() * 2); wood += n; addFloat(br.x, br.y - 42, `+${n} Madeira`, '#e8b87d'); }
+          else if (br.type === 'ouro') { const n = 6 + Math.floor(Math.random() * 5); gold += n; addFloat(br.x, br.y - 42, `+${n} Ouro`, '#ffe061'); }
+          else if (br.type === 'fruta') {
+            const fk = br.fruitKind || 'maca';
+            invMats[fk] = (invMats[fk] || 0) + 1;
+            const fn = { maca: 'Maçã Fresca', melancia: 'Melancia', pera: 'Pera Fresca', banana: 'Banana Doce' }[fk];
+            addFloat(br.x, br.y - 42, `+1 ${fn}!`, '#73ff73');
+          } else {
+            const n = br.type === 'diamante' || br.type === 'esmeralda' ? 1 : (1 + Math.floor(Math.random() * 2));
+            invMats[br.type] = (invMats[br.type] || 0) + n;
+            addFloat(br.x, br.y - 42, `+${n} ${def.name}`, def.col);
+          }
+          syncHud();
+        }
+      }
+      function hitBreakables(x, y, rad, dmg) {
+        for (let i = breakables.length - 1; i >= 0; i--) {
+          const br = breakables[i];
+          if (Math.hypot(br.x - x, (br.y - 14) - y) <= rad + br.r) {
+            damageBreakable(br, dmg);
+          }
+        }
+      }
+
       function resetState(cnt) {
         numPlayers = cnt;
         elapsed = 0; level = 1; xp = 0; xpNext = 55; score = 0; kills = 0;
@@ -1618,6 +1785,7 @@
         breadCount = 1; potionCount = 1;
         invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
         wood = 8; gold = 15; builds = []; buildMode = false; lastBiomeToast = '';
+        invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 0, maca: 1, melancia: 0, pera: 1, banana: 1 };
         buildBar.classList.remove('open');
         houseTurretLv = 0; houseTurretCd = 0.6;
         melonTimer = 0; melonOwner = 0;
@@ -1629,6 +1797,7 @@
             : [createPlayer(0, 1160, 1095), createPlayer(1, 1230, 1070), createPlayer(2, 1300, 1095)];
         enemies = []; projectiles = []; drops = []; slashes = []; particles = []; floats = []; ghosts = []; bolts = [];
         spawnChests();
+        spawnInitialBreakables();
         spawnDrop(1015, 1155, 'fresh_apple');
         spawnDrop(1150, 1210, 'key', 0, 'prata');
         spawnEnemyKind('maca_podre', 1435, 1070);
@@ -1759,6 +1928,9 @@
           if (d > 12) { ax = (wx - p.x) / d; ay = (wy - p.y) / d; p.angle = Math.atan2(ay, ax); }
         }
         if (Math.abs(ax) > 0.05) p.flip = ax < 0;
+        if (w.type === 'melee' || w.id === 6) {
+          hitBreakables(p.x + ax * 48, p.y - 18 + ay * 48, w.id === 6 ? 125 : w.range * 0.75, w.dmg * dmgMult);
+        }
 
         // 3-Hit Sequential Combo progression
         const step = p.comboStep;
@@ -2003,6 +2175,7 @@
 
       function detonateBomb(b) {
         const r = b.blastR || 115;
+        hitBreakables(b.x, b.y, r, b.dmg);
         sfx.boom(!!b.mega);
         addShake(b.mega ? 7.5 : 5.2, 0.20);
         burst(b.x, b.y, '#ff922b', b.mega ? 26 : 18, b.mega ? 260 : 210);
@@ -2648,6 +2821,15 @@
                 else { dead = true; break; }
               }
             }
+            if (!dead && p.kind !== 'bomb') {
+              for (let j = breakables.length - 1; j >= 0; j--) {
+                const br = breakables[j];
+                if (Math.hypot(p.x - br.x, p.y - (br.y - 14)) < br.r + p.r + 4) {
+                  damageBreakable(br, p.dmg);
+                  if (!p.pierce) { dead = true; break; }
+                }
+              }
+            }
           } else if (!dead) {
             for (const pl of players) if (!pl.downed && Math.hypot(p.x - pl.x, p.y - (pl.y - 24)) < 22 + p.r) { hurtPlayer(pl, p.dmg); dead = true; break; }
           }
@@ -2655,6 +2837,14 @@
             if (p.kind === 'bomb') detonateBomb(p);
             projectiles.splice(i, 1);
           }
+        }
+        // Flash decay & infinite breakable node respawn
+        for (const br of breakables) { if (br.flash > 0) br.flash = Math.max(0, br.flash - dt); }
+        if (breakables.length < 18 && Math.random() < dt * 0.45) {
+          const types = ['madeira', 'madeira', 'carvao', 'ferro', 'cobre', 'ouro', 'esmeralda', 'diamante', 'fruta', 'fruta'];
+          const t = types[Math.floor(Math.random() * types.length)];
+          const bp = pickSpawnPos(240, 620);
+          spawnBreakable(t, bp.x, bp.y);
         }
 
         // Drops
@@ -3317,7 +3507,7 @@
             }});
           }
         }
-        // Friendly Merchant NPCs
+        // Friendly Merchant NPCs (Raposa, Urso, Coruja, Sapo)
         for (const n of npcs) {
           if (Math.abs(n.x - cam.x) > halfVW + 120 || Math.abs(n.y - cam.y) > halfVH + 140) continue;
           list.push({ y: n.y, fn: () => {
@@ -3327,10 +3517,8 @@
             // Highlight ring
             ctx.strokeStyle = n.col; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.ellipse(n.x, n.y + 2, 30, 12, 0, 0, Math.PI * 2); ctx.stroke();
-            // Scarf / body accent
-            drawImgAnchored(imgs.capivara, n.x, n.y + 4 + bob, 0.36, 0.90, false);
-            ctx.fillStyle = n.scarf;
-            ctx.beginPath(); ctx.roundRect(n.x - 16, n.y - 36 + bob, 32, 9, 4); ctx.fill();
+            // Non-capybara animal sprite
+            drawImgAnchored(imgs[n.sprite] || imgs.npc_raposa, n.x, n.y + 8 + bob, 1.08, 0.90, false);
             // Name badge
             ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1f1208';
             ctx.strokeText(n.name, n.x, n.y - 78 + bob);
@@ -3342,6 +3530,29 @@
               ctx.beginPath(); ctx.roundRect(n.x - 42, n.y - 108 + bob, 84, 22, 7); ctx.fill(); ctx.stroke();
               ctx.fillStyle = '#ffe061'; ctx.font = 'bold 12px sans-serif';
               ctx.fillText('[E] Trocar', n.x, n.y - 93 + bob);
+            }
+          }});
+        }
+        // Breakable Ore Veins, Logs & Non-Infected Fresh Fruit Bushes
+        for (const br of breakables) {
+          if (Math.abs(br.x - cam.x) > halfVW + 120 || Math.abs(br.y - cam.y) > halfVH + 140) continue;
+          list.push({ y: br.y, fn: () => {
+            const def = BREAK_DEFS[br.type];
+            const wob = br.flash > 0 ? Math.sin(simTime * 80) * 4 : 0;
+            ctx.fillStyle = 'rgba(18,32,10,0.26)';
+            ctx.beginPath(); ctx.ellipse(br.x, br.y + 4, br.r, 9, 0, 0, Math.PI * 2); ctx.fill();
+            const iconKey = br.type === 'fruta'
+              ? ({ maca: 'maca_fresca', melancia: 'melancia_fresca', pera: 'pera_fresca', banana: 'banana_doce' }[br.fruitKind] || 'maca_fresca')
+              : def.icon;
+            ctx.save();
+            if (br.flash > 0) ctx.filter = 'brightness(1.55)';
+            const scl = br.type === 'fruta' ? (br.fruitKind === 'maca' || br.fruitKind === 'melancia' ? 0.42 : 0.72) : 0.80;
+            drawImgAnchored(imgs[iconKey], br.x + wob, br.y + 6, scl, 0.88, false);
+            ctx.restore();
+            if (br.hp < br.maxHp) {
+              const bw = 38, pct = Math.max(0, br.hp / br.maxHp);
+              ctx.fillStyle = 'rgba(20,12,6,0.75)'; ctx.fillRect(br.x - bw / 2, br.y - 54, bw, 6);
+              ctx.fillStyle = def.col; ctx.fillRect(br.x - bw / 2 + 1, br.y - 53, (bw - 2) * pct, 4);
             }
           }});
         }
@@ -3579,9 +3790,13 @@
 
         ctx.restore();
 
+        // Gentle Day / Night cycle (cozy soft twilight, never too dark!)
+        const dayWave = 0.5 - 0.5 * Math.cos(simTime * 0.055); // 0 = sunny day, 1 = cozy night (~115s full cycle)
+        const sunAlpha = Math.max(0.15, 1 - dayWave * 0.9);
         // Screen-space warm golden diagonal storybook sunbeams
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = sunAlpha;
         for (let b = 0; b < 3; b++) {
           const bx = viewW * (0.14 + b * 0.30) + Math.sin(simTime * 0.35 + b) * 24;
           const sg = ctx.createLinearGradient(bx, 0, bx - 180, viewH);
@@ -3594,6 +3809,12 @@
           ctx.closePath(); ctx.fill();
         }
         ctx.restore();
+        if (dayWave > 0.08) {
+          ctx.save();
+          ctx.fillStyle = `rgba(18, 28, 64, ${(dayWave * 0.30).toFixed(3)})`;
+          ctx.fillRect(0, 0, viewW, viewH);
+          ctx.restore();
+        }
 
         renderMinimap();
       }
@@ -3691,11 +3912,11 @@
       }
       function renderTradeList() {
         if (!activeNpc) return;
-        document.getElementById('tradeRes').textContent = `Madeira: ${wood} • Ouro: ${gold}`;
+        document.getElementById('tradeRes').textContent = `Mad: ${wood} • Ouro: ${gold} • Fer: ${invMats.ferro} • Esm: ${invMats.esmeralda} • Dia: ${invMats.diamante}`;
         const listEl = document.getElementById('tradeList');
         listEl.innerHTML = '';
         activeNpc.trades.forEach(tr => {
-          const ok = gold >= tr.gold && wood >= tr.wood;
+          const ok = gold >= (tr.gold || 0) && wood >= (tr.wood || 0) && (!tr.check || tr.check());
           const row = document.createElement('div');
           row.className = 'trade-row';
           row.innerHTML = `<div class="t-info"><span class="t-name">${tr.title}</span><span class="t-desc">${tr.desc}</span></div>`;
@@ -3705,8 +3926,9 @@
           btn.textContent = tr.costTxt;
           btn.disabled = !ok;
           btn.onclick = () => {
-            if (gold < tr.gold || wood < tr.wood) return;
-            gold -= tr.gold; wood -= tr.wood;
+            if (gold < (tr.gold || 0) || wood < (tr.wood || 0) || (tr.check && !tr.check())) return;
+            gold -= (tr.gold || 0); wood -= (tr.wood || 0);
+            if (tr.pay) tr.pay();
             tr.run();
             syncHud();
             renderTradeList();
@@ -3714,6 +3936,19 @@
           row.appendChild(btn);
           listEl.appendChild(row);
         });
+      }
+
+      function eatFreshFruit(key, label) {
+        if ((invMats[key] || 0) <= 0 || !players[0]) return;
+        const p = players[0];
+        if (p.hp >= p.maxHp) { addFloat(p.x, p.y - 68, 'Vida cheia!', '#b3ffb3'); return; }
+        invMats[key]--;
+        p.hp = Math.min(p.maxHp, p.hp + 1);
+        p.happyTimer = 0.65;
+        sfx.heal();
+        addFloat(p.x, p.y - 68, `+1 ❤ ${label}`, '#73ff73');
+        syncHud();
+        renderInv();
       }
 
       function renderInv() {
@@ -3732,6 +3967,17 @@
         const iGrid = document.getElementById('invItems');
         iGrid.innerHTML = '';
         const items = [
+          { ico: SPRITE_DATA.min_madeira, name: 'Madeira', sub: 'x' + wood },
+          { ico: SPRITE_DATA.min_ouro, name: 'Ouro', sub: 'x' + gold },
+          { ico: SPRITE_DATA.min_carvao, name: 'Carvão', sub: 'x' + invMats.carvao },
+          { ico: SPRITE_DATA.min_ferro, name: 'Ferro', sub: 'x' + invMats.ferro },
+          { ico: SPRITE_DATA.min_cobre, name: 'Cobre', sub: 'x' + invMats.cobre },
+          { ico: SPRITE_DATA.min_esmeralda, name: 'Esmeralda', sub: 'x' + invMats.esmeralda },
+          { ico: SPRITE_DATA.min_diamante, name: 'Diamante', sub: 'x' + invMats.diamante },
+          { ico: SPRITE_DATA.maca_fresca, name: 'Maçã Fresca', sub: 'x' + invMats.maca + ' (Comer)', fn: () => eatFreshFruit('maca', 'Maçã') },
+          { ico: SPRITE_DATA.melancia_fresca, name: 'Melancia', sub: 'x' + invMats.melancia + ' (Comer)', fn: () => eatFreshFruit('melancia', 'Melancia') },
+          { ico: SPRITE_DATA.pera_fresca, name: 'Pera Fresca', sub: 'x' + invMats.pera + ' (Comer)', fn: () => eatFreshFruit('pera', 'Pera') },
+          { ico: SPRITE_DATA.banana_doce, name: 'Banana Doce', sub: 'x' + invMats.banana + ' (Comer)', fn: () => eatFreshFruit('banana', 'Banana') },
           { ico: SPRITE_DATA.pao, name: 'Pão', sub: 'x' + breadCount + ' (Usar)', fn: () => { useBread(players[0]); renderInv(); } },
           { ico: SPRITE_DATA.pocao_azul, name: 'Poção Azul', sub: 'x' + potionCount + ' (Usar)', fn: () => { usePotion(); renderInv(); } },
           { ico: SPRITE_DATA.chave_prata, name: 'Chave Prata', sub: 'x' + (invKeys.prata || 0) },
