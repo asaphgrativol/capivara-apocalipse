@@ -1,6 +1,6 @@
 # Capivara Apocalipse
 
-Jogo **2.5D co-op local (1, 2 ou 3 jogadores)** em HTML5 pintado à mão: defenda sua vila contra as frutas podres usando **Espada**, **Arco**, **Machado Dourado** e **Cajado de Cristal**, colete as **4 chaves coloridas** para abrir baús, coma **Pão** para curar e tome a **Poção Azul** para o Modo Turbo!
+Jogo **2.5D co-op local (1, 2 ou 3 jogadores)** em HTML5 pintado à mão: defenda sua vila contra as frutas podres usando **Espada**, **Arco**, **Machado Dourado**, **Cajado de Cristal** e as segundas armas (**Carta**, **Bomba** e **Cajado de Raio**), colete as **4 chaves coloridas** para abrir baús, coma **Pão** para curar e tome a **Poção Azul** para o Modo Turbo!
 
 ## Jogar online
 **[https://asaphgrativol.github.io/capivara-apocalipse/](https://asaphgrativol.github.io/capivara-apocalipse/)**

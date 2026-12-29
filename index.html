@@ -523,8 +523,39 @@
         { id: 0, key: 'arma_espada', name: 'Espada', short: 'Esp', type: 'melee', dmg: 28, cd: 0.30, range: 102, arc: 2.45, kb: 290, col: '#f0f7ff' },
         { id: 1, key: 'arma_arco', name: 'Arco', short: 'Arc', type: 'ranged', dmg: 26, cd: 0.34, speed: 690, range: 520, pellets: 1, kb: 150, col: '#ffd952' },
         { id: 2, key: 'arma_machado', name: 'Machado Dourado', short: 'Mac', type: 'melee', dmg: 58, cd: 0.56, range: 124, arc: 3.85, kb: 420, col: '#ffb838' },
-        { id: 3, key: 'arma_cajado', name: 'Cajado de Cristal', short: 'Caj', type: 'ranged', dmg: 28, cd: 0.44, speed: 610, range: 480, pellets: 3, kb: 210, col: '#52d6ff' }
+        { id: 3, key: 'arma_cajado', name: 'Cajado de Cristal', short: 'Caj', type: 'ranged', dmg: 28, cd: 0.44, speed: 610, range: 480, pellets: 3, kb: 210, col: '#52d6ff' },
+        { id: 4, key: 'arma_carta', name: 'Carta', short: 'Car', type: 'ranged', dmg: 24, cd: 0.28, speed: 700, range: 500, kb: 140, col: '#ff6b6b' },
+        { id: 5, key: 'arma_bomba', name: 'Bomba', short: 'Bom', type: 'ranged', dmg: 52, cd: 0.68, speed: 360, range: 340, blastR: 115, kb: 380, col: '#ff922b' },
+        { id: 6, key: 'arma_cajado_raio', name: 'Cajado de Raio', short: 'Rai', type: 'ranged', dmg: 34, cd: 0.46, range: 420, kb: 190, col: '#ffe047' }
       ];
+
+      // Custom hand-crafted SVG icons for the new secondary weapons (100% offline)
+      SPRITE_DATA.arma_carta = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+        '<g transform="rotate(-14 32 32)">' +
+        '<rect x="14" y="6" width="36" height="52" rx="6" fill="#fff8e7" stroke="#d49b2a" stroke-width="3.5"/>' +
+        '<rect x="19" y="11" width="26" height="42" rx="3" fill="none" stroke="#f0c86e" stroke-width="1.5"/>' +
+        '<polygon points="32,20 42,32 32,44 22,32" fill="#e63946" stroke="#7d1520" stroke-width="1.5"/>' +
+        '<circle cx="24" cy="17" r="2.2" fill="#e63946"/><circle cx="40" cy="47" r="2.2" fill="#e63946"/>' +
+        '</g></svg>'
+      );
+      SPRITE_DATA.arma_bomba = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+        '<path d="M36 16 Q44 6 52 12" fill="none" stroke="#8f6338" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="53" cy="12" r="6" fill="#ff922b"/><circle cx="53" cy="12" r="3" fill="#fff3a1"/>' +
+        '<rect x="26" y="14" width="12" height="8" rx="2" fill="#59626b" stroke="#22272e" stroke-width="2.5"/>' +
+        '<circle cx="31" cy="39" r="20" fill="#2d343d" stroke="#111519" stroke-width="3.5"/>' +
+        '<ellipse cx="23" cy="31" rx="6" ry="4" transform="rotate(-30 23 31)" fill="#6c7885" opacity="0.75"/>' +
+        '</svg>'
+      );
+      SPRITE_DATA.arma_cajado_raio = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+        '<line x1="14" y1="54" x2="42" y2="18" stroke="#6b3e1f" stroke-width="7" stroke-linecap="round"/>' +
+        '<line x1="14" y1="54" x2="42" y2="18" stroke="#9e6234" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="44" cy="16" r="11" fill="#ffe047" opacity="0.38"/>' +
+        '<polygon points="46,4 35,20 43,20 39,33 54,15 46,15" fill="#fff275" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"/>' +
+        '</svg>'
+      );
 
       // Load embedded images
       const imgs = {};
@@ -772,6 +803,18 @@
             playWarmNote(392, 392, 0.24, 'triangle', 1200, 0.10, 0.04);
             playWarmNote(494, 494, 0.26, 'sine', 1300, 0.09, 0.07);
           }
+        },
+        card: (step = 0) => {
+          playNoise(pinkBuf, 0.065, 1100, 2200, 900, 'bandpass', 2.4, 0.16);
+          playWarmNote((520 + step * 60) * jitter(0.05), 340, 0.06, 'triangle', 1800, 0.08);
+        },
+        boom: (mega = false) => {
+          playWarmNote(mega ? 78 : 96, 26, mega ? 0.34 : 0.26, 'sine', 240, mega ? 0.42 : 0.34);
+          playNoise(brownBuf, mega ? 0.38 : 0.28, 320, 620, 110, 'lowpass', 0.9, mega ? 0.42 : 0.34);
+        },
+        zap: (step = 0) => {
+          playWarmNote((740 + step * 90) * jitter(0.08), 190, 0.14, 'sawtooth', 1600, 0.12);
+          playNoise(pinkBuf, 0.12, 1800, 3200, 700, 'bandpass', 2.8, 0.15);
         },
         // Enemy hit splat: throttled warm low thump + soft organic fruit squish
         splat: (heavy = false) => {
@@ -1049,14 +1092,14 @@
       let spawnTimer = 0.9, freshTimer = 6.5, firstKeyDropped = false;
       let shakeTime = 0, shakeMag = 0, hitstopTimer = 0;
       let playerSpeed = 248, dmgMult = 1, fireMult = 1, dashMaxCd = 1.65;
-      let unlockedWeapons = [true, false, false, false];
+      let unlockedWeapons = [true, false, false, false, true, true, true];
       let breadCount = 1, potionCount = 1;
       let invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
       let houseTurretLv = 0, houseTurretCd = 0.6;
       let melonTimer = 0, melonOwner = 0, melonCd = 0.6;
 
       let players = [], chests = [], enemies = [], projectiles = [], drops = [];
-      let slashes = [], particles = [], floats = [], ghosts = [];
+      let slashes = [], particles = [], floats = [], ghosts = [], bolts = [];
       let currentUpgrades = [];
       let titleSelIdx = 2, luSelIdx = 1, luOpenMs = 0;
       let toastTimer = 0;
@@ -1229,7 +1272,7 @@
         chestCycle = 1; lastBossLv = 0; spawnTimer = 0.7; freshTimer = 14;
         firstKeyDropped = false; shakeTime = 0; shakeMag = 0;
         playerSpeed = 248; dmgMult = 1; fireMult = 1; dashMaxCd = 1.65;
-        unlockedWeapons = [true, false, false, false];
+        unlockedWeapons = [true, false, false, false, true, true, true];
         breadCount = 1; potionCount = 1;
         invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
         houseTurretLv = 0; houseTurretCd = 0.6;
@@ -1240,7 +1283,7 @@
           : cnt === 2
             ? [createPlayer(0, 1185, 1085), createPlayer(1, 1265, 1085)]
             : [createPlayer(0, 1160, 1095), createPlayer(1, 1230, 1070), createPlayer(2, 1300, 1095)];
-        enemies = []; projectiles = []; drops = []; slashes = []; particles = []; floats = []; ghosts = [];
+        enemies = []; projectiles = []; drops = []; slashes = []; particles = []; floats = []; ghosts = []; bolts = [];
         spawnChests();
         spawnDrop(1015, 1155, 'fresh_apple');
         spawnDrop(1150, 1210, 'key', 0, 'prata');
@@ -1511,7 +1554,7 @@
             });
           }
           if (isFinisher) burst(p.x + ax * 28, p.y - 30 + ay * 28, '#ffe66b', 6, 120);
-        } else {
+        } else if (w.id === 3) {
           // CAJADO DE CRISTAL: 1) 2-bolt right flourish -> 2) 2-bolt left flourish -> 3) 4-bolt arcane fan!
           sfx.staff(step);
           p.atkKind = step === 0 ? 'staff_1' : (step === 1 ? 'staff_2' : 'staff_3');
@@ -1533,6 +1576,104 @@
               x: p.x + ax * 18, y: p.y - 30 + ay * 18, angle: p.angle, arc: Math.PI * 2, range: 64,
               col: '#63dcff', peakW: 10, life: 0.24, max: 0.24
             });
+          }
+        } else if (w.id === 4) {
+          // CARTA: 1) 1 piercing card -> 2) 2 angled cards -> 3) 3-card fan!
+          sfx.card(step);
+          p.atkKind = step === 0 ? 'bow_1' : (step === 1 ? 'bow_2' : 'bow_3');
+          const count = step === 0 ? 1 : (step === 1 ? 2 : 3);
+          const spread = step === 0 ? 0 : (step === 1 ? 0.22 : 0.42);
+          for (let i = 0; i < count; i++) {
+            const off = count === 1 ? 0 : (-spread / 2 + (spread * i) / (count - 1));
+            const a = p.angle + off;
+            projectiles.push({
+              player: true, x: p.x + Math.cos(a) * 24, y: p.y - 30 + Math.sin(a) * 24,
+              vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
+              r: 10, dmg: w.dmg * dmgMult * (isFinisher ? 1.18 : 1), kb: w.kb,
+              life: w.range / w.speed, col: w.col, kind: 'card',
+              pierce: true, hitSet: new Set(), spin: Math.random() * Math.PI * 2
+            });
+          }
+        } else if (w.id === 5) {
+          // BOMBA: 1) Standard bomb -> 2) Faster bomb -> 3) Mega Bomb!
+          sfx.bow(step);
+          p.atkKind = step === 0 ? 'staff_1' : (step === 1 ? 'staff_2' : 'staff_3');
+          const spd = w.speed * (step === 1 ? 1.18 : 1);
+          const blastR = isFinisher ? 148 : w.blastR;
+          projectiles.push({
+            player: true, x: p.x + ax * 24, y: p.y - 32 + ay * 24,
+            vx: ax * spd, vy: ay * spd,
+            r: isFinisher ? 13 : 11, dmg: w.dmg * dmgMult * (isFinisher ? 1.35 : 1), kb: w.kb,
+            life: w.range / spd, col: w.col, kind: 'bomb',
+            blastR, mega: isFinisher
+          });
+        } else if (w.id === 6) {
+          // CAJADO DE RAIO: Instant crackling chain lightning across nearby enemies!
+          sfx.zap(step);
+          p.atkKind = step === 0 ? 'staff_1' : (step === 1 ? 'staff_2' : 'staff_3');
+          const startX = p.x + ax * 24, startY = p.y - 38 + ay * 24;
+          const maxChains = isFinisher ? 5 : 3;
+          const hit = new Set();
+          let curX = startX, curY = startY;
+          let firstTarget = null;
+          // Pick closest enemy within range (preferring enemies in front of the player)
+          let bestScore = Infinity;
+          for (const e of enemies) {
+            const dx = e.x - p.x, dy = (e.y - 26) - (p.y - 26), d = Math.hypot(dx, dy);
+            if (d <= w.range + e.r) {
+              const dot = (dx * ax + dy * ay) / (d || 1);
+              const scoreD = d * (dot > 0.25 ? 0.65 : 1.15);
+              if (scoreD < bestScore) { bestScore = scoreD; firstTarget = e; }
+            }
+          }
+          if (!firstTarget) {
+            // Crackling lightning arc forward even when no enemy is in range
+            const endX = startX + ax * 190, endY = startY + ay * 190;
+            bolts.push({ x1: startX, y1: startY, x2: endX, y2: endY, life: 0.18, max: 0.18, col: isFinisher ? '#7ae4ff' : '#ffe047' });
+            burst(endX, endY, '#fff380', 6, 120);
+          } else {
+            let cur = firstTarget;
+            for (let c = 0; c < maxChains && cur; c++) {
+              hit.add(cur);
+              const tx = cur.x, ty = cur.y - 28;
+              bolts.push({ x1: curX, y1: curY, x2: tx, y2: ty, life: 0.22, max: 0.22, col: c === 0 && isFinisher ? '#7ae4ff' : '#ffe047' });
+              const ux = (tx - curX) / (Math.hypot(tx - curX, ty - curY) || 1);
+              const uy = (ty - curY) / (Math.hypot(tx - curX, ty - curY) || 1);
+              const chainDmg = w.dmg * dmgMult * (isFinisher ? 1.25 : 1) * Math.pow(0.86, c);
+              damageEnemy(cur, chainDmg, ux * w.kb, uy * w.kb);
+              burst(tx, ty, '#fff380', 6, 130);
+              curX = tx; curY = ty;
+              // Find next closest unhit enemy to chain to
+              let next = null, nd = 215;
+              for (const o of enemies) {
+                if (hit.has(o) || o.hp <= 0) continue;
+                const d = Math.hypot(o.x - curX, (o.y - 28) - curY);
+                if (d < nd) { nd = d; next = o; }
+              }
+              cur = next;
+            }
+            addShake(isFinisher ? 4.5 : 2.6, 0.10);
+          }
+        }
+      }
+
+      function detonateBomb(b) {
+        const r = b.blastR || 115;
+        sfx.boom(!!b.mega);
+        addShake(b.mega ? 7.5 : 5.2, 0.20);
+        burst(b.x, b.y, '#ff922b', b.mega ? 26 : 18, b.mega ? 260 : 210);
+        burst(b.x, b.y, '#fff3a1', b.mega ? 12 : 8, 170);
+        slashes.push({
+          kind: 'whirl', dir: 1,
+          x: b.x, y: b.y, angle: 0, arc: Math.PI * 2, range: r,
+          col: b.mega ? '#ff6b35' : '#ffa94d', peakW: b.mega ? 22 : 16, life: 0.26, max: 0.26
+        });
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          const dx = e.x - b.x, dy = (e.y - 24) - b.y, d = Math.hypot(dx, dy);
+          if (d <= r + e.r) {
+            const ux = dx / (d || 1), uy = dy / (d || 1);
+            damageEnemy(e, b.dmg, ux * b.kb, uy * b.kb);
           }
         }
       }
@@ -2078,19 +2219,27 @@
         // Projectiles
         for (let i = projectiles.length - 1; i >= 0; i--) {
           const p = projectiles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+          if (p.kind === 'card') p.spin = (p.spin || 0) + dt * 16;
           let dead = p.life <= 0;
           if (!dead && p.player) {
             for (let j = enemies.length - 1; j >= 0; j--) {
               const e = enemies[j];
+              if (p.hitSet && p.hitSet.has(e)) continue;
               if (Math.hypot(p.x - e.x, p.y - (e.y - 28)) < e.r + p.r + 6) {
+                if (p.kind === 'bomb') { dead = true; break; }
                 const sp = Math.hypot(p.vx, p.vy) || 1;
-                damageEnemy(e, p.dmg, (p.vx / sp) * p.kb, (p.vy / sp) * p.kb); dead = true; break;
+                damageEnemy(e, p.dmg, (p.vx / sp) * p.kb, (p.vy / sp) * p.kb);
+                if (p.pierce) { if (p.hitSet) p.hitSet.add(e); }
+                else { dead = true; break; }
               }
             }
           } else if (!dead) {
             for (const pl of players) if (!pl.downed && Math.hypot(p.x - pl.x, p.y - (pl.y - 24)) < 22 + p.r) { hurtPlayer(pl, p.dmg); dead = true; break; }
           }
-          if (dead) projectiles.splice(i, 1);
+          if (dead) {
+            if (p.kind === 'bomb') detonateBomb(p);
+            projectiles.splice(i, 1);
+          }
         }
 
         // Drops
@@ -2113,6 +2262,7 @@
 
         // FX decay
         slashes = slashes.filter(s => (s.life -= dt) > 0);
+        bolts = bolts.filter(b => (b.life -= dt) > 0);
         particles = particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= Math.pow(0.06, dt); pt.vy *= Math.pow(0.06, dt); return (pt.life -= dt) > 0; });
         floats = floats.filter(f => { f.y -= 48 * dt; return (f.life -= dt) > 0; });
         ghosts = ghosts.filter(g => (g.life -= dt) > 0);
@@ -2425,6 +2575,19 @@
           ctx.fillStyle = 'rgba(82,214,255,0.42)';
           ctx.beginPath(); ctx.arc(17, -17, orbR, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
+        } else if (w.id === 4) {
+          drawImgPivot(imgs.arma_carta, 8, -2, 0.62, 0.50, 0.50, 0.25);
+        } else if (w.id === 5) {
+          drawImgPivot(imgs.arma_bomba, 8, -2, 0.66, 0.50, 0.55, 0.15);
+        } else if (w.id === 6) {
+          ctx.save();
+          ctx.translate(10, -1);
+          ctx.rotate(0.45);
+          drawImgPivot(imgs.arma_cajado_raio, 0, 0, 0.88, 0.35, 0.65, 0.0);
+          const zR = 9 + Math.sin(simTime * 14) * 2.5;
+          ctx.fillStyle = 'rgba(255,224,71,0.45)';
+          ctx.beginPath(); ctx.arc(14, -18, zR, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
         }
         ctx.restore(); // end weapon
         ctx.restore(); // end front arm
@@ -2697,6 +2860,27 @@
         }
         ctx.globalAlpha = 1;
         for (const s of slashes) drawTaperedSlash(s);
+        // Jagged chain-lightning bolts
+        for (const b of bolts) {
+          const a = Math.max(0, b.life / b.max);
+          const dx = b.x2 - b.x1, dy = b.y2 - b.y1, dist = Math.hypot(dx, dy) || 1;
+          const nx = -dy / dist, ny = dx / dist;
+          const segs = Math.max(4, Math.round(dist / 26));
+          const pts = [{ x: b.x1, y: b.y1 }];
+          for (let s = 1; s < segs; s++) {
+            const t = s / segs;
+            const jitterAmt = (Math.random() - 0.5) * 24;
+            pts.push({ x: b.x1 + dx * t + nx * jitterAmt, y: b.y1 + dy * t + ny * jitterAmt });
+          }
+          pts.push({ x: b.x2, y: b.y2 });
+          ctx.save();
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.globalAlpha = a * 0.55; ctx.strokeStyle = b.col; ctx.lineWidth = 10;
+          ctx.beginPath(); pts.forEach((pt, idx) => idx ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)); ctx.stroke();
+          ctx.globalAlpha = a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); pts.forEach((pt, idx) => idx ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)); ctx.stroke();
+          ctx.restore();
+        }
         ctx.globalAlpha = 1;
         for (const p of projectiles) {
           ctx.globalAlpha = 0.3; ctx.fillStyle = p.col;
@@ -2705,6 +2889,29 @@
             const sp = Math.hypot(p.vx, p.vy) || 1, dx = p.vx / sp, dy = p.vy / sp;
             ctx.strokeStyle = '#6b3d1a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(p.x - dx * 16, p.y - dy * 16); ctx.lineTo(p.x + dx * 10, p.y + dy * 10); ctx.stroke();
             ctx.strokeStyle = p.col; ctx.lineWidth = 2.5; ctx.stroke();
+          } else if (p.kind === 'card') {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.spin || 0);
+            ctx.fillStyle = '#fff8e7'; ctx.strokeStyle = '#d49b2a'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(-9, -13, 18, 26, 3); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#e63946';
+            ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(5, 0); ctx.lineTo(0, 6); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill();
+            ctx.restore();
+          } else if (p.kind === 'bomb') {
+            const pulse = 1 + Math.sin(simTime * 22) * (p.life < 0.25 ? 0.16 : 0.05);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.scale(pulse, pulse);
+            ctx.fillStyle = '#2d343d'; ctx.strokeStyle = '#111519'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 2, p.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(180,200,220,0.45)';
+            ctx.beginPath(); ctx.arc(-p.r * 0.32, -p.r * 0.18, p.r * 0.32, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ff922b';
+            ctx.beginPath(); ctx.arc(4, -p.r - 2, 4.5 + Math.random() * 2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff3a1';
+            ctx.beginPath(); ctx.arc(4, -p.r - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
           } else {
             ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(p.x - 2, p.y - 2, p.r * 0.42, 0, Math.PI * 2); ctx.fill();
