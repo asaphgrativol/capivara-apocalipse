@@ -133,12 +133,19 @@
     #toastTitle { font-size: 15px; font-weight: 800; color: #ffe061; }
     #toastSub { font-size: 12px; color: #faf0d8; margin-top: 1px; }
 
-    /* Bottom-Left J2 HUD Panel (2P Mode) */
-    #hudP2 {
-      display: none; position: fixed; bottom: 14px; left: 14px; z-index: 10;
+    /* Bottom-Left Co-op HUD Panels (J2 & J3) */
+    #hudSideP {
+      position: fixed; bottom: 14px; left: 14px; z-index: 10;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    #hudP2, #hudP3 {
+      display: none;
       padding: 8px 12px; align-items: center; gap: 10px;
       background: rgba(34, 56, 86, 0.94); border: 3px solid #61d6ff; border-radius: 15px;
       box-shadow: 0 4px 10px rgba(0,0,0,0.45); pointer-events: none;
+    }
+    #hudP3 {
+      background: rgba(74, 28, 66, 0.94); border-color: #ff7be0;
     }
     .p2-portrait-wrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
     .p2-portrait-frame {
@@ -146,17 +153,23 @@
       border: 3px solid #6be0ff; overflow: hidden; background: #1e3d61;
     }
     .p2-portrait-frame img { width: 100%; height: 100%; object-fit: cover; filter: hue-rotate(15deg) saturate(1.1) brightness(1.06); }
+    .p3-portrait-frame { border-color: #ff99e8; background: #4a1c42; }
+    .p3-portrait-frame img { filter: hue-rotate(-38deg) saturate(1.18) brightness(1.06); }
     .p2-badge {
       position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
       font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 7px;
       border: 2px solid #bff2ff; background: #1d6fb8; color: #fff;
     }
+    .p3-badge { border-color: #ffcbf4; background: #c2289e; }
     .p2-info { display: flex; flex-direction: column; gap: 4px; }
     .p2-hearts img { width: 20px; height: 20px; }
     .p2-wrow { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #daf5ff; }
+    .p3-wrow { color: #ffe0f8; }
     .p2-wrow img { width: 24px; height: 24px; object-fit: contain; }
     .p2-dash-track { width: 72px; height: 8px; border-radius: 4px; background: #12243a; overflow: hidden; }
+    .p3-dash-track { background: #2e1229; }
     #p2DashFill { height: 100%; width: 100%; background: #61e0ff; }
+    #p3DashFill { height: 100%; width: 100%; background: #ff7be0; }
 
     /* Bottom-Center 4-Slot Hotbar */
     #hotbar {
@@ -256,7 +269,8 @@
       .action-dash { width: 56px; height: 56px; }
       .action-dash img { width: 36px; height: 36px; }
       #hudBR { bottom: 72px; right: 10px; gap: 8px; }
-      #hudP2 { bottom: 72px; left: 10px; padding: 5px 8px; }
+      #hudSideP { bottom: 72px; left: 10px; gap: 5px; }
+      #hudP2, #hudP3 { padding: 5px 8px; }
     }
 
     /* Fullscreen Overlays */
@@ -284,7 +298,7 @@
     }
     .title-portrait img { width: 100%; height: 100%; object-fit: cover; }
     .mode-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .mode-row .gold-btn { flex: 1; min-width: 160px; padding: 13px 14px; font-size: 15px; }
+    .mode-row .gold-btn { flex: 1; min-width: 132px; padding: 12px 10px; font-size: 14px; }
 
     .upgrade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
     @media (max-width: 560px) { .upgrade-grid { grid-template-columns: 1fr; } }
@@ -354,20 +368,37 @@
       </div>
     </div>
 
-    <!-- Bottom-Left J2 HUD -->
-    <div id="hudP2">
-      <div class="p2-portrait-wrap">
-        <div class="p2-portrait-frame"><img id="imgJ2Port" alt="J2" /></div>
-        <div class="p2-badge">J2</div>
-      </div>
-      <div class="p2-info">
-        <div id="j2Hearts" class="hearts-row p2-hearts"></div>
-        <div class="p2-wrow">
-          <img id="p2WeaponIco" alt="" />
-          <span id="p2WeaponLbl">Esp</span>
-          <div class="p2-dash-track"><div id="p2DashFill"></div></div>
+    <!-- Bottom-Left Co-op HUD (J2 & J3) -->
+    <div id="hudSideP">
+      <div id="hudP3">
+        <div class="p2-portrait-wrap">
+          <div class="p2-portrait-frame p3-portrait-frame"><img id="imgJ3Port" alt="J3" /></div>
+          <div class="p2-badge p3-badge">J3</div>
         </div>
-        <div id="j2DownAlert" class="down-alert">PRECISA DE REVIVE!</div>
+        <div class="p2-info">
+          <div id="j3Hearts" class="hearts-row p2-hearts"></div>
+          <div class="p2-wrow p3-wrow">
+            <img id="p3WeaponIco" alt="" />
+            <span id="p3WeaponLbl">Esp</span>
+            <div class="p2-dash-track p3-dash-track"><div id="p3DashFill"></div></div>
+          </div>
+          <div id="j3DownAlert" class="down-alert">PRECISA DE REVIVE!</div>
+        </div>
+      </div>
+      <div id="hudP2">
+        <div class="p2-portrait-wrap">
+          <div class="p2-portrait-frame"><img id="imgJ2Port" alt="J2" /></div>
+          <div class="p2-badge">J2</div>
+        </div>
+        <div class="p2-info">
+          <div id="j2Hearts" class="hearts-row p2-hearts"></div>
+          <div class="p2-wrow">
+            <img id="p2WeaponIco" alt="" />
+            <span id="p2WeaponLbl">Esp</span>
+            <div class="p2-dash-track"><div id="p2DashFill"></div></div>
+          </div>
+          <div id="j2DownAlert" class="down-alert">PRECISA DE REVIVE!</div>
+        </div>
       </div>
     </div>
 
@@ -414,13 +445,14 @@
       <div class="modal">
         <div class="title-portrait"><img id="imgTitlePort" alt="Capivara" /></div>
         <h1>Capivara Apocalipse</h1>
-        <p>Defenda a vila contra as frutas podres sozinho ou em 2 jogadores!<br/>Encoste no parceiro caído por 2s para reviver.</p>
-        <p class="hint">Controle: Analógico/D-Pad Mover &#8226; A/RT Atacar &#8226; B/X/LT Dash<br/>LB/RB Arma &#8226; Y Pão &#8226; Select Poção &#8226; Start Pausa<br/>Teclado: J1 WASD/Espaço/Shift/Q &#8226; J2 Setas/Enter///M</p>
+        <p>Defenda a vila contra as frutas podres em até 3 jogadores!<br/>Encoste no parceiro caído por 2s para reviver.</p>
+        <p class="hint">Controle: Analógico/D-Pad Mover &#8226; A/RT Atacar &#8226; B/X/LT Dash<br/>LB/RB Arma &#8226; Y Pão &#8226; Select Poção &#8226; Start Pausa<br/>Teclado: J1 WASD/Espaço/Shift/Q &#8226; J2 Setas/Enter///M<br/>J3 IJKL/U/O/Y</p>
         <div id="padStatus" class="pad-status">Verificando controles...</div>
         <div id="startBest" class="record">Recorde: 0 pts</div>
         <div class="mode-row">
           <button id="btn1P" class="gold-btn unselected" type="button">1 JOGADOR</button>
-          <button id="btn2P" class="gold-btn selected" type="button">2 JOGADORES (CO-OP)</button>
+          <button id="btn2P" class="gold-btn unselected" type="button">2 JOGADORES</button>
+          <button id="btn3P" class="gold-btn selected" type="button">3 JOGADORES</button>
         </div>
       </div>
     </div>
@@ -504,6 +536,7 @@
       // Bind static HUD images
       document.getElementById('imgJ1Port').src = SPRITE_DATA.capivara_portrait;
       document.getElementById('imgJ2Port').src = SPRITE_DATA.capivara_portrait;
+      document.getElementById('imgJ3Port').src = SPRITE_DATA.capivara_portrait;
       document.getElementById('imgTitlePort').src = SPRITE_DATA.capivara_portrait;
       document.getElementById('hotBreadIco').src = SPRITE_DATA.pao;
       document.getElementById('hotPotionIco').src = SPRITE_DATA.pocao_azul;
@@ -1024,7 +1057,7 @@
       let players = [], chests = [], enemies = [], projectiles = [], drops = [];
       let slashes = [], particles = [], floats = [], ghosts = [];
       let currentUpgrades = [];
-      let titleSelIdx = 1, luSelIdx = 1, luOpenMs = 0;
+      let titleSelIdx = 2, luSelIdx = 1, luOpenMs = 0;
       let toastTimer = 0;
 
       const cam = { x: 1275, y: 1030, zoom: 1 };
@@ -1042,6 +1075,7 @@
       const ovGameOver = document.getElementById('ovGameOver');
       const btn1P = document.getElementById('btn1P');
       const btn2P = document.getElementById('btn2P');
+      const btn3P = document.getElementById('btn3P');
       const padStatus = document.getElementById('padStatus');
       const touchJoyEl = document.getElementById('touchJoy');
       const touchKnobEl = document.getElementById('touchKnob');
@@ -1057,9 +1091,10 @@
       }
 
       function setTitleSel(idx) {
-        titleSelIdx = idx;
-        btn1P.className = 'gold-btn ' + (idx === 0 ? 'selected' : 'unselected');
-        btn2P.className = 'gold-btn ' + (idx === 1 ? 'selected' : 'unselected');
+        titleSelIdx = Math.max(0, Math.min(2, idx));
+        btn1P.className = 'gold-btn ' + (titleSelIdx === 0 ? 'selected' : 'unselected');
+        btn2P.className = 'gold-btn ' + (titleSelIdx === 1 ? 'selected' : 'unselected');
+        btn3P.className = 'gold-btn ' + (titleSelIdx === 2 ? 'selected' : 'unselected');
       }
 
       function showToast(title, sub, dur = 2.6) {
@@ -1078,9 +1113,10 @@
       }
       function updatePadStatus() {
         const pads = getConnectedPads();
-        if (pads.length >= 2) padStatus.textContent = '2 controles prontos! Controle 1 = J1 • Controle 2 = J2';
-        else if (pads.length === 1) padStatus.textContent = '1 controle conectado: Teclado = J1 • Controle = J2';
-        else padStatus.textContent = 'Conecte 1 ou 2 controles (ou jogue J1: WASD e J2: Setas)';
+        if (pads.length >= 3) padStatus.textContent = '3 controles prontos! C1 = J1 • C2 = J2 • C3 = J3';
+        else if (pads.length === 2) padStatus.textContent = '2 controles prontos! Em 3P: Teclado = J1 • C1 = J2 • C2 = J3';
+        else if (pads.length === 1) padStatus.textContent = '1 controle: Teclado = J1/J2 • Controle = J3 (ou J2 em 2P)';
+        else padStatus.textContent = 'Teclado: J1 WASD • J2 Setas • J3 IJKL (ou conecte até 3 controles)';
       }
       window.addEventListener('gamepadconnected', updatePadStatus);
       window.addEventListener('gamepaddisconnected', updatePadStatus);
@@ -1145,9 +1181,9 @@
           scarf,
           turboLeft: 0, homeHealT: 0,
           downed: false, reviveProg: 0, moving: false,
-          ringCol: idx === 1 ? '#52dbff' : '#73ff61',
-          scarfCol: idx === 1 ? '#2998f0' : '#2eb84a',
-          mapCol: idx === 1 ? '#47ccff' : '#fa3d33'
+          ringCol: idx === 2 ? '#ff7be0' : (idx === 1 ? '#52dbff' : '#73ff61'),
+          scarfCol: idx === 2 ? '#e03cb5' : (idx === 1 ? '#2998f0' : '#2eb84a'),
+          mapCol: idx === 2 ? '#ff66d9' : (idx === 1 ? '#47ccff' : '#fa3d33')
         };
       }
 
@@ -1200,7 +1236,9 @@
 
         players = cnt === 1
           ? [createPlayer(0, 1220, 1085)]
-          : [createPlayer(0, 1185, 1085), createPlayer(1, 1265, 1085)];
+          : cnt === 2
+            ? [createPlayer(0, 1185, 1085), createPlayer(1, 1265, 1085)]
+            : [createPlayer(0, 1160, 1095), createPlayer(1, 1230, 1070), createPlayer(2, 1300, 1095)];
         enemies = []; projectiles = []; drops = []; slashes = []; particles = []; floats = []; ghosts = [];
         spawnChests();
         spawnDrop(955, 1140, 'fresh_melon');
@@ -1217,21 +1255,24 @@
         ensureAudio();
         resetState(cnt);
         setMode('playing');
-        showToast(cnt === 2 ? 'MODO 2 JOGADORES!' : 'Vila da Capivara!', cnt === 2 ? 'J1 (Verde) + J2 (Azul) — bom jogo!' : 'Pegue chaves coloridas e defenda sua casa', 2.8);
+        if (cnt === 3) showToast('MODO 3 JOGADORES!', 'J1 (Verde) + J2 (Azul) + J3 (Rosa) — bom jogo!', 2.9);
+        else if (cnt === 2) showToast('MODO 2 JOGADORES!', 'J1 (Verde) + J2 (Azul) — bom jogo!', 2.8);
+        else showToast('Vila da Capivara!', 'Pegue chaves coloridas e defenda sua casa', 2.8);
         sfx.key();
         canvas.focus();
       }
 
-      function dropInP2() {
-        if (players.length >= 2) return;
-        numPlayers = 2;
+      function dropInPlayer(idx) {
+        if (players.length > idx || idx > 2) return;
+        numPlayers = idx + 1;
         const p1 = players[0];
-        const p2 = createPlayer(1, p1.x + 68, p1.y);
-        p2.maxHp = p1.maxHp; p2.hp = p1.maxHp;
-        players.push(p2);
+        const offsetX = idx === 2 ? -68 : 68;
+        const np = createPlayer(idx, p1.x + offsetX, p1.y);
+        np.maxHp = p1.maxHp; np.hp = p1.maxHp;
+        players.push(np);
         sfx.levelup();
-        burst(p2.x, p2.y - 28, '#61e0ff', 22, 180);
-        showToast('JOGADOR 2 ENTROU!', 'Controle 2 ativado — bora jogar junto!', 2.6);
+        burst(np.x, np.y - 28, np.ringCol, 22, 180);
+        showToast('JOGADOR ' + (idx + 1) + ' ENTROU!', 'Controle ' + (idx + 1) + ' ativado — bora jogar junto!', 2.6);
         syncHud();
       }
 
@@ -1730,9 +1771,9 @@
           for (const pd of pads) {
             const ps = padSamples[pd.index];
             if (mode === 'title') {
-              if (ps.navLJust) setTitleSel(0);
-              else if (ps.navRJust) setTitleSel(1);
-              else if (ps.aJust || ps.startJust) { startGame(titleSelIdx === 1 ? 2 : 1); return; }
+              if (ps.navLJust) setTitleSel(titleSelIdx - 1);
+              else if (ps.navRJust) setTitleSel(titleSelIdx + 1);
+              else if (ps.aJust || ps.startJust) { startGame(titleSelIdx + 1); return; }
             } else if (mode === 'levelup' && performance.now() - luOpenMs >= 350) {
               if (ps.navLJust || ps.lbJust) { luSelIdx = Math.max(0, luSelIdx - 1); updateLuSel(); }
               else if (ps.navRJust || ps.rbJust) { luSelIdx = Math.min(currentUpgrades.length - 1, luSelIdx + 1); updateLuSel(); }
@@ -1765,7 +1806,8 @@
         for (const pd of pads) {
           if (padSamples[pd.index].startJust) { setMode('paused'); return; }
         }
-        if (players.length === 1 && pads.length >= 2 && padSamples[pads[1].index].aJust) dropInP2();
+        if (players.length === 1 && pads.length >= 2 && padSamples[pads[1].index].aJust) dropInPlayer(1);
+        else if (players.length === 2 && pads.length >= 3 && padSamples[pads[2].index].aJust) dropInPlayer(2);
 
         elapsed += dt;
         if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
@@ -1798,10 +1840,15 @@
 
           let mx = 0, my = 0, rx = 0, ry = 0, wantAtk = false, wantDash = false, usedPad = false;
           let padRef = null;
-          if (players.length === 1) { if (pads[0]) padRef = padSamples[pads[0].index]; }
-          else {
+          if (players.length === 1) {
+            if (pads[0]) padRef = padSamples[pads[0].index];
+          } else if (players.length === 2) {
             if (pads.length >= 2) padRef = padSamples[pads[p.idx].index];
             else if (pads.length === 1 && p.idx === 1) padRef = padSamples[pads[0].index];
+          } else {
+            if (pads.length >= 3) padRef = padSamples[pads[p.idx].index];
+            else if (pads.length === 2 && p.idx >= 1) padRef = padSamples[pads[p.idx - 1].index];
+            else if (pads.length === 1 && p.idx === 2) padRef = padSamples[pads[0].index];
           }
           if (padRef) {
             mx += padRef.mx; my += padRef.my;
@@ -1822,11 +1869,16 @@
             if (touchJoy.active) { mx += touchJoy.dx; my += touchJoy.dy; }
             if (mouse.down || keysDown.Space || touchAtkHeld) wantAtk = true;
             if (keyJust('j1_dash', !!keysDown.ShiftLeft)) wantDash = true;
-          } else {
+          } else if (p.idx === 1) {
             if (keysDown.ArrowUp) my -= 1; if (keysDown.ArrowDown) my += 1;
             if (keysDown.ArrowLeft) mx -= 1; if (keysDown.ArrowRight) mx += 1;
             if (keysDown.Enter || keysDown.Numpad0) wantAtk = true;
             if (keyJust('j2_dash', !!(keysDown.Slash || keysDown.Numpad1))) wantDash = true;
+          } else {
+            if (keysDown.KeyI) my -= 1; if (keysDown.KeyK) my += 1;
+            if (keysDown.KeyJ) mx -= 1; if (keysDown.KeyL) mx += 1;
+            if (keysDown.KeyU) wantAtk = true;
+            if (keyJust('j3_dash', !!keysDown.KeyO)) wantDash = true;
           }
           const ml = Math.hypot(mx, my);
           if (ml > 1) { mx /= ml; my /= ml; }
@@ -1870,25 +1922,32 @@
           } else p.homeHealT = 0;
         }
 
-        // Soft tether & revive in 2P mode
-        if (players.length === 2) {
-          const a = players[0], b = players[1], sep = Math.hypot(a.x - b.x, a.y - b.y);
-          if (sep > 940) {
-            const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
-            a.x = mx + ((a.x - mx) / sep) * 470; a.y = my + ((a.y - my) / sep) * 470;
-            b.x = mx + ((b.x - mx) / sep) * 470; b.y = my + ((b.y - my) / sep) * 470;
+        // Soft tether & revive in co-op modes (2P / 3P)
+        if (players.length >= 2) {
+          const cx = players.reduce((s, p) => s + p.x, 0) / players.length;
+          const cy = players.reduce((s, p) => s + p.y, 0) / players.length;
+          const maxR = players.length === 3 ? 520 : 470;
+          for (const p of players) {
+            const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
+            if (d > maxR) {
+              p.x = cx + (dx / d) * maxR;
+              p.y = cy + (dy / d) * maxR;
+            }
           }
-          [[a, b], [b, a]].forEach(([dn, hl]) => {
-            if (!dn.downed || hl.downed) return;
-            if (Math.hypot(hl.x - dn.x, hl.y - dn.y) < 88) {
+          for (const dn of players) {
+            if (!dn.downed) continue;
+            const helper = players.find(hl => !hl.downed && Math.hypot(hl.x - dn.x, hl.y - dn.y) < 88);
+            if (helper) {
               dn.reviveProg += dt;
               if (dn.reviveProg >= 2) {
-                dn.downed = false; dn.reviveProg = 0; dn.hp = Math.max(2, Math.floor(dn.maxHp / 2)); dn.invuln = 1.8; dn.happyTimer = 0.7; hl.happyTimer = 0.7;
+                dn.downed = false; dn.reviveProg = 0; dn.hp = Math.max(2, Math.floor(dn.maxHp / 2)); dn.invuln = 1.8; dn.happyTimer = 0.7; helper.happyTimer = 0.7;
                 sfx.levelup(); burst(dn.x, dn.y - 28, '#7aff8f', 24, 180);
                 showToast('J' + (dn.idx + 1) + ' REVIVIDO!', 'Obrigado pela ajuda!', 2.4);
               }
-            } else dn.reviveProg = Math.max(0, dn.reviveProg - dt * 0.4);
-          });
+            } else {
+              dn.reviveProg = Math.max(0, dn.reviveProg - dt * 0.4);
+            }
+          }
         }
 
         // Rooftop turret
@@ -2041,7 +2100,7 @@
         floats = floats.filter(f => { f.y -= 48 * dt; return (f.life -= dt) > 0; });
         ghosts = ghosts.filter(g => (g.life -= dt) > 0);
 
-        // Camera smooth follow + 2P auto zoom
+        // Camera smooth follow + Co-op auto zoom (2P / 3P)
         const alive = players.filter(p => !p.downed);
         const list = alive.length ? alive : players;
         const avgX = list.reduce((s, p) => s + p.x, 0) / list.length;
@@ -2049,9 +2108,15 @@
         cam.x += (avgX - cam.x) * Math.min(1, dt * 8);
         cam.y += (avgY - 16 - cam.y) * Math.min(1, dt * 8);
         let tz = 1;
-        if (players.length === 2) {
-          const sep = Math.hypot(players[0].x - players[1].x, players[0].y - players[1].y);
-          tz = 1 - 0.30 * Math.max(0, Math.min(1, (sep - 380) / 480));
+        if (players.length >= 2) {
+          let maxSep = 0;
+          for (let i = 0; i < list.length; i++) {
+            for (let j = i + 1; j < list.length; j++) {
+              const d = Math.hypot(list[i].x - list[j].x, list[i].y - list[j].y);
+              if (d > maxSep) maxSep = d;
+            }
+          }
+          tz = 1 - 0.36 * Math.max(0, Math.min(1, (maxSep - 380) / 560));
         }
         cam.zoom += (tz - cam.zoom) * Math.min(1, dt * 5);
         syncHud();
@@ -2359,12 +2424,12 @@
           }
         }
 
-        // Overhead J1 / J2 tag
+        // Overhead J1 / J2 / J3 tag
         ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
         ctx.lineWidth = 4; ctx.strokeStyle = '#1f1208';
-        const lbl = p.idx === 1 ? 'J2' : 'J1';
+        const lbl = 'J' + (p.idx + 1);
         ctx.strokeText(lbl, p.x, p.y - 102);
-        ctx.fillStyle = p.idx === 1 ? '#8cf0ff' : '#a6ff94';
+        ctx.fillStyle = p.idx === 2 ? '#ffb3ef' : (p.idx === 1 ? '#8cf0ff' : '#a6ff94');
         ctx.fillText(lbl, p.x, p.y - 102);
       }
 
@@ -2743,7 +2808,7 @@
         });
         document.getElementById('dashCdOverlay').style.height = Math.max(0, Math.min(100, (p1.dashCd / dashMaxCd) * 100)) + '%';
 
-        const tMax = Math.max(p1.turboLeft, players[1] ? players[1].turboLeft : 0);
+        const tMax = Math.max(...players.map(p => p.turboLeft || 0));
         document.getElementById('turboWrap').style.display = tMax > 0 ? 'flex' : 'none';
         document.getElementById('turboFill').style.width = Math.min(100, (tMax / 10) * 100) + '%';
 
@@ -2758,6 +2823,17 @@
           document.getElementById('j2DownAlert').style.display = p2.downed ? 'block' : 'none';
         } else p2El.style.display = 'none';
 
+        const p3El = document.getElementById('hudP3');
+        if (players.length >= 3) {
+          const p3 = players[2], w3 = WEAPONS[p3.weaponIdx];
+          p3El.style.display = 'flex';
+          renderHearts(document.getElementById('j3Hearts'), p3.hp, p3.maxHp);
+          document.getElementById('p3WeaponIco').src = SPRITE_DATA[w3.key];
+          document.getElementById('p3WeaponLbl').textContent = w3.short;
+          document.getElementById('p3DashFill').style.width = Math.max(0, Math.min(100, (1 - p3.dashCd / dashMaxCd) * 100)) + '%';
+          document.getElementById('j3DownAlert').style.display = p3.downed ? 'block' : 'none';
+        } else p3El.style.display = 'none';
+
         const boss = enemies.find(e => e.boss);
         document.getElementById('bossWrap').style.display = boss ? 'block' : 'none';
         if (boss) document.getElementById('bossFill').style.width = Math.max(0, (boss.hp / Math.max(1, boss.maxHp)) * 100) + '%';
@@ -2771,6 +2847,7 @@
       // Events
       btn1P.onclick = () => startGame(1);
       btn2P.onclick = () => startGame(2);
+      btn3P.onclick = () => startGame(3);
       document.getElementById('btnResume').onclick = () => { setMode('playing'); canvas.focus(); };
       document.getElementById('btnRestartPause').onclick = () => startGame(numPlayers);
       document.getElementById('btnRetry').onclick = () => startGame(numPlayers);
@@ -2803,9 +2880,9 @@
         if (e.repeat) return;
         if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing'); return; }
         if (mode === 'title') {
-          if (e.code === 'ArrowLeft' || e.code === 'KeyA') setTitleSel(0);
-          else if (e.code === 'ArrowRight' || e.code === 'KeyD') setTitleSel(1);
-          else if (e.code === 'Enter' || e.code === 'Space') startGame(titleSelIdx === 1 ? 2 : 1);
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') setTitleSel(titleSelIdx - 1);
+          else if (e.code === 'ArrowRight' || e.code === 'KeyD') setTitleSel(titleSelIdx + 1);
+          else if (e.code === 'Enter' || e.code === 'Space') startGame(titleSelIdx + 1);
           return;
         }
         if (mode === 'levelup' && performance.now() - luOpenMs >= 350) {
@@ -2819,7 +2896,8 @@
         }
         if (mode === 'playing') {
           if (e.code === 'Digit1' || e.code === 'KeyQ' || e.code === 'Tab') { e.preventDefault(); cycleWeapon(players[0]); }
-          else if (e.code === 'KeyM') cycleWeapon(players[1]);
+          else if (e.code === 'KeyM') { if (players[1]) cycleWeapon(players[1]); }
+          else if (e.code === 'KeyY') { if (players[2]) cycleWeapon(players[2]); }
           else if (e.code === 'Digit2') useBread(players[0]);
           else if (e.code === 'Digit4') usePotion();
           else if (e.code === 'KeyT') { autoAttack = !autoAttack; showToast('Auto-Ataque ' + (autoAttack ? 'LIGADO' : 'DESLIGADO'), '', 1.4); syncHud(); }
@@ -2853,8 +2931,8 @@
 
       // Boot
       buildWorldStatic();
-      resetState(2);
-      setTitleSel(1);
+      resetState(3);
+      setTitleSel(2);
       updatePadStatus();
       setMode('title');
       window.__capDebug = {
