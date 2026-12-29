@@ -3674,9 +3674,9 @@
 
         ctx.restore();
 
-        // Gentle Day / Night cycle (cozy soft twilight, never too dark!)
-        const dayWave = 0.5 - 0.5 * Math.cos(simTime * 0.055); // 0 = sunny day, 1 = cozy night (~115s full cycle)
-        const sunAlpha = Math.max(0.15, 1 - dayWave * 0.9);
+        // Day / Night cycle (deep cozy night, dark yet gently lit around players and lanterns!)
+        const dayWave = 0.5 - 0.5 * Math.cos(simTime * 0.055); // 0 = sunny day, 1 = deep cozy night (~115s full cycle)
+        const sunAlpha = Math.max(0.08, 1 - dayWave * 1.15);
         // Screen-space warm golden diagonal storybook sunbeams
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
@@ -3693,10 +3693,28 @@
           ctx.closePath(); ctx.fill();
         }
         ctx.restore();
-        if (dayWave > 0.08) {
+        if (dayWave > 0.05) {
+          const nightAlpha = dayWave * 0.56;
           ctx.save();
-          ctx.fillStyle = `rgba(18, 28, 64, ${(dayWave * 0.30).toFixed(3)})`;
+          ctx.fillStyle = `rgba(10, 16, 46, ${nightAlpha.toFixed(3)})`;
           ctx.fillRect(0, 0, viewW, viewH);
+          // Warm lantern & player glows gently piercing the darkness
+          ctx.globalCompositeOperation = 'screen';
+          const drawLight = (wx, wy, rad, col, alpha) => {
+            const sx2 = (wx - cam.x) * cam.zoom + viewW * 0.5;
+            const sy2 = (wy - cam.y) * cam.zoom + viewH * 0.5;
+            const sr = rad * cam.zoom;
+            if (sx2 + sr < 0 || sx2 - sr > viewW || sy2 + sr < 0 || sy2 - sr > viewH) return;
+            const lg = ctx.createRadialGradient(sx2, sy2, 4, sx2, sy2, sr);
+            lg.addColorStop(0, `rgba(${col},${(alpha * dayWave).toFixed(3)})`);
+            lg.addColorStop(1, `rgba(${col},0)`);
+            ctx.fillStyle = lg;
+            ctx.beginPath(); ctx.arc(sx2, sy2, sr, 0, Math.PI * 2); ctx.fill();
+          };
+          for (const pl of players) drawLight(pl.x, pl.y - 24, 155, '255,232,175', 0.40);
+          for (const ho of houses) drawLight(ho.pos.x + 12, ho.pos.y - 6, 170, '255,214,120', 0.42);
+          for (const pr of propsList) { if (pr.lantern) drawLight(pr.x + pr.ox, pr.y + pr.oy, 130, '255,220,115', 0.45); }
+          for (const bl of builds) { if (bl.type === 'lantern') drawLight(bl.x + 18, bl.y - 38, 170, '255,226,125', 0.52); }
           ctx.restore();
         }
 
