@@ -652,123 +652,7 @@
         { id: 6, key: 'arma_cajado_raio', name: 'Cajado de Raio', short: 'Rai', type: 'ranged', dmg: 34, cd: 0.46, range: 420, kb: 190, col: '#ffe047' }
       ];
 
-      // Custom hand-crafted SVG icons for the new secondary weapons (100% offline)
-      SPRITE_DATA.arma_carta = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-        '<g transform="rotate(-14 32 32)">' +
-        '<rect x="14" y="6" width="36" height="52" rx="6" fill="#fff8e7" stroke="#d49b2a" stroke-width="3.5"/>' +
-        '<rect x="19" y="11" width="26" height="42" rx="3" fill="none" stroke="#f0c86e" stroke-width="1.5"/>' +
-        '<polygon points="32,20 42,32 32,44 22,32" fill="#e63946" stroke="#7d1520" stroke-width="1.5"/>' +
-        '<circle cx="24" cy="17" r="2.2" fill="#e63946"/><circle cx="40" cy="47" r="2.2" fill="#e63946"/>' +
-        '</g></svg>'
-      );
-      SPRITE_DATA.arma_bomba = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-        '<path d="M36 16 Q44 6 52 12" fill="none" stroke="#8f6338" stroke-width="4" stroke-linecap="round"/>' +
-        '<circle cx="53" cy="12" r="6" fill="#ff922b"/><circle cx="53" cy="12" r="3" fill="#fff3a1"/>' +
-        '<rect x="26" y="14" width="12" height="8" rx="2" fill="#59626b" stroke="#22272e" stroke-width="2.5"/>' +
-        '<circle cx="31" cy="39" r="20" fill="#2d343d" stroke="#111519" stroke-width="3.5"/>' +
-        '<ellipse cx="23" cy="31" rx="6" ry="4" transform="rotate(-30 23 31)" fill="#6c7885" opacity="0.75"/>' +
-        '</svg>'
-      );
-      SPRITE_DATA.arma_cajado_raio = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-        '<line x1="14" y1="54" x2="42" y2="18" stroke="#6b3e1f" stroke-width="7" stroke-linecap="round"/>' +
-        '<line x1="14" y1="54" x2="42" y2="18" stroke="#9e6234" stroke-width="3" stroke-linecap="round"/>' +
-        '<circle cx="44" cy="16" r="11" fill="#ffe047" opacity="0.38"/>' +
-        '<polygon points="46,4 35,20 43,20 39,33 54,15 46,15" fill="#fff275" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"/>' +
-        '</svg>'
-      );
-
-      // Non-capybara NPC sprites (Raposa, Urso, Coruja, Sapo)
-      SPRITE_DATA.npc_raposa = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72">' +
-        '<ellipse cx="32" cy="54" rx="14" ry="13" fill="#fff3d6" stroke="#4a2810" stroke-width="2.5"/>' +
-        '<path d="M18 46 Q8 54 14 64 Q24 62 24 52" fill="#e66b1c" stroke="#4a2810" stroke-width="2.5"/>' +
-        '<polygon points="16,28 19,10 29,22" fill="#e66b1c" stroke="#4a2810" stroke-width="2.5"/>' +
-        '<polygon points="48,28 45,10 35,22" fill="#e66b1c" stroke="#4a2810" stroke-width="2.5"/>' +
-        '<circle cx="32" cy="30" r="15" fill="#f07c29" stroke="#4a2810" stroke-width="2.5"/>' +
-        '<path d="M19 33 Q32 45 45 33 Q38 41 32 41 Q26 41 19 33" fill="#fff6e0"/>' +
-        '<circle cx="26" cy="28" r="2.4" fill="#231208"/><circle cx="38" cy="28" r="2.4" fill="#231208"/>' +
-        '<circle cx="32" cy="34" r="3" fill="#231208"/>' +
-        '<path d="M22 18 Q32 6 42 18 Z" fill="#ffffff" stroke="#b8a88a" stroke-width="2"/>' +
-        '<rect x="21" y="16" width="22" height="5" rx="2" fill="#f5c247" stroke="#7d5314" stroke-width="1.5"/>' +
-        '</svg>'
-      );
-      SPRITE_DATA.npc_urso = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72">' +
-        '<ellipse cx="32" cy="54" rx="16" ry="14" fill="#3a6b9e" stroke="#1e2b38" stroke-width="2.5"/>' +
-        '<circle cx="19" cy="18" r="6" fill="#7d4f2d" stroke="#3b200d" stroke-width="2.5"/>' +
-        '<circle cx="45" cy="18" r="6" fill="#7d4f2d" stroke="#3b200d" stroke-width="2.5"/>' +
-        '<circle cx="32" cy="30" r="16" fill="#8c5a34" stroke="#3b200d" stroke-width="2.5"/>' +
-        '<ellipse cx="32" cy="35" rx="8" ry="6" fill="#d9b38c"/>' +
-        '<circle cx="26" cy="27" r="2.3" fill="#1f1208"/><circle cx="38" cy="27" r="2.3" fill="#1f1208"/>' +
-        '<ellipse cx="32" cy="33" rx="3.4" ry="2.5" fill="#231208"/>' +
-        '<path d="M18 20 Q32 7 46 20 Z" fill="#ffd43b" stroke="#8a6000" stroke-width="2"/>' +
-        '<rect x="16" y="18" width="32" height="4" rx="2" fill="#f5b800" stroke="#8a6000" stroke-width="1.5"/>' +
-        '</svg>'
-      );
-      SPRITE_DATA.npc_coruja = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72">' +
-        '<ellipse cx="32" cy="52" rx="15" ry="15" fill="#7950a3" stroke="#2d1a40" stroke-width="2.5"/>' +
-        '<ellipse cx="32" cy="54" rx="9" ry="10" fill="#e8dcf5"/>' +
-        '<circle cx="32" cy="30" r="15" fill="#8b62b8" stroke="#2d1a40" stroke-width="2.5"/>' +
-        '<circle cx="25" cy="29" r="6.5" fill="#fff8e7" stroke="#2d1a40" stroke-width="1.8"/>' +
-        '<circle cx="39" cy="29" r="6.5" fill="#fff8e7" stroke="#2d1a40" stroke-width="1.8"/>' +
-        '<circle cx="25" cy="29" r="2.8" fill="#1f1208"/><circle cx="39" cy="29" r="2.8" fill="#1f1208"/>' +
-        '<polygon points="32,32 28,38 36,38" fill="#f59f00" stroke="#6b3e00" stroke-width="1.5"/>' +
-        '<path d="M16 19 Q32 8 48 19 Z" fill="#5c940d" stroke="#2b4705" stroke-width="2"/>' +
-        '<rect x="14" y="18" width="36" height="4" rx="2" fill="#74b816" stroke="#2b4705" stroke-width="1.5"/>' +
-        '</svg>'
-      );
-      SPRITE_DATA.npc_sapo = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72">' +
-        '<ellipse cx="32" cy="54" rx="15" ry="13" fill="#495057" stroke="#212529" stroke-width="2.5"/>' +
-        '<circle cx="22" cy="19" r="7" fill="#51cf66" stroke="#1e5c29" stroke-width="2.5"/>' +
-        '<circle cx="42" cy="19" r="7" fill="#51cf66" stroke="#1e5c29" stroke-width="2.5"/>' +
-        '<circle cx="22" cy="18" r="3" fill="#1f1208"/><circle cx="42" cy="18" r="3" fill="#1f1208"/>' +
-        '<ellipse cx="32" cy="31" rx="17" ry="13" fill="#51cf66" stroke="#1e5c29" stroke-width="2.5"/>' +
-        '<path d="M22 34 Q32 40 42 34" fill="none" stroke="#1e5c29" stroke-width="2.5" stroke-linecap="round"/>' +
-        '<rect x="18" y="42" width="28" height="8" rx="3" fill="#d9480f" stroke="#5c1d05" stroke-width="2"/>' +
-        '</svg>'
-      );
-
-      // Resource icons: Wood, all Ores & extra non-infected Fresh Fruits
-      const makeOreSvg = (mainCol, shineCol, rockCol = '#6c757d') => 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-        '<polygon points="10,42 18,18 42,14 54,32 46,52 18,52" fill="' + rockCol + '" stroke="#2b3035" stroke-width="3.5" stroke-linejoin="round"/>' +
-        '<polygon points="22,26 30,20 38,28 30,36" fill="' + mainCol + '" stroke="#2b3035" stroke-width="1.8"/>' +
-        '<polygon points="36,34 45,32 46,43 37,44" fill="' + mainCol + '" stroke="#2b3035" stroke-width="1.8"/>' +
-        '<circle cx="28" cy="25" r="2.6" fill="' + shineCol + '"/><circle cx="42" cy="36" r="2" fill="' + shineCol + '"/>' +
-        '</svg>'
-      );
-      SPRITE_DATA.min_madeira = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-        '<rect x="8" y="24" width="48" height="20" rx="8" fill="#a86f3b" stroke="#4a2b12" stroke-width="3.5"/>' +
-        '<ellipse cx="48" cy="34" rx="7" ry="10" fill="#e6c391" stroke="#4a2b12" stroke-width="3"/>' +
-        '<circle cx="48" cy="34" r="3" fill="#a86f3b"/>' +
-        '</svg>'
-      );
-      SPRITE_DATA.min_carvao = makeOreSvg('#2b3035', '#6c757d', '#5c636a');
-      SPRITE_DATA.min_ferro = makeOreSvg('#d0d7de', '#ffffff', '#636c76');
-      SPRITE_DATA.min_cobre = makeOreSvg('#e87c38', '#ffd0ad', '#6c757d');
-      SPRITE_DATA.min_ouro = makeOreSvg('#ffd43b', '#fff9c4', '#6c757d');
-      SPRITE_DATA.min_esmeralda = makeOreSvg('#2fb344', '#b2f2bb', '#5c636a');
-      SPRITE_DATA.min_diamante = makeOreSvg('#3bc9db', '#e3fafc', '#5c636a');
-      SPRITE_DATA.pera_fresca = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-        '<path d="M32 14 Q36 6 40 8" fill="none" stroke="#5c3a1a" stroke-width="3.5" stroke-linecap="round"/>' +
-        '<ellipse cx="38" cy="14" rx="6" ry="3.5" transform="rotate(-25 38 14)" fill="#51cf66" stroke="#2b6e34" stroke-width="1.5"/>' +
-        '<path d="M32 16 C40 16 42 28 48 38 C52 46 46 56 32 56 C18 56 12 46 16 38 C22 28 24 16 32 16 Z" fill="#d8f560" stroke="#5c7a08" stroke-width="3"/>' +
-        '<ellipse cx="26" cy="40" rx="4" ry="8" fill="#fff9db" opacity="0.6"/>' +
-        '</svg>'
-      );
-      SPRITE_DATA.banana_doce = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-        '<path d="M16 18 Q18 50 50 44 Q42 36 32 32 Q24 24 22 14 Z" fill="#ffe047" stroke="#8a6000" stroke-width="3" stroke-linejoin="round"/>' +
-        '<circle cx="19" cy="15" r="3" fill="#5c3a1a"/><circle cx="50" cy="44" r="2.5" fill="#5c3a1a"/>' +
-        '</svg>'
-      );
+      // All 61 sprites (original 45 + hand-painted NPCs, secondary weapons, ores, wood & fresh fruits) are embedded as PNGs in SPRITE_DATA
 
       // Load embedded images
       const imgs = {};
@@ -3194,14 +3078,14 @@
           ctx.beginPath(); ctx.arc(17, -17, orbR, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         } else if (w.id === 4) {
-          drawImgPivot(imgs.arma_carta, 8, -2, 0.62, 0.50, 0.50, 0.25);
+          drawImgPivot(imgs.arma_carta, 8, -2, 0.34, 0.50, 0.50, 0.25);
         } else if (w.id === 5) {
-          drawImgPivot(imgs.arma_bomba, 8, -2, 0.66, 0.50, 0.55, 0.15);
+          drawImgPivot(imgs.arma_bomba, 8, -2, 0.36, 0.50, 0.55, 0.15);
         } else if (w.id === 6) {
           ctx.save();
           ctx.translate(10, -1);
           ctx.rotate(0.45);
-          drawImgPivot(imgs.arma_cajado_raio, 0, 0, 0.88, 0.35, 0.65, 0.0);
+          drawImgPivot(imgs.arma_cajado_raio, 0, 0, 0.48, 0.35, 0.65, 0.0);
           const zR = 9 + Math.sin(simTime * 14) * 2.5;
           ctx.fillStyle = 'rgba(255,224,71,0.45)';
           ctx.beginPath(); ctx.arc(14, -18, zR, 0, Math.PI * 2); ctx.fill();
@@ -3518,18 +3402,18 @@
             ctx.strokeStyle = n.col; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.ellipse(n.x, n.y + 2, 30, 12, 0, 0, Math.PI * 2); ctx.stroke();
             // Non-capybara animal sprite
-            drawImgAnchored(imgs[n.sprite] || imgs.npc_raposa, n.x, n.y + 8 + bob, 1.08, 0.90, false);
+            drawImgAnchored(imgs[n.sprite] || imgs.npc_raposa, n.x, n.y + 8 + bob, 0.48, 0.90, false);
             // Name badge
             ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1f1208';
-            ctx.strokeText(n.name, n.x, n.y - 78 + bob);
+            ctx.strokeText(n.name, n.x, n.y - 84 + bob);
             ctx.fillStyle = n.col;
-            ctx.fillText(n.name, n.x, n.y - 78 + bob);
+            ctx.fillText(n.name, n.x, n.y - 84 + bob);
             // [E] Trocar prompt when any player is close
             if (players.some(pl => !pl.downed && Math.hypot(pl.x - n.x, pl.y - n.y) < 118)) {
               ctx.fillStyle = 'rgba(54,30,14,0.92)'; ctx.strokeStyle = '#ffe061'; ctx.lineWidth = 2;
-              ctx.beginPath(); ctx.roundRect(n.x - 42, n.y - 108 + bob, 84, 22, 7); ctx.fill(); ctx.stroke();
+              ctx.beginPath(); ctx.roundRect(n.x - 42, n.y - 114 + bob, 84, 22, 7); ctx.fill(); ctx.stroke();
               ctx.fillStyle = '#ffe061'; ctx.font = 'bold 12px sans-serif';
-              ctx.fillText('[E] Trocar', n.x, n.y - 93 + bob);
+              ctx.fillText('[E] Trocar', n.x, n.y - 99 + bob);
             }
           }});
         }
@@ -3546,7 +3430,7 @@
               : def.icon;
             ctx.save();
             if (br.flash > 0) ctx.filter = 'brightness(1.55)';
-            const scl = br.type === 'fruta' ? (br.fruitKind === 'maca' || br.fruitKind === 'melancia' ? 0.42 : 0.72) : 0.80;
+            const scl = br.type === 'fruta' ? 0.42 : 0.48;
             drawImgAnchored(imgs[iconKey], br.x + wob, br.y + 6, scl, 0.88, false);
             ctx.restore();
             if (br.hp < br.maxHp) {
