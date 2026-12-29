@@ -1048,10 +1048,6 @@
           }
         });
 
-        // Forest border frame
-        gctx.strokeStyle = 'rgba(61,97,38,0.55)'; gctx.lineWidth = 18;
-        gctx.strokeRect(24, 24, WORLD_W - 48, WORLD_H - 48);
-
         // Orchard trees
         const trng = makeRng(9091);
         const keyTrees = [[1070,760],[1470,750],[680,880],[1910,820],[640,1180],[1920,1260],[1260,1520],[880,1520]];
@@ -1081,6 +1077,89 @@
             ph: rng() * Math.PI * 2
           });
         }
+      }
+
+      // Seamless 512x512 infinite meadow tile
+      const infTile = document.createElement('canvas');
+      infTile.width = 512;
+      infTile.height = 512;
+      (function buildInfTile() {
+        const ic = infTile.getContext('2d');
+        const irng = makeRng(7741);
+        ic.fillStyle = '#5a9142';
+        ic.fillRect(0, 0, 512, 512);
+        // Subtle sunlit patches wrapped at edges for seamlessness
+        for (let i = 0; i < 24; i++) {
+          const x = irng() * 512, y = irng() * 512;
+          const rx = 38 + irng() * 68, ry = 24 + irng() * 44;
+          ic.fillStyle = i % 2 === 0 ? 'rgba(130,190,82,0.22)' : 'rgba(65,112,42,0.18)';
+          for (const ox of [-512, 0, 512]) {
+            for (const oy of [-512, 0, 512]) {
+              ic.beginPath(); ic.ellipse(x + ox, y + oy, rx, ry, 0, 0, Math.PI * 2); ic.fill();
+            }
+          }
+        }
+        // Soft grass blades
+        ic.strokeStyle = 'rgba(48,88,30,0.26)';
+        ic.lineWidth = 2.5;
+        ic.lineCap = 'round';
+        for (let i = 0; i < 55; i++) {
+          const gx = irng() * 512, gy = irng() * 512;
+          ic.beginPath(); ic.moveTo(gx, gy); ic.lineTo(gx - 3, gy - 8); ic.moveTo(gx, gy); ic.lineTo(gx + 3, gy - 7); ic.stroke();
+        }
+        // Wildflowers
+        const fCols = ['#fff8d6', '#ffd1e3', '#ffe573', '#d8f3ff'];
+        for (let i = 0; i < 22; i++) {
+          const fx = irng() * 512, fy = irng() * 512, fc = fCols[i % fCols.length];
+          ic.fillStyle = fc;
+          for (let p = 0; p < 4; p++) {
+            const a = p * (Math.PI / 2);
+            ic.beginPath(); ic.arc(fx + Math.cos(a) * 3, fy + Math.sin(a) * 3, 2.2, 0, Math.PI * 2); ic.fill();
+          }
+          ic.fillStyle = '#f5c247';
+          ic.beginPath(); ic.arc(fx, fy, 1.8, 0, Math.PI * 2); ic.fill();
+        }
+      })();
+
+      // Deterministic infinite orchard chunks outside the starting village
+      const INF_CHUNK = 440;
+      const infChunkCache = new Map();
+      function getInfChunkTrees(gx, gy) {
+        const key = gx + ',' + gy;
+        let list = infChunkCache.get(key);
+        if (list) return list;
+        list = [];
+        // Keep a clean margin around the handcrafted starting village
+        const seed = ((gx * 73856093) ^ (gy * 19349663) ^ 83492791) >>> 0;
+        const crng = makeRng(seed || 1);
+        const count = 1 + Math.floor(crng() * 3);
+        for (let i = 0; i < count; i++) {
+          const x = gx * INF_CHUNK + 65 + crng() * (INF_CHUNK - 130);
+          const y = gy * INF_CHUNK + 65 + crng() * (INF_CHUNK - 130);
+          if (x > -80 && x < WORLD_W + 80 && y > -80 && y < WORLD_H + 80) continue;
+          if (list.some(t => Math.hypot(t.x - x, t.y - y) < 165)) continue;
+          list.push({ x, y, apple: crng() < 0.52, scl: 0.72 + crng() * 0.24 });
+        }
+        infChunkCache.set(key, list);
+        if (infChunkCache.size > 400) {
+          const firstKey = infChunkCache.keys().next().value;
+          infChunkCache.delete(firstKey);
+        }
+        return list;
+      }
+      function getNearbyInfTrees(cx, cy, halfW, halfH) {
+        const gx0 = Math.floor((cx - halfW) / INF_CHUNK) - 1;
+        const gx1 = Math.floor((cx + halfW) / INF_CHUNK) + 1;
+        const gy0 = Math.floor((cy - halfH) / INF_CHUNK) - 1;
+        const gy1 = Math.floor((cy + halfH) / INF_CHUNK) + 1;
+        const out = [];
+        for (let gx = gx0; gx <= gx1; gx++) {
+          for (let gy = gy0; gy <= gy1; gy++) {
+            const arr = getInfChunkTrees(gx, gy);
+            for (let i = 0; i < arr.length; i++) out.push(arr[i]);
+          }
+        }
+        return out;
       }
 
       // Game State
@@ -1851,8 +1930,6 @@
       }
 
       function resolveCollisions(ent, rad) {
-        ent.x = Math.max(48, Math.min(WORLD_W - 48, ent.x));
-        ent.y = Math.max(48, Math.min(WORLD_H - 48, ent.y));
         for (const h of houses) {
           const cx = Math.max(h.pos.x - h.colW / 2, Math.min(ent.x, h.pos.x + h.colW / 2));
           const cy = Math.max(h.pos.y - 8 - h.colH / 2, Math.min(ent.y, h.pos.y - 8 + h.colH / 2));
@@ -1863,6 +1940,18 @@
           const tr = 22 * t.scl, dx = ent.x - t.x, dy = ent.y - (t.y - 6), d = Math.hypot(dx, dy);
           if (d > 0.01 && d < rad + tr) { ent.x += (dx / d) * (rad + tr - d); ent.y += (dy / d) * (rad + tr - d); }
         }
+        if (ent.x < 80 || ent.x > WORLD_W - 80 || ent.y < 80 || ent.y > WORLD_H - 80) {
+          const gx = Math.floor(ent.x / INF_CHUNK), gy = Math.floor(ent.y / INF_CHUNK);
+          for (let ox = -1; ox <= 1; ox++) {
+            for (let oy = -1; oy <= 1; oy++) {
+              const list = getInfChunkTrees(gx + ox, gy + oy);
+              for (let i = 0; i < list.length; i++) {
+                const t = list[i], tr = 22 * t.scl, dx = ent.x - t.x, dy = ent.y - (t.y - 6), d = Math.hypot(dx, dy);
+                if (d > 0.01 && d < rad + tr) { ent.x += (dx / d) * (rad + tr - d); ent.y += (dy / d) * (rad + tr - d); }
+              }
+            }
+          }
+        }
         for (const rv of riverObstacles) {
           const dx = ent.x - rv.x, dy = ent.y - rv.y, d = Math.hypot(dx, dy);
           if (d > 0.01 && d < rad + rv.r) { ent.x += (dx / d) * (rad + rv.r - d); ent.y += (dy / d) * (rad + rv.r - d); }
@@ -1872,14 +1961,14 @@
       function pickSpawnPos(minD = 440, maxD = 640) {
         for (let i = 0; i < 24; i++) {
           const a = Math.random() * Math.PI * 2, d = minD + Math.random() * (maxD - minD);
-          const x = Math.max(90, Math.min(WORLD_W - 90, cam.x + Math.cos(a) * d));
-          const y = Math.max(90, Math.min(WORLD_H - 90, cam.y + Math.sin(a) * d));
-          if (isInRiver(x, y, 72)) continue;
+          const x = cam.x + Math.cos(a) * d;
+          const y = cam.y + Math.sin(a) * d;
+          if (x > 0 && x < WORLD_W && y > 0 && y < WORLD_H && isInRiver(x, y, 72)) continue;
           if (Math.hypot(x - HOME_POS.x, y - HOME_POS.y) < 130) continue;
           if (Math.hypot(x - MARKET_POS.x, y - MARKET_POS.y) < 130) continue;
           return { x, y };
         }
-        return { x: Math.max(90, Math.min(WORLD_W - 90, cam.x + 360)), y: Math.max(90, Math.min(WORLD_H - 90, cam.y)) };
+        return { x: cam.x + 360, y: cam.y };
       }
 
       function updateScarf(p, dt) {
@@ -1904,12 +1993,15 @@
       }
 
       function updateMotes(dt) {
+        const spanW = Math.max(1200, viewW / Math.max(0.5, cam.zoom) + 260);
+        const spanH = Math.max(800, viewH / Math.max(0.5, cam.zoom) + 260);
         for (const m of motes) {
           m.x += (m.vx + Math.sin(simTime * 1.4 + m.ph) * 8) * dt;
           m.y += (m.vy + Math.cos(simTime * 1.1 + m.ph) * 6) * dt;
-          if (m.x > WORLD_W) m.x -= WORLD_W;
-          if (m.y > WORLD_H) m.y -= WORLD_H;
-          if (m.y < 0) m.y += WORLD_H;
+          if (m.x > cam.x + spanW * 0.5) m.x -= spanW;
+          if (m.x < cam.x - spanW * 0.5) m.x += spanW;
+          if (m.y > cam.y + spanH * 0.5) m.y -= spanH;
+          if (m.y < cam.y - spanH * 0.5) m.y += spanH;
         }
       }
 
@@ -2211,7 +2303,6 @@
             const o = enemies[j], sx = e.x - o.x, sy = e.y - o.y, sd = Math.hypot(sx, sy), ms = e.r + o.r;
             if (sd > 0.1 && sd < ms) { const push = (ms - sd) * 0.45; e.x += (sx / sd) * push; e.y += (sy / sd) * push; o.x -= (sx / sd) * push; o.y -= (sy / sd) * push; }
           }
-          e.x = Math.max(55, Math.min(WORLD_W - 55, e.x)); e.y = Math.max(55, Math.min(WORLD_H - 55, e.y));
           e.flip = dx < 0;
           for (const p of players) if (!p.downed && Math.hypot(p.x - e.x, p.y - e.y) < e.r + 20) hurtPlayer(p, e.dmg);
         }
@@ -2689,7 +2780,20 @@
         ctx.scale(cam.zoom, cam.zoom);
         ctx.translate(-cam.x, -cam.y);
 
-        // Pre-rendered meadow, paths & riverbank
+        // Seamless infinite meadow tile across the entire visible viewport
+        const halfVW = (viewW * 0.5) / Math.max(0.35, cam.zoom) + 64;
+        const halfVH = (viewH * 0.5) / Math.max(0.35, cam.zoom) + 64;
+        const tx0 = Math.floor((cam.x - halfVW) / 512) * 512;
+        const ty0 = Math.floor((cam.y - halfVH) / 512) * 512;
+        const tx1 = cam.x + halfVW;
+        const ty1 = cam.y + halfVH;
+        for (let ty = ty0; ty <= ty1; ty += 512) {
+          for (let tx = tx0; tx <= tx1; tx += 512) {
+            ctx.drawImage(infTile, tx, ty);
+          }
+        }
+
+        // Pre-rendered starting village meadow, paths & riverbank
         ctx.drawImage(groundCanvas, 0, 0);
 
         // Live animated turquoise river
@@ -2755,7 +2859,7 @@
             ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, 78, 0, Math.PI * 2); ctx.fill();
           }
         }}));
-        trees.forEach(t => list.push({ y: t.y, fn: () => {
+        const drawTreeObj = (t) => () => {
           ctx.fillStyle = 'rgba(18,34,12,0.26)';
           ctx.beginPath(); ctx.ellipse(t.x + 4, t.y + 4, 48 * t.scl, 18 * t.scl, 0, 0, Math.PI * 2); ctx.fill();
           // Gentle wind sway skewing top canopy
@@ -2765,7 +2869,15 @@
           ctx.transform(1, 0, sway, 1, 0, 0);
           drawImgAnchored(t.apple ? imgs.arvore_maca : imgs.arvore_pera, 0, 0, t.scl, 0.92, false);
           ctx.restore();
-        }}));
+        };
+        trees.forEach(t => {
+          if (Math.abs(t.x - cam.x) > halfVW + 140 || Math.abs(t.y - cam.y) > halfVH + 180) return;
+          list.push({ y: t.y, fn: drawTreeObj(t) });
+        });
+        getNearbyInfTrees(cam.x, cam.y, halfVW + 120, halfVH + 160).forEach(t => {
+          if (Math.abs(t.x - cam.x) > halfVW + 140 || Math.abs(t.y - cam.y) > halfVH + 180) return;
+          list.push({ y: t.y, fn: drawTreeObj(t) });
+        });
         chests.forEach(ch => list.push({ y: ch.y, fn: () => {
           ctx.fillStyle = 'rgba(20,34,10,0.32)';
           ctx.beginPath(); ctx.ellipse(ch.x, ch.y + 4, 34, 12, 0, 0, Math.PI * 2); ctx.fill();
@@ -2967,8 +3079,9 @@
       function renderMinimap() {
         const w = miniCanvas.width, h = miniCanvas.height, c = w / 2, r = w * 0.45;
         mctx.clearRect(0, 0, w, h);
+        const mapRange = 1450;
         const toM = (x, y) => {
-          let rx = (x / WORLD_W - 0.5) * 2, ry = (y / WORLD_H - 0.5) * 2;
+          let rx = (x - cam.x) / mapRange, ry = (y - cam.y) / mapRange;
           const l = Math.hypot(rx, ry); if (l > 0.94) { rx = (rx / l) * 0.94; ry = (ry / l) * 0.94; }
           return [c + rx * r, c + ry * r];
         };
