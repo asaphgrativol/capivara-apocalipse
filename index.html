@@ -508,6 +508,7 @@
       const BLUE_POS = { x: 1740, y: 930 };
       const BRIDGE_POS = { x: 1660, y: 1345 };
       const HEAL_RADIUS = 195;
+      const MAX_PLAYER_HP = 6;
       const SAVE_KEY = 'capivara_apocalipse_best_v1';
 
       const KEY_COLORS = {
@@ -1168,7 +1169,7 @@
         const scarf = [];
         for (let i = 0; i < 5; i++) scarf.push({ x: x - i * 8, y: y - 47 });
         return {
-          idx, x, y, hp: 6, maxHp: 6, invuln: 0, angle: 0, flip: false,
+          idx, x, y, hp: 4, maxHp: 4, invuln: 0, angle: 0, flip: false,
           weaponIdx: 0, attackCd: 0, dashCd: 0, dashTimer: 0, dashDx: 1, dashDy: 0,
           walkBob: 0, lastStepHalf: 0, swingVis: 0, atkPhase: 0, atkDur: 0.28,
           comboStep: 0, comboResetT: 0, atkCombo: 0, atkKind: 'slash_down',
@@ -1197,14 +1198,14 @@
       }
 
       function spawnEnemyKind(kind, x, y) {
-        const hpS = 1 + (level - 1) * 0.20;
-        const dmg = level < 6 ? 1 : 2;
-        const spdS = Math.min(1.5, 1 + (level - 1) * 0.04);
+        const hpS = 1 + (level - 1) * 0.28;
+        const dmg = (kind === 'chefe_abacaxi' || level >= 4) ? 2 : 1;
+        const spdS = Math.min(1.75, 1 + (level - 1) * 0.055);
         const cfg = {
-          maca_podre: { hp: 38, spd: 88, r: 26, scl: 0.44, xp: 15, pts: 25, scol: '#9ef542' },
-          banana_podre: { hp: 30, spd: 134, r: 24, scl: 0.44, xp: 19, pts: 35, scol: '#f2e040' },
-          uva_podre: { hp: 46, spd: 84, r: 26, scl: 0.44, xp: 24, pts: 45, scol: '#ad57eb' },
-          chefe_abacaxi: { hp: 440, spd: 82, r: 46, scl: 0.62, xp: 120, pts: 500, scol: '#c261eb' }
+          maca_podre: { hp: 46, spd: 96, r: 26, scl: 0.44, xp: 15, pts: 25, scol: '#9ef542' },
+          banana_podre: { hp: 38, spd: 144, r: 24, scl: 0.44, xp: 19, pts: 35, scol: '#f2e040' },
+          uva_podre: { hp: 58, spd: 92, r: 26, scl: 0.44, xp: 24, pts: 45, scol: '#ad57eb' },
+          chefe_abacaxi: { hp: 560, spd: 90, r: 46, scl: 0.62, xp: 120, pts: 500, scol: '#c261eb' }
         }[kind];
         enemies.push({
           kind, boss: kind === 'chefe_abacaxi', x, y,
@@ -1225,7 +1226,7 @@
       function resetState(cnt) {
         numPlayers = cnt;
         elapsed = 0; level = 1; xp = 0; xpNext = 55; score = 0; kills = 0;
-        chestCycle = 1; lastBossLv = 0; spawnTimer = 0.9; freshTimer = 6.5;
+        chestCycle = 1; lastBossLv = 0; spawnTimer = 0.7; freshTimer = 14;
         firstKeyDropped = false; shakeTime = 0; shakeMag = 0;
         playerSpeed = 248; dmgMult = 1; fireMult = 1; dashMaxCd = 1.65;
         unlockedWeapons = [true, false, false, false];
@@ -1241,7 +1242,6 @@
             : [createPlayer(0, 1160, 1095), createPlayer(1, 1230, 1070), createPlayer(2, 1300, 1095)];
         enemies = []; projectiles = []; drops = []; slashes = []; particles = []; floats = []; ghosts = [];
         spawnChests();
-        spawnDrop(955, 1140, 'fresh_melon');
         spawnDrop(1015, 1155, 'fresh_apple');
         spawnDrop(1150, 1210, 'key', 0, 'prata');
         spawnEnemyKind('maca_podre', 1435, 1070);
@@ -1576,8 +1576,8 @@
           const r = Math.random();
           if (!firstKeyDropped && kills >= 4) { firstKeyDropped = true; spawnDrop(e.x + 18, e.y + 8, 'key', 0, nextNeededKey()); }
           else if (r < 0.09) spawnDrop(e.x + 16, e.y + 8, 'key', 0, nextNeededKey());
-          else if (r < 0.17) spawnDrop(e.x - 14, e.y + 8, 'bread');
-          else if (r < 0.22) spawnDrop(e.x + 14, e.y - 8, 'potion');
+          else if (r < 0.14) spawnDrop(e.x - 14, e.y + 8, 'bread');
+          else if (r < 0.17) spawnDrop(e.x + 14, e.y - 8, 'potion');
         }
         syncHud();
       }
@@ -1595,7 +1595,17 @@
               if (ch.key === 'prata') { unlockedWeapons[1] = true; players.forEach(o => o.weaponIdx = 1); breadCount++; showToast('BAÚ PRATA ABERTO!', 'Arco liberado + 1 Pão!', 3.2); }
               else if (ch.key === 'verde') { unlockedWeapons[2] = true; players.forEach(o => o.weaponIdx = 2); potionCount++; showToast('BAÚ VERDE ABERTO!', 'Machado Dourado + Poção Azul!', 3.2); }
               else if (ch.key === 'vermelha') { unlockedWeapons[3] = true; players.forEach(o => o.weaponIdx = 3); dmgMult *= 1.25; showToast('BAÚ VERMELHO ABERTO!', 'Cajado de Cristal + 25% Dano!', 3.2); }
-              if (ch.key === 'azul') { players.forEach(o => { o.maxHp += 2; o.hp = o.maxHp; o.downed = false; o.happyTimer = 0.75; }); dmgMult *= 1.25; potionCount += 2; showToast('BAÚ AZUL ABERTO!', '+2 Corações, +25% Dano e 2 Poções!', 3.2); }
+              if (ch.key === 'azul') {
+                let gained = false;
+                players.forEach(o => {
+                  if (o.maxHp < MAX_PLAYER_HP) { o.maxHp = Math.min(MAX_PLAYER_HP, o.maxHp + 1); gained = true; }
+                  if (!o.downed) o.hp = Math.min(o.maxHp, o.hp + 2);
+                  o.happyTimer = 0.75;
+                });
+                dmgMult *= 1.20;
+                potionCount += 1;
+                showToast('BAÚ AZUL ABERTO!', gained ? '+1 Coração (máx ' + MAX_PLAYER_HP + '), +20% Dano e 1 Poção!' : 'Limite de vida atingido! +2 Cura, +20% Dano e 1 Poção!', 3.2);
+              }
               else p.happyTimer = 0.65;
               if (chests.every(o => o.opened)) {
                 chestCycle++;
@@ -1625,11 +1635,13 @@
         const pool = [
           { id: 'dmg', title: '+25% de Dano', desc: 'Todas as armas do time ficam mais fortes!' },
           { id: 'spd', title: '+15% Velocidade', desc: 'Corram mais rápido pela vila.' },
-          { id: 'hp', title: '+1 Coração & Cura', desc: 'Mais vida máxima e cura o time inteiro!' },
           { id: 'cd', title: '+20% Cadência', desc: 'Ataques muito mais rápidos.' },
           { id: 'turret', title: 'Casa Protetora', desc: 'Torreta mágica no telhado da casa principal!' },
           { id: 'dash', title: 'Dash Turbinado', desc: 'Dash da patinha recarrega 25% mais rápido.' }
         ];
+        if (players.some(p => p.maxHp < MAX_PLAYER_HP)) {
+          pool.push({ id: 'hp', title: '+1 Coração (máx ' + MAX_PLAYER_HP + ')', desc: 'Aumenta a vida máxima até ' + MAX_PLAYER_HP + ' e cura +2!' });
+        }
         pool.sort(() => Math.random() - 0.5);
         currentUpgrades = pool.slice(0, 3);
         luSelIdx = 1;
@@ -1656,7 +1668,10 @@
         const id = currentUpgrades[i].id;
         if (id === 'dmg') dmgMult *= 1.25;
         else if (id === 'spd') playerSpeed = Math.min(390, playerSpeed * 1.15);
-        else if (id === 'hp') players.forEach(p => { p.maxHp++; p.hp = p.maxHp; p.downed = false; });
+        else if (id === 'hp') players.forEach(p => {
+          p.maxHp = Math.min(MAX_PLAYER_HP, p.maxHp + 1);
+          if (!p.downed) p.hp = Math.min(p.maxHp, p.hp + 2);
+        });
         else if (id === 'cd') fireMult *= 1.20;
         else if (id === 'turret') { houseTurretLv++; showToast('Torreta Nv ' + houseTurretLv + ' na Casa!', 'A casa atira raios dourados!', 2.6); }
         else if (id === 'dash') dashMaxCd = Math.max(0.65, dashMaxCd * 0.75);
@@ -1918,7 +1933,7 @@
           // Home cottage healing aura
           if (Math.hypot(p.x - HOME_POS.x, p.y - (HOME_POS.y + 48)) < HEAL_RADIUS && p.hp < p.maxHp) {
             p.homeHealT += dt;
-            if (p.homeHealT >= 3) { p.homeHealT = 0; p.hp = Math.min(p.maxHp, p.hp + 1); sfx.heal(); addFloat(p.x, p.y - 68, '+1 ❤ Casa', '#73ff73'); }
+            if (p.homeHealT >= 6) { p.homeHealT = 0; p.hp = Math.min(p.maxHp, p.hp + 1); sfx.heal(); addFloat(p.x, p.y - 68, '+1 ❤ Casa', '#73ff73'); }
           } else p.homeHealT = 0;
         }
 
@@ -1940,7 +1955,7 @@
             if (helper) {
               dn.reviveProg += dt;
               if (dn.reviveProg >= 2) {
-                dn.downed = false; dn.reviveProg = 0; dn.hp = Math.max(2, Math.floor(dn.maxHp / 2)); dn.invuln = 1.8; dn.happyTimer = 0.7; helper.happyTimer = 0.7;
+                dn.downed = false; dn.reviveProg = 0; dn.hp = Math.max(1, Math.min(2, Math.floor(dn.maxHp / 2))); dn.invuln = 1.8; dn.happyTimer = 0.7; helper.happyTimer = 0.7;
                 sfx.levelup(); burst(dn.x, dn.y - 28, '#7aff8f', 24, 180);
                 showToast('J' + (dn.idx + 1) + ' REVIVIDO!', 'Obrigado pela ajuda!', 2.4);
               }
@@ -1983,17 +1998,19 @@
 
         // Spawning
         spawnTimer -= dt;
-        const maxE = Math.min(46, Math.round((8 + level * 3) * (players.length === 2 ? 1.35 : 1)));
+        const pScale = players.length === 3 ? 1.65 : (players.length === 2 ? 1.35 : 1);
+        const pDelay = players.length === 3 ? 0.68 : (players.length === 2 ? 0.80 : 1);
+        const maxE = Math.min(54, Math.round((10 + level * 4) * pScale));
         if (spawnTimer <= 0 && enemies.length < maxE) {
-          spawnTimer = Math.max(0.45, (2.0 - (level - 1) * 0.12) * (players.length === 2 ? 0.82 : 1));
+          spawnTimer = Math.max(0.32, (1.55 - (level - 1) * 0.11) * pDelay);
           const r = Math.random();
           let k = 'maca_podre';
-          if (level >= 3 && r < 0.28) k = 'uva_podre';
-          else if (level >= 2 && r < 0.60) k = 'banana_podre';
+          if (level >= 3 && r < 0.30) k = 'uva_podre';
+          else if (level >= 2 && r < 0.62) k = 'banana_podre';
           const sp = pickSpawnPos(); spawnEnemyKind(k, sp.x, sp.y);
         }
         freshTimer -= dt;
-        if (freshTimer <= 0) { freshTimer = 9 + Math.random() * 5; const fp = pickSpawnPos(280, 460); spawnDrop(fp.x, fp.y, Math.random() < 0.45 ? 'fresh_melon' : 'fresh_apple'); }
+        if (freshTimer <= 0) { freshTimer = 20 + Math.random() * 10; const fp = pickSpawnPos(280, 460); spawnDrop(fp.x, fp.y, Math.random() < 0.30 ? 'fresh_melon' : 'fresh_apple'); }
 
         // Enemies
         for (let i = enemies.length - 1; i >= 0; i--) {
