@@ -1164,6 +1164,95 @@
         return out;
       }
 
+      // Infinite procedural scenic biomes & landmarks (Bosque Dourado, Jardim de Lavanda, Lagoa Serena, Vila Distante)
+      const BIOME_CHUNK = 1180;
+      const infBiomeCache = new Map();
+      const BIOME_META = {
+        autumn: { name: 'Bosque Dourado', sub: 'Folhas de outono ao vento' },
+        lavender: { name: 'Jardim de Lavanda', sub: 'Campos floridos e calmos' },
+        pond: { name: 'Lagoa Serena', sub: 'Águas cristalinas e vitórias-régias' },
+        outpost: { name: 'Vila Distante', sub: 'Um refúgio iluminado no horizonte' }
+      };
+      let lastBiomeToast = '';
+      function getInfBiome(bx, by) {
+        const key = bx + ',' + by;
+        let b = infBiomeCache.get(key);
+        if (b !== undefined) return b;
+        const seed = ((bx * 92837111) ^ (by * 689287499) ^ 283923481) >>> 0;
+        const brng = makeRng(seed || 1);
+        const x = bx * BIOME_CHUNK + 240 + brng() * (BIOME_CHUNK - 480);
+        const y = by * BIOME_CHUNK + 240 + brng() * (BIOME_CHUNK - 480);
+        // Keep starting village clear of overlapping landmarks
+        if (x > -240 && x < WORLD_W + 240 && y > -240 && y < WORLD_H + 240) {
+          infBiomeCache.set(key, null);
+          return null;
+        }
+        const types = ['autumn', 'lavender', 'pond', 'outpost'];
+        const type = types[Math.floor(brng() * types.length)];
+        const radius = type === 'pond' ? 300 + brng() * 55 : 350 + brng() * 90;
+        const details = [];
+        const props = [];
+        if (type === 'autumn') {
+          const leafCols = ['#f59f00', '#ff922b', '#e8590c', '#ffd43b', '#d9480f'];
+          for (let i = 0; i < 42; i++) {
+            const a = brng() * Math.PI * 2, d = Math.sqrt(brng()) * (radius - 30);
+            details.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, r: 4 + brng() * 5, rot: brng() * Math.PI * 2, col: leafCols[i % leafCols.length] });
+          }
+          props.push({ key: 'prop_poste', x: x - 90, y: y - 40, scl: 0.50, lantern: true, ox: 19, oy: -44 });
+          props.push({ key: 'prop_barril', x: x + 78, y: y + 24, scl: 0.48 });
+          props.push({ key: 'prop_pedras', x: x - 115, y: y + 72, scl: 0.52 });
+        } else if (type === 'lavender') {
+          const fCols = ['#b197fc', '#d0bfff', '#e599f7', '#ffc9c9', '#9775fa'];
+          for (let i = 0; i < 46; i++) {
+            const a = brng() * Math.PI * 2, d = Math.sqrt(brng()) * (radius - 30);
+            details.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, r: 4 + brng() * 4.5, col: fCols[i % fCols.length] });
+          }
+          props.push({ key: 'prop_arbusto', x: x - 125, y: y - 55, scl: 0.56 });
+          props.push({ key: 'prop_arbusto', x: x + 118, y: y + 60, scl: 0.52 });
+          props.push({ key: 'prop_pedras', x: x + 40, y: y - 105, scl: 0.50 });
+        } else if (type === 'pond') {
+          const pondR = 128 + brng() * 28;
+          for (let i = 0; i < 8; i++) {
+            const a = brng() * Math.PI * 2, d = 22 + brng() * (pondR - 48);
+            details.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.72, r: 10 + brng() * 8, flower: brng() < 0.5, ph: brng() * Math.PI * 2 });
+          }
+          props.push({ key: 'prop_pedras', x: x - pondR - 22, y: y + 18, scl: 0.56 });
+          props.push({ key: 'prop_arbusto', x: x + pondR + 18, y: y - 34, scl: 0.54 });
+          props.push({ key: 'prop_poste', x: x - 35, y: y - pondR * 0.78 - 18, scl: 0.48, lantern: true, ox: 18, oy: -42 });
+          b = { type, x, y, radius, pondR, details, props };
+          infBiomeCache.set(key, b);
+          return b;
+        } else if (type === 'outpost') {
+          const hKey = brng() < 0.5 ? 'casa_azul' : 'casa_mercado';
+          props.push({ key: hKey, x, y: y - 15, scl: hKey === 'casa_azul' ? 0.62 : 0.66, house: true, colW: 150, colH: 76 });
+          props.push({ key: 'prop_poste', x: x - 118, y: y + 58, scl: 0.50, lantern: true, ox: 19, oy: -44 });
+          props.push({ key: 'prop_poste', x: x + 118, y: y + 58, scl: 0.50, lantern: true, ox: 19, oy: -44 });
+          props.push({ key: 'prop_barril', x: x + 98, y: y - 6, scl: 0.48 });
+          props.push({ key: 'prop_arbusto', x: x - 112, y: y - 12, scl: 0.52 });
+        }
+        b = { type, x, y, radius, details, props };
+        infBiomeCache.set(key, b);
+        if (infBiomeCache.size > 160) {
+          const firstKey = infBiomeCache.keys().next().value;
+          infBiomeCache.delete(firstKey);
+        }
+        return b;
+      }
+      function getNearbyInfBiomes(cx, cy, halfW, halfH) {
+        const bx0 = Math.floor((cx - halfW - 420) / BIOME_CHUNK);
+        const bx1 = Math.floor((cx + halfW + 420) / BIOME_CHUNK);
+        const by0 = Math.floor((cy - halfH - 420) / BIOME_CHUNK);
+        const by1 = Math.floor((cy + halfH + 420) / BIOME_CHUNK);
+        const out = [];
+        for (let bx = bx0; bx <= bx1; bx++) {
+          for (let by = by0; by <= by1; by++) {
+            const b = getInfBiome(bx, by);
+            if (b) out.push(b);
+          }
+        }
+        return out;
+      }
+
       // Game State
       let mode = 'title'; // title | playing | paused | levelup | gameover
       let numPlayers = 2;
@@ -1960,6 +2049,22 @@
           const dx = ent.x - rv.x, dy = ent.y - rv.y, d = Math.hypot(dx, dy);
           if (d > 0.01 && d < rad + rv.r) { ent.x += (dx / d) * (rad + rv.r - d); ent.y += (dy / d) * (rad + rv.r - d); }
         }
+        // Distant outpost cottages collision
+        if (ent.x < 100 || ent.x > WORLD_W - 100 || ent.y < 100 || ent.y > WORLD_H - 100) {
+          const bx = Math.floor(ent.x / BIOME_CHUNK), by = Math.floor(ent.y / BIOME_CHUNK);
+          for (let ox = -1; ox <= 1; ox++) {
+            for (let oy = -1; oy <= 1; oy++) {
+              const b = getInfBiome(bx + ox, by + oy);
+              if (!b || b.type !== 'outpost') continue;
+              const h = b.props[0];
+              if (!h || !h.house) continue;
+              const cx = Math.max(h.x - h.colW / 2, Math.min(ent.x, h.x + h.colW / 2));
+              const cy = Math.max(h.y - 8 - h.colH / 2, Math.min(ent.y, h.y - 8 + h.colH / 2));
+              const dx = ent.x - cx, dy = ent.y - cy, d = Math.hypot(dx, dy);
+              if (d < rad) { if (d > 0.01) { ent.x += (dx / d) * (rad - d); ent.y += (dy / d) * (rad - d); } else ent.y = h.y - 8 + h.colH / 2 + rad; }
+            }
+          }
+        }
       }
 
       function pickSpawnPos(minD = 440, maxD = 640) {
@@ -2381,6 +2486,19 @@
           tz = 1 - 0.36 * Math.max(0, Math.min(1, (maxSep - 380) / 560));
         }
         cam.zoom += (tz - cam.zoom) * Math.min(1, dt * 5);
+        // Show gentle region toast when entering a scenic biome
+        const cbx = Math.floor(cam.x / BIOME_CHUNK), cby = Math.floor(cam.y / BIOME_CHUNK);
+        const curB = getInfBiome(cbx, cby);
+        if (curB && Math.hypot(cam.x - curB.x, cam.y - curB.y) < curB.radius * 0.78) {
+          const bk = cbx + ',' + cby;
+          if (bk !== lastBiomeToast) {
+            lastBiomeToast = bk;
+            const bm = BIOME_META[curB.type];
+            if (bm) showToast(bm.name, bm.sub, 2.4);
+          }
+        } else if (Math.hypot(cam.x - HOME_POS.x, cam.y - HOME_POS.y) < 380) {
+          lastBiomeToast = 'home';
+        }
         syncHud();
       }
 
@@ -2800,6 +2918,74 @@
         // Pre-rendered starting village meadow, paths & riverbank
         ctx.drawImage(groundCanvas, 0, 0);
 
+        // Infinite scenic biome ground patches & shimmering ponds
+        const nearBiomes = getNearbyInfBiomes(cam.x, cam.y, halfVW + 80, halfVH + 80);
+        for (const b of nearBiomes) {
+          if (b.type === 'autumn') {
+            const rg = ctx.createRadialGradient(b.x, b.y, b.radius * 0.2, b.x, b.y, b.radius);
+            rg.addColorStop(0, 'rgba(218, 168, 66, 0.72)');
+            rg.addColorStop(0.65, 'rgba(196, 152, 62, 0.40)');
+            rg.addColorStop(1, 'rgba(105, 166, 69, 0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
+            for (const lf of b.details) {
+              ctx.save(); ctx.translate(lf.x, lf.y); ctx.rotate(lf.rot);
+              ctx.fillStyle = lf.col;
+              ctx.beginPath(); ctx.ellipse(0, 0, lf.r * 1.4, lf.r * 0.75, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+          } else if (b.type === 'lavender') {
+            const rg = ctx.createRadialGradient(b.x, b.y, b.radius * 0.2, b.x, b.y, b.radius);
+            rg.addColorStop(0, 'rgba(116, 174, 128, 0.72)');
+            rg.addColorStop(0.65, 'rgba(102, 160, 112, 0.36)');
+            rg.addColorStop(1, 'rgba(105, 166, 69, 0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
+            for (const fl of b.details) {
+              ctx.fillStyle = fl.col;
+              ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#fff5c2';
+              ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.r * 0.32, 0, Math.PI * 2); ctx.fill();
+            }
+          } else if (b.type === 'pond') {
+            // Soft sandy bank
+            const rg = ctx.createRadialGradient(b.x, b.y, b.pondR * 0.85, b.x, b.y, b.radius * 0.88);
+            rg.addColorStop(0, 'rgba(222, 198, 128, 0.85)');
+            rg.addColorStop(0.65, 'rgba(198, 176, 108, 0.40)');
+            rg.addColorStop(1, 'rgba(105, 166, 69, 0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.ellipse(b.x, b.y, b.radius * 0.88, b.radius * 0.66, 0, 0, Math.PI * 2); ctx.fill();
+            // Pond water
+            ctx.fillStyle = '#2480c2';
+            ctx.beginPath(); ctx.ellipse(b.x, b.y, b.pondR, b.pondR * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#40b5e6';
+            ctx.beginPath(); ctx.ellipse(b.x, b.y, b.pondR * 0.88, b.pondR * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+            // Shimmering animated ripple
+            const rip = (simTime * 0.35) % 1;
+            ctx.strokeStyle = `rgba(255,255,255,${(1 - rip) * 0.35})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.ellipse(b.x, b.y, b.pondR * (0.25 + rip * 0.52), b.pondR * 0.72 * (0.25 + rip * 0.52), 0, 0, Math.PI * 2); ctx.stroke();
+            // Bobbing lilypads
+            for (const lp of b.details) {
+              const ly = lp.y + Math.sin(simTime * 1.9 + lp.ph) * 2.5;
+              ctx.fillStyle = '#429e42'; ctx.beginPath(); ctx.arc(lp.x, ly, lp.r, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#245726'; ctx.lineWidth = 2; ctx.stroke();
+              if (lp.flower) {
+                ctx.fillStyle = '#ffb8d9'; ctx.beginPath(); ctx.arc(lp.x - 2, ly - 2, lp.r * 0.38, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fff273'; ctx.beginPath(); ctx.arc(lp.x - 2, ly - 2, lp.r * 0.16, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+          } else if (b.type === 'outpost') {
+            // Warm cobblestone / sandy village plaza
+            const rg = ctx.createRadialGradient(b.x, b.y + 18, 40, b.x, b.y + 18, b.radius * 0.68);
+            rg.addColorStop(0, 'rgba(218, 184, 122, 0.78)');
+            rg.addColorStop(0.68, 'rgba(198, 166, 108, 0.35)');
+            rg.addColorStop(1, 'rgba(105, 166, 69, 0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.ellipse(b.x, b.y + 18, b.radius * 0.68, b.radius * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
         // Live animated turquoise river
         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         const drawRiv = (w, col, dash, off) => {
@@ -2888,6 +3074,34 @@
           if (Math.abs(t.x - cam.x) > halfVW + 140 || Math.abs(t.y - cam.y) > halfVH + 180) return;
           list.push({ y: t.y, fn: drawTreeObj(t) });
         });
+        for (const b of nearBiomes) {
+          for (const pr of b.props) {
+            if (Math.abs(pr.x - cam.x) > halfVW + 180 || Math.abs(pr.y - cam.y) > halfVH + 200) continue;
+            list.push({ y: pr.y, fn: () => {
+              if (pr.house) {
+                ctx.fillStyle = 'rgba(20,36,12,0.28)';
+                ctx.beginPath(); ctx.ellipse(pr.x + 8, pr.y + 6, pr.colW * 0.58, pr.colH * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+                drawImgAnchored(imgs[pr.key], pr.x, pr.y + 40, pr.scl, 0.88, false);
+                const lg = ctx.createRadialGradient(pr.x + 12, pr.y - 6, 4, pr.x + 12, pr.y - 6, 68);
+                lg.addColorStop(0, `rgba(255,220,120,${0.20 + Math.sin(simTime * 5 + pr.x) * 0.04})`);
+                lg.addColorStop(1, 'rgba(255,220,120,0)');
+                ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(pr.x + 12, pr.y - 6, 68, 0, Math.PI * 2); ctx.fill();
+              } else {
+                ctx.fillStyle = 'rgba(18,32,10,0.26)';
+                ctx.beginPath(); ctx.ellipse(pr.x + 2, pr.y + 4, pr.key === 'prop_poste' ? 16 : 30 * pr.scl * 1.4, 10, 0, 0, Math.PI * 2); ctx.fill();
+                drawImgAnchored(imgs[pr.key], pr.x, pr.y + 6, pr.scl, 0.90, false);
+                if (pr.lantern) {
+                  const lx = pr.x + pr.ox, ly = pr.y + pr.oy;
+                  const fl = 0.28 + Math.sin(simTime * 7 + pr.x) * 0.07;
+                  const lg = ctx.createRadialGradient(lx, ly, 3, lx, ly, 78);
+                  lg.addColorStop(0, `rgba(255,226,120,${fl})`);
+                  lg.addColorStop(1, 'rgba(255,200,80,0)');
+                  ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, 78, 0, Math.PI * 2); ctx.fill();
+                }
+              }
+            }});
+          }
+        }
         chests.forEach(ch => list.push({ y: ch.y, fn: () => {
           ctx.fillStyle = 'rgba(20,34,10,0.32)';
           ctx.beginPath(); ctx.ellipse(ch.x, ch.y + 4, 34, 12, 0, 0, Math.PI * 2); ctx.fill();
