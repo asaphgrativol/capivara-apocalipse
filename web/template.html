@@ -930,16 +930,15 @@
       function buildWorldStatic() {
         const rng = makeRng(20261228);
 
-        // Base sunlit meadow green
-        gctx.fillStyle = '#69a645';
-        gctx.fillRect(0, 0, WORLD_W, WORLD_H);
+        // Transparent base so the village blends seamlessly with the infinite meadow tile
+        gctx.clearRect(0, 0, WORLD_W, WORLD_H);
 
-        // Overlapping organic grass patches
-        const patchCols = ['rgba(99,158,64,0.55)', 'rgba(125,178,74,0.48)', 'rgba(82,135,56,0.45)', 'rgba(140,186,77,0.38)'];
-        for (let i = 0; i < 130; i++) {
+        // Overlapping organic grass patches (faded near edges for zero seam)
+        const patchCols = ['rgba(99,158,64,0.42)', 'rgba(125,178,74,0.38)', 'rgba(82,135,56,0.32)', 'rgba(140,186,77,0.30)'];
+        for (let i = 0; i < 110; i++) {
           gctx.fillStyle = patchCols[Math.floor(rng() * patchCols.length)];
           gctx.beginPath();
-          gctx.ellipse(60 + rng() * (WORLD_W - 120), 60 + rng() * (WORLD_H - 120), 65 + rng() * 125, 40 + rng() * 75, 0, 0, Math.PI * 2);
+          gctx.ellipse(220 + rng() * (WORLD_W - 440), 220 + rng() * (WORLD_H - 440), 65 + rng() * 125, 40 + rng() * 75, 0, 0, Math.PI * 2);
           gctx.fill();
         }
 
@@ -1086,13 +1085,14 @@
       (function buildInfTile() {
         const ic = infTile.getContext('2d');
         const irng = makeRng(7741);
-        ic.fillStyle = '#5a9142';
+        ic.fillStyle = '#69a645';
         ic.fillRect(0, 0, 512, 512);
         // Subtle sunlit patches wrapped at edges for seamlessness
-        for (let i = 0; i < 24; i++) {
+        const pCols = ['rgba(99,158,64,0.48)', 'rgba(125,178,74,0.42)', 'rgba(82,135,56,0.34)', 'rgba(140,186,77,0.32)'];
+        for (let i = 0; i < 28; i++) {
           const x = irng() * 512, y = irng() * 512;
-          const rx = 38 + irng() * 68, ry = 24 + irng() * 44;
-          ic.fillStyle = i % 2 === 0 ? 'rgba(130,190,82,0.22)' : 'rgba(65,112,42,0.18)';
+          const rx = 38 + irng() * 72, ry = 24 + irng() * 48;
+          ic.fillStyle = pCols[i % pCols.length];
           for (const ox of [-512, 0, 512]) {
             for (const oy of [-512, 0, 512]) {
               ic.beginPath(); ic.ellipse(x + ox, y + oy, rx, ry, 0, 0, Math.PI * 2); ic.fill();
@@ -1100,16 +1100,16 @@
           }
         }
         // Soft grass blades
-        ic.strokeStyle = 'rgba(48,88,30,0.26)';
+        ic.strokeStyle = 'rgba(48,88,30,0.28)';
         ic.lineWidth = 2.5;
         ic.lineCap = 'round';
-        for (let i = 0; i < 55; i++) {
+        for (let i = 0; i < 65; i++) {
           const gx = irng() * 512, gy = irng() * 512;
           ic.beginPath(); ic.moveTo(gx, gy); ic.lineTo(gx - 3, gy - 8); ic.moveTo(gx, gy); ic.lineTo(gx + 3, gy - 7); ic.stroke();
         }
         // Wildflowers
         const fCols = ['#fff8d6', '#ffd1e3', '#ffe573', '#d8f3ff'];
-        for (let i = 0; i < 22; i++) {
+        for (let i = 0; i < 24; i++) {
           const fx = irng() * 512, fy = irng() * 512, fc = fCols[i % fCols.length];
           ic.fillStyle = fc;
           for (let p = 0; p < 4; p++) {
@@ -1129,16 +1129,18 @@
         let list = infChunkCache.get(key);
         if (list) return list;
         list = [];
-        // Keep a clean margin around the handcrafted starting village
         const seed = ((gx * 73856093) ^ (gy * 19349663) ^ 83492791) >>> 0;
         const crng = makeRng(seed || 1);
-        const count = 1 + Math.floor(crng() * 3);
+        const count = 2 + Math.floor(crng() * 3);
         for (let i = 0; i < count; i++) {
-          const x = gx * INF_CHUNK + 65 + crng() * (INF_CHUNK - 130);
-          const y = gy * INF_CHUNK + 65 + crng() * (INF_CHUNK - 130);
-          if (x > -80 && x < WORLD_W + 80 && y > -80 && y < WORLD_H + 80) continue;
-          if (list.some(t => Math.hypot(t.x - x, t.y - y) < 165)) continue;
-          list.push({ x, y, apple: crng() < 0.52, scl: 0.72 + crng() * 0.24 });
+          const x = gx * INF_CHUNK + 55 + crng() * (INF_CHUNK - 110);
+          const y = gy * INF_CHUNK + 55 + crng() * (INF_CHUNK - 110);
+          if (x > 20 && x < WORLD_W - 20 && y > 20 && y < WORLD_H - 20) continue;
+          if (list.some(t => Math.hypot(t.x - x, t.y - y) < 150)) continue;
+          const r = crng();
+          if (r < 0.58) list.push({ x, y, apple: crng() < 0.52, scl: 0.72 + crng() * 0.24 });
+          else if (r < 0.84) list.push({ x, y, prop: 'prop_arbusto', scl: 0.50 + crng() * 0.16 });
+          else list.push({ x, y, prop: 'prop_pedras', scl: 0.46 + crng() * 0.16 });
         }
         infChunkCache.set(key, list);
         if (infChunkCache.size > 400) {
@@ -1946,7 +1948,9 @@
             for (let oy = -1; oy <= 1; oy++) {
               const list = getInfChunkTrees(gx + ox, gy + oy);
               for (let i = 0; i < list.length; i++) {
-                const t = list[i], tr = 22 * t.scl, dx = ent.x - t.x, dy = ent.y - (t.y - 6), d = Math.hypot(dx, dy);
+                const t = list[i];
+                if (t.prop) continue;
+                const tr = 22 * t.scl, dx = ent.x - t.x, dy = ent.y - (t.y - 6), d = Math.hypot(dx, dy);
                 if (d > 0.01 && d < rad + tr) { ent.x += (dx / d) * (rad + tr - d); ent.y += (dy / d) * (rad + tr - d); }
               }
             }
@@ -2860,6 +2864,12 @@
           }
         }}));
         const drawTreeObj = (t) => () => {
+          if (t.prop) {
+            ctx.fillStyle = 'rgba(18,32,10,0.24)';
+            ctx.beginPath(); ctx.ellipse(t.x + 2, t.y + 4, 30 * t.scl * 1.4, 10, 0, 0, Math.PI * 2); ctx.fill();
+            drawImgAnchored(imgs[t.prop], t.x, t.y + 6, t.scl, 0.90, false);
+            return;
+          }
           ctx.fillStyle = 'rgba(18,34,12,0.26)';
           ctx.beginPath(); ctx.ellipse(t.x + 4, t.y + 4, 48 * t.scl, 18 * t.scl, 0, 0, Math.PI * 2); ctx.fill();
           // Gentle wind sway skewing top canopy
