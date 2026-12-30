@@ -235,6 +235,23 @@
       position: absolute; bottom: 0; left: 0; right: 0; height: 0%;
       background: rgba(20, 12, 6, 0.62); pointer-events: none;
     }
+    #btnInteract {
+      display: none; align-items: center; justify-content: center; gap: 5px;
+      padding: 10px 14px; border-radius: 16px; cursor: pointer;
+      background: linear-gradient(180deg, #ffda55 0%, #f5b324 100%);
+      border: 3px solid #6b3b14; color: #3a1d09;
+      font-size: 13px; font-weight: 900; letter-spacing: 0.3px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      touch-action: manipulation; white-space: nowrap;
+      position: fixed; bottom: 112px; right: 16px; z-index: 15;
+    }
+    #btnInteract.show { display: flex; }
+    #btnInteract.is-forge {
+      background: linear-gradient(180deg, #7ae8ff 0%, #22b8cf 100%);
+      border-color: #0b4f5c; color: #052c36;
+      box-shadow: 0 0 14px rgba(77, 225, 255, 0.65), 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+    button, .slot, .inv-card, .build-btn, .gold-btn, .mini-btn { touch-action: manipulation; }
 
     /* Mobile Touch Joystick */
     #touchJoy {
@@ -504,6 +521,7 @@
         <div id="dashCdOverlay"></div>
       </button>
     </div>
+    <button id="btnInteract" type="button" title="Interagir (E)">Forjar</button>
 
     <!-- Mobile Touch Joystick -->
     <div id="touchJoy"><div id="touchKnob"></div></div>
@@ -573,7 +591,7 @@
 
     <!-- NPC Trade Overlay (E) -->
     <div id="ovTrade" class="overlay hidden">
-      <div class="modal" style="max-width:460px">
+      <div class="modal" style="max-width:460px;max-height:86vh;overflow-y:auto;touch-action:pan-y">
         <h2 id="tradeTitle">Comerciante</h2>
         <p id="tradeSub">Escolha uma troca abaixo:</p>
         <div id="tradeRes" style="font-size:13px;font-weight:800;color:#ffe061">Madeira: 8 • Ouro: 15</div>
@@ -619,7 +637,7 @@
 
     <!-- Forja de Diamante Crafting Overlay (E near forge) -->
     <div id="ovForge" class="overlay hidden">
-      <div class="modal" style="max-width:500px;border-color:#3bc9db">
+      <div class="modal" style="max-width:500px;border-color:#3bc9db;max-height:86vh;overflow-y:auto;touch-action:pan-y">
         <h2 style="color:#7ae8ff">Forja de Diamante</h2>
         <p>Forje armas lendárias e muito fortes com seus minérios:</p>
         <div id="forgeRes" style="font-size:12px;font-weight:800;color:#ffe061"></div>
@@ -4212,6 +4230,19 @@
         ba.textContent = autoAttack ? 'Auto: ON' : 'Auto';
         ba.classList.toggle('active', autoAttack);
         document.getElementById('btnMute').textContent = muted ? 'Mudo' : 'Som';
+
+        const bi = document.getElementById('btnInteract');
+        if (bi) {
+          let showForge = false, showNpc = false;
+          if (mode === 'playing') {
+            showForge = builds.some(bl => bl.type === 'forge' && players.some(pl => !pl.downed && Math.hypot(pl.x - bl.x, pl.y - bl.y) < 135));
+            if (!showForge) showNpc = npcs.some(n => players.some(pl => !pl.downed && Math.hypot(pl.x - n.x, pl.y - n.y) < 135));
+          }
+          bi.classList.toggle('show', showForge || showNpc);
+          bi.classList.toggle('is-forge', showForge);
+          if (showForge) bi.textContent = 'Forjar';
+          else if (showNpc) bi.textContent = 'Trocar';
+        }
       }
 
       // Events
@@ -4244,26 +4275,48 @@
       document.getElementById('slotWeapon').onclick = () => cycleWeapon(players[0]);
       document.getElementById('slotBread').onclick = () => useBread(players[0]);
       document.getElementById('slotPotion').onclick = usePotion;
-      document.getElementById('btnAtk').addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); touchAtkHeld = true; tryAttack(players[0], true, 0, 0); });
-      window.addEventListener('pointerup', () => { touchAtkHeld = false; mouse.down = false; });
-      document.getElementById('btnDash').addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); tryDash(players[0], touchJoy.dx, touchJoy.dy); });
+      let atkPointerId = null;
+      function triggerNearestInteract() {
+        if (mode !== 'playing') return;
+        const nearForge = builds.find(bl => bl.type === 'forge' && players.some(pl => !pl.downed && Math.hypot(pl.x - bl.x, pl.y - bl.y) < 135));
+        if (nearForge) { setMode('forge'); return; }
+        const nearNpc = npcs.find(n => players.some(pl => !pl.downed && Math.hypot(pl.x - n.x, pl.y - n.y) < 135));
+        if (nearNpc) { openTrade(nearNpc); return; }
+      }
+      const btnInteractEl = document.getElementById('btnInteract');
+      btnInteractEl.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); ensureAudio(); triggerNearestInteract(); });
+      btnInteractEl.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); ensureAudio(); triggerNearestInteract(); });
+      document.getElementById('btnAtk').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); ensureAudio(); atkPointerId = e.pointerId; touchAtkHeld = true; tryAttack(players[0], true, 0, 0); });
+      const endPointer = (e) => {
+        if (e.pointerId === atkPointerId || e.pointerType === 'mouse') { atkPointerId = null; touchAtkHeld = false; }
+        if (e.pointerType === 'mouse') mouse.down = false;
+      };
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+      document.getElementById('btnDash').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); ensureAudio(); tryDash(players[0], touchJoy.dx, touchJoy.dy); });
 
-      canvas.addEventListener('mousedown', (e) => {
-        const wx = cam.x + (e.clientX - viewW * 0.5) / cam.zoom;
-        const wy = cam.y + (e.clientY - viewH * 0.5) / cam.zoom;
-        if (e.button === 0 && mode === 'playing') {
-          ensureAudio();
-          // Clicking directly on an NPC opens their trade menu; clicking on a Forge opens crafting
-          const hitNpc = npcs.find(n => Math.hypot(wx - n.x, wy - (n.y - 26)) < 48);
-          if (hitNpc && !buildMode) { openTrade(hitNpc); return; }
-          const hitForge = builds.find(bl => bl.type === 'forge' && Math.hypot(wx - bl.x, wy - (bl.y - 20)) < 50);
-          if (hitForge && !buildMode) { setMode('forge'); return; }
-          if (buildMode) { placeBuild(wx, wy); return; }
-          mouse.down = true; mouse.x = e.clientX; mouse.y = e.clientY; tryAttack(players[0], false, 0, 0);
-        }
-        else if (e.button === 2) {
+      canvas.addEventListener('pointerdown', (e) => {
+        if (mode !== 'playing') return;
+        const isTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
+        if (!isTouch && e.button === 2) {
           if (buildMode) toggleBuildMode(false);
           else tryDash(players[0], 0, 0);
+          return;
+        }
+        if (!isTouch && e.button !== 0) return;
+        const wx = cam.x + (e.clientX - viewW * 0.5) / cam.zoom;
+        const wy = cam.y + (e.clientY - viewH * 0.5) / cam.zoom;
+        ensureAudio();
+        // Clicking/tapping directly on an NPC opens their trade menu; on a Forge opens crafting (works multi-touch on tablets!)
+        const npcRad = isTouch ? 68 : 48;
+        const forgeRad = isTouch ? 76 : 54;
+        const hitNpc = npcs.find(n => Math.hypot(wx - n.x, wy - (n.y - 26)) < npcRad);
+        if (hitNpc && !buildMode) { e.preventDefault(); openTrade(hitNpc); return; }
+        const hitForge = builds.find(bl => bl.type === 'forge' && Math.hypot(wx - bl.x, wy - (bl.y - 20)) < forgeRad);
+        if (hitForge && !buildMode) { e.preventDefault(); setMode('forge'); return; }
+        if (buildMode) { e.preventDefault(); placeBuild(wx, wy); return; }
+        if (!isTouch) {
+          mouse.down = true; mouse.x = e.clientX; mouse.y = e.clientY; tryAttack(players[0], false, 0, 0);
         }
       });
       canvas.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
