@@ -290,6 +290,23 @@
       #hudP2, #hudP3 { padding: 5px 8px; }
     }
 
+    #roundHud {
+      display: none; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(34, 20, 10, 0.90); border: 2px solid #f5c247;
+      color: #fff6e0; font-size: 13px; font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45); pointer-events: auto;
+    }
+    #roundHud.prep { background: rgba(12, 42, 48, 0.92); border-color: #4de1ff; color: #b5f5ff; }
+    #roundUpBadge {
+      display: none; padding: 2px 7px; border-radius: 999px;
+      background: #f59f00; color: #2b1606; font-size: 11px; font-weight: 900;
+    }
+    #btnStartRound {
+      display: none; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+      background: linear-gradient(180deg, #ffda55, #f5b324); border: 2px solid #6b3b14;
+      color: #3a1d09; font-size: 11px; font-weight: 900;
+    }
     /* Fullscreen Overlays */
     .overlay {
       position: fixed; inset: 0; z-index: 30;
@@ -518,6 +535,11 @@
 
     <!-- Top-Center Boss Bar & Toast -->
     <div id="hudTC">
+      <div id="roundHud">
+        <span id="roundLabel">Rodada 1 • 0:55</span>
+        <span id="roundUpBadge">+0 UP</span>
+        <button id="btnStartRound" type="button">Começar Agora</button>
+      </div>
       <div id="bossWrap">
         <div id="bossName">REI ABACAXI PODRE</div>
         <div class="boss-track"><div id="bossFill"></div></div>
@@ -1598,6 +1620,11 @@
       let gear = { pickaxe: false, armor: false, boots: false, amulet: false };
       let invTab = 'all';
       let foodSpeedT = 0, foodDmgT = 0, foodShieldT = 0;
+      const ROUND_COMBAT_DUR = 55;
+      const ROUND_PREP_DUR = 30;
+      const MACHINE_POS = { x: 1220, y: 985 };
+      let roundNum = 1, roundPhase = 'combat', roundTimer = ROUND_COMBAT_DUR;
+      let pendingUpgrades = 0, machinePulse = 0;
       let breakables = [];
       const BREAK_DEFS = {
         madeira:   { name: 'Tronco', icon: 'min_madeira', hp: 36, r: 24, col: '#c4864a', label: '+Madeira' },
@@ -1921,6 +1948,8 @@
         invMats = { carvao: 2, ferro: 3, cobre: 2, esmeralda: 1, diamante: 2, pedra: 4, fibra: 4, couro: 2, cristal: 1, maca: 2, melancia: 1, pera: 1, banana: 1, bolo_rosa: 1, sopa_abobora: 1, cafe_expresso: 1, salada_vila: 1, torta_mirtilo: 0 };
         gear = { pickaxe: false, armor: false, boots: false, amulet: false };
         foodSpeedT = 0; foodDmgT = 0; foodShieldT = 0;
+        roundNum = 1; roundPhase = 'combat'; roundTimer = ROUND_COMBAT_DUR;
+        pendingUpgrades = 0; machinePulse = 0;
         buildBar.classList.remove('open');
         houseTurretLv = 0; houseTurretCd = 0.6;
         melonTimer = 0; melonOwner = 0;
@@ -2578,13 +2607,43 @@
 
       function gainXp(v) {
         xp += v;
-        if (xp >= xpNext && mode === 'playing') {
+        while (xp >= xpNext) {
           xp -= xpNext; level++; xpNext = Math.round(xpNext * 1.30 + 25); score += level * 60;
           if (score > bestScore) { bestScore = score; saveBest(bestScore); }
-          sfx.levelup();
-          players.forEach(p => { if (!p.downed) burst(p.x, p.y - 24, '#ffeb59', 22, 220); });
-          openLevelUp();
+          pendingUpgrades++;
+          sfx.key();
+          const p0 = players[0];
+          if (p0) addFloat(p0.x, p0.y - 78, '+1 UPGRADE GUARDADO!', '#ffeb59');
         }
+        syncHud();
+      }
+
+      function finishRoundCombat() {
+        // Central machine fires and destroys ALL enemies on the map!
+        machinePulse = 1.0;
+        const wiped = enemies.length;
+        enemies.forEach(e => {
+          score += Math.round(e.pts * 0.5);
+          burst(e.x, e.y - 24, '#4de1ff', 6, 180);
+        });
+        enemies = [];
+        projectiles = projectiles.filter(pr => pr.player);
+        gold += 6 + roundNum * 2;
+        wood += 3;
+        sfx.levelup();
+        showToast(`RODADA ${roundNum} SOBREVIVIDA!`, `A Máquina destruiu ${wiped} inimigos! Hora dos upgrades!`, 3.4);
+        // Always grant at least 1 upgrade for surviving the round
+        if (pendingUpgrades <= 0) pendingUpgrades = 1;
+        openLevelUp();
+      }
+
+      function startNextRound() {
+        roundNum++;
+        roundPhase = 'combat';
+        roundTimer = ROUND_COMBAT_DUR;
+        spawnTimer = 0.6;
+        sfx.key();
+        showToast(`RODADA ${roundNum}!`, 'Sobreviva até a Máquina recarregar!', 2.6);
         syncHud();
       }
 
@@ -2602,7 +2661,7 @@
         pool.sort(() => Math.random() - 0.5);
         currentUpgrades = pool.slice(0, 3);
         luSelIdx = 1;
-        document.getElementById('luTitle').textContent = 'Nível ' + level + ' — Escolha seu poder!';
+        document.getElementById('luTitle').textContent = `Rodada ${roundNum} vencida! Upgrade (${pendingUpgrades} restante${pendingUpgrades > 1 ? 's' : ''})`;
         const grid = document.getElementById('upGrid');
         grid.innerHTML = '';
         currentUpgrades.forEach((u, i) => {
@@ -2610,7 +2669,7 @@
           b.type = 'button';
           b.className = 'up-card' + (i === luSelIdx ? ' selected' : '');
           b.innerHTML = `<span class="up-num">[${i + 1}]</span><span class="up-title">${u.title}</span><span class="up-desc">${u.desc}</span>`;
-          b.onclick = () => { if (performance.now() - luOpenMs >= 350) applyUpgrade(i); };
+          b.onclick = () => { if (performance.now() - luOpenMs >= 260) applyUpgrade(i); };
           grid.appendChild(b);
         });
         luOpenMs = performance.now();
@@ -2632,14 +2691,22 @@
         else if (id === 'cd') fireMult *= 1.20;
         else if (id === 'turret') { houseTurretLv++; showToast('Torreta Nv ' + houseTurretLv + ' na Casa!', 'A casa atira raios dourados!', 2.6); }
         else if (id === 'dash') dashMaxCd = Math.max(0.65, dashMaxCd * 0.75);
-        setMode('playing');
+        pendingUpgrades = Math.max(0, pendingUpgrades - 1);
+        if (pendingUpgrades > 0) {
+          openLevelUp();
+        } else {
+          roundPhase = 'prep';
+          roundTimer = ROUND_PREP_DUR;
+          setMode('playing');
+          showToast('30s PARA CONSTRUIR!', 'Use o Inventário (C) ou Construir (B) antes da próxima rodada!', 3.4);
+        }
         syncHud();
         canvas.focus();
       }
 
       function hurtPlayer(p, dmg) {
         if (p.downed || p.invuln > 0 || mode !== 'playing') return;
-        if (p.turboLeft > 0 && Math.random() < 0.5) { addFloat(p.x, p.y - 68, 'ESCUDO!', '#73e0ff'); p.invuln = 0.45; return; }
+        if ((p.turboLeft > 0 || foodShieldT > 0) && Math.random() < 0.5) { addFloat(p.x, p.y - 68, 'ESCUDO!', '#73e0ff'); p.invuln = 0.45; return; }
         p.hp -= dmg; p.invuln = 0.90; p.hurtTimer = 0.25;
         p.squashX = 1.07; p.squashY = 0.93;
         sfx.hurt(); addShake(5.0, 0.16); hitstopTimer = Math.max(hitstopTimer, 0.032);
@@ -3035,13 +3102,23 @@
         if (foodSpeedT > 0) foodSpeedT = Math.max(0, foodSpeedT - dt);
         if (foodDmgT > 0) foodDmgT = Math.max(0, foodDmgT - dt);
         if (foodShieldT > 0) foodShieldT = Math.max(0, foodShieldT - dt);
+        if (machinePulse > 0) machinePulse = Math.max(0, machinePulse - dt * 1.15);
 
-        // Spawning (with many varied enemy types!)
+        // Round countdown: Combat (55s) -> Machine wipes enemies -> Upgrades -> Prep/Build (30s)
+        roundTimer -= dt;
+        if (roundPhase === 'combat' && roundTimer <= 0) {
+          finishRoundCombat();
+          return;
+        } else if (roundPhase === 'prep' && roundTimer <= 0) {
+          startNextRound();
+        }
+
+        // Spawning (with many varied enemy types!) — ONLY during combat phase!
         spawnTimer -= dt;
         const pScale = players.length === 3 ? 1.65 : (players.length === 2 ? 1.35 : 1);
         const pDelay = players.length === 3 ? 0.68 : (players.length === 2 ? 0.80 : 1);
         const maxE = Math.min(54, Math.round((10 + level * 4) * pScale));
-        if (spawnTimer <= 0 && enemies.length < maxE) {
+        if (roundPhase === 'combat' && spawnTimer <= 0 && enemies.length < maxE) {
           spawnTimer = Math.max(0.32, (1.50 - (level - 1) * 0.11) * pDelay);
           const pool = ['maca_podre', 'banana_podre', 'aranha_bosque'];
           if (level >= 2) pool.push('uva_podre', 'maca_sombria', 'golem_pedra');
@@ -3841,6 +3918,47 @@
         drawRiv(78, 'rgba(235,250,255,0.28)', [28, 44], -simTime * 55);
         drawRiv(42, 'rgba(255,255,255,0.34)', [14, 58], -simTime * 82);
         ctx.setLineDash([]);
+
+        // Central House with the Purifier Machine (destroys ALL enemies at end of each round!)
+        {
+          const mx = MACHINE_POS.x, my = MACHINE_POS.y;
+          const pct = roundPhase === 'combat' ? Math.max(0, Math.min(1, 1 - roundTimer / ROUND_COMBAT_DUR)) : 1;
+          ctx.save();
+          // Ground stone pad
+          ctx.fillStyle = 'rgba(82, 74, 62, 0.72)';
+          ctx.beginPath(); ctx.ellipse(mx, my + 10, 68, 36, 0, 0, Math.PI * 2); ctx.fill();
+          // Wooden-and-brass machine housing
+          ctx.fillStyle = '#5c3c24'; ctx.strokeStyle = '#26170c'; ctx.lineWidth = 3.5;
+          ctx.fillRect(mx - 38, my - 34, 76, 46); ctx.strokeRect(mx - 38, my - 34, 76, 46);
+          // Dome / roof
+          ctx.fillStyle = '#334e68';
+          ctx.beginPath(); ctx.arc(mx, my - 34, 34, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Glowing purifier crystal orb on top
+          const orbR = 11 + Math.sin(simTime * (roundPhase === 'combat' ? 5 + pct * 8 : 3)) * 2.5;
+          ctx.fillStyle = roundPhase === 'prep' ? 'rgba(77, 225, 255, 0.40)' : 'rgba(255, 224, 90, 0.35)';
+          ctx.beginPath(); ctx.arc(mx, my - 72, orbR * 1.9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = roundPhase === 'prep' ? '#4de1ff' : '#ffe066';
+          ctx.beginPath(); ctx.arc(mx, my - 72, orbR, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#0b4f5c'; ctx.lineWidth = 2.5; ctx.stroke();
+          // Charge bar
+          ctx.fillStyle = 'rgba(15, 20, 28, 0.85)';
+          ctx.fillRect(mx - 36, my + 18, 72, 9);
+          ctx.fillStyle = roundPhase === 'prep' ? '#4de1ff' : '#ffd43b';
+          ctx.fillRect(mx - 34, my + 20, Math.round(68 * pct), 5);
+          // Label
+          ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1b1108';
+          const mLbl = roundPhase === 'prep' ? 'Máquina Pronta!' : `Máquina ${Math.round(pct * 100)}%`;
+          ctx.strokeText(mLbl, mx, my - 92); ctx.fillStyle = roundPhase === 'prep' ? '#7ae8ff' : '#ffe066'; ctx.fillText(mLbl, mx, my - 92);
+          // Expanding shockwave ring when round finishes
+          if (machinePulse > 0) {
+            const p = 1 - machinePulse;
+            const pr = 40 + p * 1150;
+            ctx.strokeStyle = `rgba(77, 225, 255, ${(machinePulse * 0.85).toFixed(3)})`;
+            ctx.lineWidth = 18 * machinePulse + 4;
+            ctx.beginPath(); ctx.arc(mx, my - 24, pr, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.restore();
+        }
 
         // Lilypads bobbing
         for (const lp of lilypads) {
@@ -4798,6 +4916,22 @@
           if (showForge) bi.textContent = 'Forjar';
           else if (showNpc) bi.textContent = 'Trocar';
         }
+
+        const rh = document.getElementById('roundHud');
+        if (rh) {
+          const showR = mode === 'playing' || mode === 'inv' || mode === 'trade' || mode === 'forge' || mode === 'map';
+          rh.style.display = showR ? 'flex' : 'none';
+          rh.classList.toggle('prep', roundPhase === 'prep');
+          const sec = Math.max(0, Math.ceil(roundTimer));
+          const mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, '0');
+          document.getElementById('roundLabel').textContent = roundPhase === 'prep'
+            ? `Construir • ${mm}:${ss}`
+            : `Rodada ${roundNum} • ${mm}:${ss}`;
+          const upB = document.getElementById('roundUpBadge');
+          upB.style.display = (roundPhase === 'combat' && pendingUpgrades > 0) ? 'inline-block' : 'none';
+          upB.textContent = `+${pendingUpgrades} UP`;
+          document.getElementById('btnStartRound').style.display = (roundPhase === 'prep' && mode === 'playing') ? 'inline-block' : 'none';
+        }
       }
 
       // Events
@@ -4851,6 +4985,7 @@
       document.getElementById('btnRestartPause').onclick = () => startGame(numPlayers);
       document.getElementById('btnRetry').onclick = () => startGame(numPlayers);
       document.getElementById('btnInv').onclick = () => { if (mode === 'playing') setMode('inv'); else if (mode === 'inv') setMode('playing'); };
+      document.getElementById('btnStartRound').onclick = (e) => { e.stopPropagation(); if (roundPhase === 'prep' && mode === 'playing') { ensureAudio(); startNextRound(); } };
       document.getElementById('btnInvClose').onclick = () => { setMode('playing'); canvas.focus(); };
       document.querySelectorAll('#invTabs .ark-tab').forEach(btn => {
         btn.onclick = () => { invTab = btn.dataset.tab || 'all'; sfx.key(); renderInv(); };
