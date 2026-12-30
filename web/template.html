@@ -1226,9 +1226,9 @@
       const riverObstacles = [];
       const trees = [];
       const houses = [
-        { pos: HOME_POS, key: 'casa_principal', scl: 0.78, colW: 168, colH: 76, mapCol: '#47adb8' },
-        { pos: MARKET_POS, key: 'casa_mercado', scl: 0.78, colW: 172, colH: 80, mapCol: '#db5c3d' },
-        { pos: BLUE_POS, key: 'casa_azul', scl: 0.74, colW: 148, colH: 74, mapCol: '#4770cc' }
+        { pos: HOME_POS, key: 'casa_principal', scl: 1.02, colW: 215, colH: 98, mapCol: '#47adb8' },
+        { pos: MARKET_POS, key: 'casa_mercado', scl: 1.02, colW: 220, colH: 102, mapCol: '#db5c3d' },
+        { pos: BLUE_POS, key: 'casa_azul', scl: 0.98, colW: 192, colH: 94, mapCol: '#4770cc' }
       ];
 
       const propsList = [
@@ -1556,7 +1556,7 @@
           return b;
         } else if (type === 'outpost') {
           const hKey = brng() < 0.5 ? 'casa_azul' : 'casa_mercado';
-          props.push({ key: hKey, x, y: y - 15, scl: hKey === 'casa_azul' ? 0.62 : 0.66, house: true, colW: 150, colH: 76 });
+          props.push({ key: hKey, x, y: y - 15, scl: hKey === 'casa_azul' ? 0.88 : 0.92, house: true, colW: 196, colH: 96 });
           props.push({ key: 'prop_poste', x: x - 118, y: y + 58, scl: 0.50, lantern: true, ox: 19, oy: -44 });
           props.push({ key: 'prop_poste', x: x + 118, y: y + 58, scl: 0.50, lantern: true, ox: 19, oy: -44 });
           props.push({ key: 'prop_barril', x: x + 98, y: y - 6, scl: 0.48 });
@@ -2014,25 +2014,25 @@
         if (!alive.length) return null;
         // 1. Main village houses (houses inside Vila da Capivara!)
         for (const ho of houses) {
-          if (alive.some(pl => Math.hypot(pl.x - ho.pos.x, pl.y - (ho.pos.y + 12)) < 140)) {
-            return { type: 'house', x: ho.pos.x, y: ho.pos.y + 66, label: 'Entrar na Casa' };
+          if (alive.some(pl => Math.hypot(pl.x - ho.pos.x, pl.y - (ho.pos.y + 16)) < 170)) {
+            return { type: 'house', x: ho.pos.x, y: ho.pos.y + 82, label: 'Entrar na Casa' };
           }
         }
         // 2. Infinite world structures (mine, castle, ruin, outpost)
         const p0 = alive[0];
-        const nb = getNearbyInfBiomes(p0.x, p0.y, 440, 440);
+        const nb = getNearbyInfBiomes(p0.x, p0.y, 520, 520);
         for (const b of nb) {
-          if (b.type === 'mine' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 20)) < 140)) {
-            return { type: 'mine', x: b.x, y: b.y + 66, label: 'Entrar na Mina' };
+          if (b.type === 'mine' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 24)) < 190)) {
+            return { type: 'mine', x: b.x, y: b.y + 88, label: 'Entrar na Mina' };
           }
-          if (b.type === 'castle' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 28)) < 165)) {
-            return { type: 'castle', x: b.x, y: b.y + 82, label: 'Entrar no Castelo' };
+          if (b.type === 'castle' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 40)) < 260)) {
+            return { type: 'castle', x: b.x, y: b.y + 115, label: 'Entrar no Castelo' };
           }
-          if (b.type === 'ruin' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 18)) < 135)) {
-            return { type: 'ruin', x: b.x, y: b.y + 62, label: 'Entrar na Ruína' };
+          if (b.type === 'ruin' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 22)) < 175)) {
+            return { type: 'ruin', x: b.x, y: b.y + 78, label: 'Entrar na Ruína' };
           }
-          if (b.type === 'outpost' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 18)) < 135)) {
-            return { type: 'house', x: b.x, y: b.y + 60, label: 'Entrar na Casa' };
+          if (b.type === 'outpost' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 20)) < 165)) {
+            return { type: 'house', x: b.x, y: b.y + 74, label: 'Entrar na Casa' };
           }
         }
         return null;
@@ -2047,8 +2047,8 @@
           drops
         };
         enemies = []; breakables = []; projectiles = []; drops = [];
-        const iw = type === 'castle' ? 920 : (type === 'mine' ? 880 : 680);
-        const ih = type === 'castle' ? 600 : (type === 'mine' ? 560 : 480);
+        const iw = type === 'castle' ? 1320 : (type === 'mine' ? 1180 : 840);
+        const ih = type === 'castle' ? 840 : (type === 'mine' ? 740 : 580);
         interior = {
           type, x: 5000, y: 5000, w: iw, h: ih,
           returnX, returnY,
@@ -4195,67 +4195,26 @@
             ctx.fillStyle = rg;
             ctx.beginPath(); ctx.ellipse(b.x, b.y + 18, b.radius * 0.68, b.radius * 0.52, 0, 0, Math.PI * 2); ctx.fill();
           } else if (b.type === 'ruin') {
-            // Casa Abandonada — weathered cottage with mossy cracked stone floor
-            ctx.fillStyle = 'rgba(72, 68, 60, 0.65)';
-            ctx.beginPath(); ctx.ellipse(b.x, b.y + 14, 120, 74, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#5c4b3b'; ctx.strokeStyle = '#2d1e12'; ctx.lineWidth = 4;
-            ctx.fillRect(b.x - 62, b.y - 42, 124, 72); ctx.strokeRect(b.x - 62, b.y - 42, 124, 72);
-            // Cracked dark mossy roof
-            ctx.fillStyle = '#3b3e36';
-            ctx.beginPath(); ctx.moveTo(b.x - 74, b.y - 36); ctx.lineTo(b.x, b.y - 90); ctx.lineTo(b.x + 74, b.y - 36); ctx.closePath(); ctx.fill(); ctx.stroke();
-            // Broken doorway & plank
-            ctx.fillStyle = '#1f1610'; ctx.fillRect(b.x - 16, b.y - 8, 32, 38);
-            ctx.fillStyle = '#7d5c3a'; ctx.fillRect(b.x - 20, b.y + 2, 40, 7);
-            // Label
-            ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1e120a';
-            ctx.strokeText('Casa Abandonada', b.x, b.y - 98); ctx.fillStyle = '#e9ecef'; ctx.fillText('Casa Abandonada', b.x, b.y - 98);
+            // Casa Abandonada — HUGE hand-painted ruined cottage
+            ctx.fillStyle = 'rgba(20, 32, 12, 0.30)';
+            ctx.beginPath(); ctx.ellipse(b.x, b.y + 42, 148, 56, 0, 0, Math.PI * 2); ctx.fill();
+            drawImgAnchored(imgs.est_ruina, b.x, b.y + 52, 0.86, 0.88, false);
+            ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#1e120a';
+            ctx.strokeText('Casa Abandonada • [E] Entrar', b.x, b.y - 196); ctx.fillStyle = '#e9ecef'; ctx.fillText('Casa Abandonada • [E] Entrar', b.x, b.y - 196);
           } else if (b.type === 'castle') {
-            // Castelo da Vila — grand stone fortress with twin towers and wine banners!
-            ctx.fillStyle = 'rgba(130, 124, 114, 0.65)';
-            ctx.beginPath(); ctx.ellipse(b.x, b.y + 28, 175, 108, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#2b221e'; ctx.lineWidth = 4;
-            // Main keep wall
-            ctx.fillStyle = '#8a857e';
-            ctx.fillRect(b.x - 102, b.y - 68, 204, 116); ctx.strokeRect(b.x - 102, b.y - 68, 204, 116);
-            // Left & Right towers
-            ctx.fillStyle = '#75706a';
-            ctx.fillRect(b.x - 122, b.y - 106, 48, 158); ctx.strokeRect(b.x - 122, b.y - 106, 48, 158);
-            ctx.fillRect(b.x + 74, b.y - 106, 48, 158); ctx.strokeRect(b.x + 74, b.y - 106, 48, 158);
-            // Wine-red tower roofs & banners (Ferrotia colors!)
-            ctx.fillStyle = '#8c1d3d';
-            ctx.beginPath(); ctx.moveTo(b.x - 128, b.y - 104); ctx.lineTo(b.x - 98, b.y - 148); ctx.lineTo(b.x - 68, b.y - 104); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(b.x + 68, b.y - 104); ctx.lineTo(b.x + 98, b.y - 148); ctx.lineTo(b.x + 128, b.y - 104); ctx.closePath(); ctx.fill(); ctx.stroke();
-            // Battlements
-            ctx.fillStyle = '#99948d';
-            for (let i = -3; i <= 3; i += 2) ctx.fillRect(b.x + i * 20 - 10, b.y - 80, 20, 14);
-            // Grand wooden arched gate
-            ctx.fillStyle = '#3b2416';
-            ctx.beginPath(); ctx.arc(b.x, b.y + 8, 28, Math.PI, 0); ctx.lineTo(b.x + 28, b.y + 48); ctx.lineTo(b.x - 28, b.y + 48); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1e120a';
-            ctx.strokeText('Castelo de Ferrotia', b.x, b.y - 154); ctx.fillStyle = '#ffccd5'; ctx.fillText('Castelo de Ferrotia', b.x, b.y - 154);
+            // Castelo de Ferrotia — MASSIVE grand medieval fortress!
+            ctx.fillStyle = 'rgba(18, 28, 12, 0.36)';
+            ctx.beginPath(); ctx.ellipse(b.x, b.y + 72, 240, 84, 0, 0, Math.PI * 2); ctx.fill();
+            drawImgAnchored(imgs.est_castelo, b.x, b.y + 84, 1.12, 0.88, false);
+            ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#1e120a';
+            ctx.strokeText('Castelo de Ferrotia • [E] Entrar', b.x, b.y - 360); ctx.fillStyle = '#ffccd5'; ctx.fillText('Castelo de Ferrotia • [E] Entrar', b.x, b.y - 360);
           } else if (b.type === 'mine') {
-            // Mina de Minérios — rocky cavern entrance with timber beams & rails!
-            ctx.fillStyle = 'rgba(84, 80, 76, 0.72)';
-            ctx.beginPath(); ctx.ellipse(b.x, b.y + 20, 138, 86, 0, 0, Math.PI * 2); ctx.fill();
-            // Rocky mountain mound
-            ctx.fillStyle = '#63605c'; ctx.strokeStyle = '#26221e'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.arc(b.x, b.y - 6, 86, Math.PI, 0); ctx.lineTo(b.x + 92, b.y + 26); ctx.lineTo(b.x - 92, b.y + 26); ctx.closePath(); ctx.fill(); ctx.stroke();
-            // Dark cave opening
-            ctx.fillStyle = '#151210';
-            ctx.beginPath(); ctx.arc(b.x, b.y + 10, 42, Math.PI, 0); ctx.lineTo(b.x + 42, b.y + 28); ctx.lineTo(b.x - 42, b.y + 28); ctx.closePath(); ctx.fill();
-            // Timber support frame
-            ctx.fillStyle = '#7c4d25';
-            ctx.fillRect(b.x - 48, b.y - 36, 12, 64); ctx.fillRect(b.x + 36, b.y - 36, 12, 64); ctx.fillRect(b.x - 54, b.y - 44, 108, 12);
-            // Minecart rails coming out
-            ctx.strokeStyle = '#adb5bd'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(b.x - 16, b.y + 24); ctx.lineTo(b.x - 16, b.y + 82); ctx.moveTo(b.x + 16, b.y + 24); ctx.lineTo(b.x + 16, b.y + 82); ctx.stroke();
-            ctx.strokeStyle = '#5c3b1e'; ctx.lineWidth = 4;
-            for (let ry = 36; ry <= 76; ry += 14) { ctx.beginPath(); ctx.moveTo(b.x - 22, b.y + ry); ctx.lineTo(b.x + 22, b.y + ry); ctx.stroke(); }
-            // Sparkling crystal hint inside cave
-            ctx.fillStyle = '#74c0fc'; ctx.beginPath(); ctx.arc(b.x - 10, b.y + 2, 5, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(b.x + 12, b.y - 4, 4, 0, Math.PI * 2); ctx.fill();
-            ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1e120a';
-            ctx.strokeText('Mina de Minérios', b.x, b.y - 100); ctx.fillStyle = '#a5d8ff'; ctx.fillText('Mina de Minérios', b.x, b.y - 100);
+            // Mina de Minérios — HUGE rocky hillside mine entrance!
+            ctx.fillStyle = 'rgba(20, 30, 12, 0.32)';
+            ctx.beginPath(); ctx.ellipse(b.x, b.y + 54, 168, 62, 0, 0, Math.PI * 2); ctx.fill();
+            drawImgAnchored(imgs.est_mina, b.x, b.y + 62, 0.96, 0.88, false);
+            ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#1e120a';
+            ctx.strokeText('Mina de Minérios • [E] Entrar', b.x, b.y - 196); ctx.fillStyle = '#a5d8ff'; ctx.fillText('Mina de Minérios • [E] Entrar', b.x, b.y - 196);
           }
         }
 
@@ -4279,31 +4238,24 @@
           const mx = MACHINE_POS.x, my = MACHINE_POS.y;
           const pct = roundPhase === 'combat' ? Math.max(0, Math.min(1, 1 - roundTimer / ROUND_COMBAT_DUR)) : 1;
           ctx.save();
-          // Ground stone pad
-          ctx.fillStyle = 'rgba(82, 74, 62, 0.72)';
-          ctx.beginPath(); ctx.ellipse(mx, my + 10, 68, 36, 0, 0, Math.PI * 2); ctx.fill();
-          // Wooden-and-brass machine housing
-          ctx.fillStyle = '#5c3c24'; ctx.strokeStyle = '#26170c'; ctx.lineWidth = 3.5;
-          ctx.fillRect(mx - 38, my - 34, 76, 46); ctx.strokeRect(mx - 38, my - 34, 76, 46);
-          // Dome / roof
-          ctx.fillStyle = '#334e68';
-          ctx.beginPath(); ctx.arc(mx, my - 34, 34, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-          // Glowing purifier crystal orb on top
-          const orbR = 11 + Math.sin(simTime * (roundPhase === 'combat' ? 5 + pct * 8 : 3)) * 2.5;
-          ctx.fillStyle = roundPhase === 'prep' ? 'rgba(77, 225, 255, 0.40)' : 'rgba(255, 224, 90, 0.35)';
-          ctx.beginPath(); ctx.arc(mx, my - 72, orbR * 1.9, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = roundPhase === 'prep' ? '#4de1ff' : '#ffe066';
-          ctx.beginPath(); ctx.arc(mx, my - 72, orbR, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#0b4f5c'; ctx.lineWidth = 2.5; ctx.stroke();
+          // Ground shadow
+          ctx.fillStyle = 'rgba(18, 30, 12, 0.34)';
+          ctx.beginPath(); ctx.ellipse(mx, my + 24, 98, 38, 0, 0, Math.PI * 2); ctx.fill();
+          // Hand-painted inventor workshop cottage + crystal spire!
+          drawImgAnchored(imgs.est_maquina, mx, my + 32, 0.62, 0.88, false);
+          // Subtle pulsing crystal halo on spire tip
+          const orbR = 16 + Math.sin(simTime * (roundPhase === 'combat' ? 5 + pct * 8 : 3)) * 4;
+          ctx.fillStyle = roundPhase === 'prep' ? 'rgba(77, 225, 255, 0.35)' : 'rgba(255, 224, 90, 0.32)';
+          ctx.beginPath(); ctx.arc(mx, my - 134, orbR * 1.8, 0, Math.PI * 2); ctx.fill();
           // Charge bar
           ctx.fillStyle = 'rgba(15, 20, 28, 0.85)';
-          ctx.fillRect(mx - 36, my + 18, 72, 9);
+          ctx.fillRect(mx - 44, my + 34, 88, 10);
           ctx.fillStyle = roundPhase === 'prep' ? '#4de1ff' : '#ffd43b';
-          ctx.fillRect(mx - 34, my + 20, Math.round(68 * pct), 5);
+          ctx.fillRect(mx - 42, my + 36, Math.round(84 * pct), 6);
           // Label
-          ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1b1108';
+          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#1b1108';
           const mLbl = roundPhase === 'prep' ? 'Máquina Pronta!' : `Máquina ${Math.round(pct * 100)}%`;
-          ctx.strokeText(mLbl, mx, my - 92); ctx.fillStyle = roundPhase === 'prep' ? '#7ae8ff' : '#ffe066'; ctx.fillText(mLbl, mx, my - 92);
+          ctx.strokeText(mLbl, mx, my - 168); ctx.fillStyle = roundPhase === 'prep' ? '#7ae8ff' : '#ffe066'; ctx.fillText(mLbl, mx, my - 168);
           // Expanding shockwave ring when round finishes
           if (machinePulse > 0) {
             const p = 1 - machinePulse;
@@ -5528,16 +5480,16 @@
             const p0 = players.find(pl => !pl.downed);
             if (p0) {
               for (const ho of houses) {
-                if (Math.hypot(wx - ho.pos.x, wy - (ho.pos.y - 20)) < 105 && Math.hypot(p0.x - ho.pos.x, p0.y - ho.pos.y) < 260) {
-                  e.preventDefault(); enterInterior('house', ho.pos.x, ho.pos.y + 66); return;
+                if (Math.hypot(wx - ho.pos.x, wy - (ho.pos.y - 30)) < 145 && Math.hypot(p0.x - ho.pos.x, p0.y - ho.pos.y) < 320) {
+                  e.preventDefault(); enterInterior('house', ho.pos.x, ho.pos.y + 82); return;
                 }
               }
-              const nb = getNearbyInfBiomes(wx, wy, 260, 260);
+              const nb = getNearbyInfBiomes(wx, wy, 380, 380);
               for (const b of nb) {
-                const rad = b.type === 'castle' ? 140 : 105;
+                const rad = b.type === 'castle' ? 240 : (b.type === 'mine' ? 185 : 165);
                 if ((b.type === 'mine' || b.type === 'castle' || b.type === 'ruin' || b.type === 'outpost') &&
-                    Math.hypot(wx - b.x, wy - (b.y - 10)) < rad && Math.hypot(p0.x - b.x, p0.y - b.y) < 300) {
-                  e.preventDefault(); enterInterior(b.type === 'outpost' ? 'house' : b.type, b.x, b.y + 72); return;
+                    Math.hypot(wx - b.x, wy - (b.y - 60)) < rad && Math.hypot(p0.x - b.x, p0.y - b.y) < 420) {
+                  e.preventDefault(); enterInterior(b.type === 'outpost' ? 'house' : b.type, b.x, b.y + 102); return;
                 }
               }
             }
