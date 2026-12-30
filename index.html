@@ -4023,6 +4023,10 @@
         ctx.scale(cam.zoom, cam.zoom);
         ctx.translate(-cam.x, -cam.y);
 
+        const halfVW = (viewW * 0.5) / Math.max(0.35, cam.zoom) + 64;
+        const halfVH = (viewH * 0.5) / Math.max(0.35, cam.zoom) + 64;
+        let nearBiomes = [];
+
         // Draw interior room (Mine, Castle, Ruin, Village House) when inside!
         if (interior) {
           const ix = interior.x, iy = interior.y, iw = interior.w, ih = interior.h;
@@ -4112,8 +4116,6 @@
           }
         } else {
         // Seamless infinite meadow tile across the entire visible viewport
-        const halfVW = (viewW * 0.5) / Math.max(0.35, cam.zoom) + 64;
-        const halfVH = (viewH * 0.5) / Math.max(0.35, cam.zoom) + 64;
         const tx0 = Math.floor((cam.x - halfVW) / 512) * 512;
         const ty0 = Math.floor((cam.y - halfVH) / 512) * 512;
         const tx1 = cam.x + halfVW;
@@ -4128,7 +4130,7 @@
         ctx.drawImage(groundCanvas, 0, 0);
 
         // Infinite scenic biome ground patches & shimmering ponds
-        const nearBiomes = getNearbyInfBiomes(cam.x, cam.y, halfVW + 80, halfVH + 80);
+        nearBiomes = getNearbyInfBiomes(cam.x, cam.y, halfVW + 80, halfVH + 80);
         for (const b of nearBiomes) {
           if (b.type === 'autumn') {
             const rg = ctx.createRadialGradient(b.x, b.y, b.radius * 0.2, b.x, b.y, b.radius);
@@ -4385,7 +4387,7 @@
           if (Math.abs(t.x - cam.x) > halfVW + 140 || Math.abs(t.y - cam.y) > halfVH + 180) return;
           list.push({ y: t.y, fn: drawTreeObj(t) });
         });
-        getNearbyInfTrees(cam.x, cam.y, halfVW + 120, halfVH + 160).forEach(t => {
+        if (!interior) getNearbyInfTrees(cam.x, cam.y, halfVW + 120, halfVH + 160).forEach(t => {
           if (Math.abs(t.x - cam.x) > halfVW + 140 || Math.abs(t.y - cam.y) > halfVH + 180) return;
           list.push({ y: t.y, fn: drawTreeObj(t) });
         });
@@ -5467,8 +5469,15 @@
         if (nearNpc) { openTrade(nearNpc); return; }
       }
       const btnInteractEl = document.getElementById('btnInteract');
-      btnInteractEl.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); ensureAudio(); triggerNearestInteract(); });
-      btnInteractEl.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); ensureAudio(); triggerNearestInteract(); });
+      let interactLockUntil = 0;
+      btnInteractEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const now = performance.now();
+        if (now < interactLockUntil) return;
+        interactLockUntil = now + 320;
+        ensureAudio();
+        triggerNearestInteract();
+      });
       document.getElementById('btnAtk').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); ensureAudio(); atkPointerId = e.pointerId; touchAtkHeld = true; tryAttack(players[0], true, 0, 0); });
       const endPointer = (e) => {
         if (e.pointerId === atkPointerId || e.pointerType === 'mouse') { atkPointerId = null; touchAtkHeld = false; }
