@@ -297,6 +297,13 @@
       padding: 16px; background: rgba(15, 10, 5, 0.42);
     }
     .overlay.hidden { display: none; }
+    #ovStart {
+      background-color: rgba(15, 10, 5, 0.55);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    #ovStart .modal { background: rgba(58, 34, 16, 0.88); backdrop-filter: blur(2px); }
     .modal {
       width: 100%; max-width: 520px; padding: 20px 22px; text-align: center;
       background: rgba(74, 44, 22, 0.96); border: 5px solid #f5c64c; border-radius: 20px;
@@ -1668,6 +1675,9 @@
 
       // DOM refs
       const ovStart = document.getElementById('ovStart');
+      if (SPRITE_DATA.splash_bg) {
+        ovStart.style.backgroundImage = `linear-gradient(rgba(18, 12, 6, 0.34), rgba(18, 12, 6, 0.44)), url("${SPRITE_DATA.splash_bg}")`;
+      }
       const ovPause = document.getElementById('ovPause');
       const ovLevelUp = document.getElementById('ovLevelUp');
       const ovGameOver = document.getElementById('ovGameOver');
