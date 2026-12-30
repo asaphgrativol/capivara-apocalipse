@@ -567,6 +567,7 @@
       <button class="build-btn" data-b="lantern" type="button"><span>[6] Lanterna</span><span class="b-cost">3 Madeira</span></button>
       <button class="build-btn" data-b="turret" type="button"><span>[7] Torreta</span><span class="b-cost">5 Mad • 8 Ouro</span></button>
       <button class="build-btn" data-b="hut" type="button"><span>[8] Cabana</span><span class="b-cost">8 Mad • 12 Ouro</span></button>
+      <button class="build-btn" data-b="forge" type="button"><span>[9] Forja</span><span class="b-cost">6M • 10O • 2D</span></button>
       <button id="btnBuildClose" class="mini-btn" type="button">X</button>
     </div>
 
@@ -615,6 +616,17 @@
         </div>
       </div>
     </div>
+
+    <!-- Forja de Diamante Crafting Overlay (E near forge) -->
+    <div id="ovForge" class="overlay hidden">
+      <div class="modal" style="max-width:500px;border-color:#3bc9db">
+        <h2 style="color:#7ae8ff">Forja de Diamante</h2>
+        <p>Forje armas lendárias e muito fortes com seus minérios:</p>
+        <div id="forgeRes" style="font-size:12px;font-weight:800;color:#ffe061"></div>
+        <div id="forgeList" class="trade-list"></div>
+        <button id="btnForgeClose" class="mini-btn" style="padding:9px;font-size:13px" type="button">Fechar (E / Esc)</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -649,7 +661,11 @@
         { id: 3, key: 'arma_cajado', name: 'Cajado de Cristal', short: 'Caj', type: 'ranged', dmg: 28, cd: 0.44, speed: 610, range: 480, pellets: 3, kb: 210, col: '#52d6ff' },
         { id: 4, key: 'arma_carta', name: 'Carta', short: 'Car', type: 'ranged', dmg: 24, cd: 0.28, speed: 700, range: 500, kb: 140, col: '#ff6b6b' },
         { id: 5, key: 'arma_bomba', name: 'Bomba', short: 'Bom', type: 'ranged', dmg: 52, cd: 0.68, speed: 360, range: 340, blastR: 115, kb: 380, col: '#ff922b' },
-        { id: 6, key: 'arma_cajado_raio', name: 'Cajado de Raio', short: 'Rai', type: 'ranged', dmg: 34, cd: 0.46, range: 420, kb: 190, col: '#ffe047' }
+        { id: 6, key: 'arma_cajado_raio', name: 'Cajado de Raio', short: 'Rai', type: 'ranged', dmg: 34, cd: 0.46, range: 420, kb: 190, col: '#ffe047' },
+        { id: 7, key: 'arma_espada_ferrote', name: 'Espada de Ferrote', short: 'Fer', type: 'melee', dmg: 46, cd: 0.30, range: 120, arc: 2.80, kb: 380, col: '#7ec8ff' },
+        { id: 8, key: 'arma_espada_diamante', name: 'Espada de Diamante', short: 'Dia', type: 'melee', dmg: 74, cd: 0.25, range: 132, arc: 3.10, kb: 440, col: '#4de1ff' },
+        { id: 9, key: 'arma_machado_esmeralda', name: 'Machado de Esmeralda', short: 'Esm', type: 'melee', dmg: 92, cd: 0.44, range: 142, arc: 4.10, kb: 500, col: '#40f270' },
+        { id: 10, key: 'arma_cajado_solar', name: 'Cajado Solar', short: 'Sol', type: 'ranged', dmg: 64, cd: 0.38, speed: 680, range: 540, kb: 260, col: '#ffae33' }
       ];
 
       // All 61 sprites (original 45 + hand-painted NPCs, secondary weapons, ores, wood & fresh fruits) are embedded as PNGs in SPRITE_DATA
@@ -1359,11 +1375,11 @@
       let spawnTimer = 0.9, freshTimer = 6.5, firstKeyDropped = false;
       let shakeTime = 0, shakeMag = 0, hitstopTimer = 0;
       let playerSpeed = 248, dmgMult = 1, fireMult = 1, dashMaxCd = 1.65;
-      let unlockedWeapons = [true, false, false, false, true, true, true, false];
+      let unlockedWeapons = [true, false, false, false, true, true, true, false, false, false, false];
       let breadCount = 1, potionCount = 1;
       let invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
       let wood = 8, gold = 15;
-      let invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 0, maca: 1, melancia: 0, pera: 1, banana: 1 };
+      let invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 1, maca: 1, melancia: 0, pera: 1, banana: 1 };
       let breakables = [];
       const BREAK_DEFS = {
         madeira:   { name: 'Tronco', icon: 'min_madeira', hp: 36, r: 24, col: '#c4864a', label: '+Madeira' },
@@ -1382,7 +1398,8 @@
         fence: { name: 'Cerca', wood: 2, gold: 0, r: 24, hp: 140 },
         lantern: { name: 'Lanterna', wood: 3, gold: 0, r: 16, hp: 110, healT: 0 },
         turret: { name: 'Torreta', wood: 5, gold: 8, r: 22, hp: 180, cd: 0.4 },
-        hut: { name: 'Cabana', wood: 8, gold: 12, r: 52, hp: 320 }
+        hut: { name: 'Cabana', wood: 8, gold: 12, r: 52, hp: 320 },
+        forge: { name: 'Forja de Diamante', wood: 6, gold: 10, diamond: 2, r: 30, hp: 360, cd: 0.5 }
       };
       const npcs = [
         {
@@ -1446,6 +1463,7 @@
       const ovTrade = document.getElementById('ovTrade');
       const ovMap = document.getElementById('ovMap');
       const ovInv = document.getElementById('ovInv');
+      const ovForge = document.getElementById('ovForge');
       const buildBar = document.getElementById('buildBar');
       const mapCanvas = document.getElementById('mapCanvas');
       const mapCtx = mapCanvas.getContext('2d');
@@ -1465,10 +1483,12 @@
         ovTrade.classList.toggle('hidden', m !== 'trade');
         ovMap.classList.toggle('hidden', m !== 'map');
         ovInv.classList.toggle('hidden', m !== 'inv');
+        ovForge.classList.toggle('hidden', m !== 'forge');
         touchJoyEl.classList.toggle('playing', m === 'playing');
         if (m !== 'playing') { mouse.down = false; touchAtkHeld = false; touchJoy.active = false; touchJoy.dx = 0; touchJoy.dy = 0; touchKnobEl.style.transform = ''; }
         if (m === 'map') renderBigMap();
         if (m === 'inv') renderInv();
+        if (m === 'forge') renderForgeList();
       }
 
       function setTitleSel(idx) {
@@ -1665,11 +1685,11 @@
         chestCycle = 1; lastBossLv = 0; spawnTimer = 0.7; freshTimer = 14;
         firstKeyDropped = false; shakeTime = 0; shakeMag = 0;
         playerSpeed = 248; dmgMult = 1; fireMult = 1; dashMaxCd = 1.65;
-        unlockedWeapons = [true, false, false, false, true, true, true, false];
+        unlockedWeapons = [true, false, false, false, true, true, true, false, false, false, false];
         breadCount = 1; potionCount = 1;
         invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
         wood = 8; gold = 15; builds = []; buildMode = false; lastBiomeToast = '';
-        invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 0, maca: 1, melancia: 0, pera: 1, banana: 1 };
+        invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 1, maca: 1, melancia: 0, pera: 1, banana: 1 };
         buildBar.classList.remove('open');
         houseTurretLv = 0; houseTurretCd = 0.6;
         melonTimer = 0; melonOwner = 0;
@@ -2077,6 +2097,58 @@
             }
             addShake(isFinisher ? 4.5 : 2.6, 0.10);
           }
+        } else if (w.id === 8 || w.id === 9) {
+          // ESPADA DE DIAMANTE (8) & MACHADO DE ESMERALDA (9) — ultra-strong forged weapons!
+          const isDia = w.id === 8;
+          sfx.slash(step);
+          p.atkKind = step === 0 ? 'slash_down' : (step === 1 ? 'slash_up' : 'lunge_spin');
+          const lunge = step === 2 ? 20 : 8;
+          p.x += ax * lunge; p.y += ay * lunge;
+          resolveCollisions(p, 20);
+          const col = isDia ? '#4de1ff' : '#40f270';
+          if (step < 2) {
+            const arc = isDia ? 2.95 : 3.45;
+            slashes.push({ kind: 'arc', dir: step === 0 ? 1 : -1, x: p.x, y: p.y - 28, angle: p.angle, arc, range: w.range, col, peakW: 24, life: 0.22, max: 0.22 });
+            addShake(3.8, 0.09);
+            for (let i = enemies.length - 1; i >= 0; i--) {
+              const e = enemies[i], dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+              if (d <= w.range + e.r) {
+                let diff = Math.atan2(dy, dx) - p.angle;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                if (Math.abs(diff) <= arc * 0.5 + 0.25 || d < 54) damageEnemy(e, w.dmg * dmgMult * (step === 1 ? 1.15 : 1.0), ax * w.kb, ay * w.kb);
+              }
+            }
+          } else {
+            const wr = w.range + 36;
+            slashes.push({ kind: 'whirl', dir: 1, x: p.x, y: p.y - 26, angle: p.angle, arc: Math.PI * 2, range: wr, col, peakW: 26, life: 0.34, max: 0.34 });
+            burst(p.x, p.y - 26, col, 20, 260);
+            addShake(6.5, 0.16);
+            for (let i = enemies.length - 1; i >= 0; i--) {
+              const e = enemies[i], dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+              if (d <= wr + e.r) {
+                const ux = dx / (d || 1), uy = dy / (d || 1);
+                damageEnemy(e, w.dmg * dmgMult * 1.55, ux * w.kb * 1.4, uy * w.kb * 1.4);
+              }
+            }
+          }
+        } else if (w.id === 10) {
+          // CAJADO SOLAR (10) — blazing fan of 5 piercing solar fireballs!
+          sfx.staff(step);
+          p.atkKind = step === 0 ? 'staff_1' : (step === 1 ? 'staff_2' : 'staff_3');
+          const count = isFinisher ? 5 : 3;
+          const spread = isFinisher ? 0.72 : 0.36;
+          for (let i = 0; i < count; i++) {
+            const off = -spread / 2 + (spread * i) / (count - 1);
+            const a = p.angle + off;
+            projectiles.push({
+              player: true, x: p.x + Math.cos(a) * 26, y: p.y - 30 + Math.sin(a) * 26,
+              vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
+              r: isFinisher ? 13 : 11, dmg: w.dmg * dmgMult * (isFinisher ? 1.25 : 1), kb: w.kb,
+              life: w.range / w.speed, col: '#ffae33', kind: 'orb', pierce: true, hitSet: new Set()
+            });
+          }
+          addShake(isFinisher ? 4.2 : 2.2, 0.08);
         }
       }
 
@@ -2595,6 +2667,16 @@
                 const d = Math.hypot(tgt.x - bl.x, (tgt.y - 24) - (bl.y - 34)) || 1;
                 bl.cd = 0.72;
                 projectiles.push({ player: true, x: bl.x, y: bl.y - 34, vx: ((tgt.x - bl.x) / d) * 580, vy: (((tgt.y - 24) - (bl.y - 34)) / d) * 580, r: 8, dmg: 26 * dmgMult, kb: 120, life: 0.9, col: '#ffe047', kind: 'orb' });
+              }
+            }
+          } else if (bl.type === 'forge') {
+            bl.cd = (bl.cd || 0) - dt;
+            if (bl.cd <= 0) {
+              const tgt = nearestEnemy(bl.x, bl.y - 34, 460);
+              if (tgt) {
+                const d = Math.hypot(tgt.x - bl.x, (tgt.y - 24) - (bl.y - 34)) || 1;
+                bl.cd = 0.62;
+                projectiles.push({ player: true, x: bl.x, y: bl.y - 36, vx: ((tgt.x - bl.x) / d) * 660, vy: (((tgt.y - 24) - (bl.y - 36)) / d) * 660, r: 11, dmg: 60 * dmgMult, kb: 220, life: 0.95, col: '#4de1ff', kind: 'orb', pierce: true, hitSet: new Set() });
               }
             }
           } else if (bl.type === 'lantern') {
@@ -3126,6 +3208,19 @@
           ctx.restore();
         } else if (w.id === 7) {
           drawImgPivot(imgs.arma_espada_ferrote, 2, 0, 0.47, 0.26, 0.74, 0.14);
+        } else if (w.id === 8) {
+          drawImgPivot(imgs.arma_espada_diamante, 2, 0, 0.50, 0.26, 0.74, 0.14);
+        } else if (w.id === 9) {
+          drawImgPivot(imgs.arma_machado_esmeralda, 4, -2, 0.52, 0.24, 0.78, 0.12);
+        } else if (w.id === 10) {
+          ctx.save();
+          ctx.translate(10, -1);
+          ctx.rotate(0.55);
+          drawImgPivot(imgs.arma_cajado_solar, 0, 0, 0.50, 0.35, 0.65, 0.0);
+          const sR = 10 + Math.sin(simTime * 10) * 2.5;
+          ctx.fillStyle = 'rgba(255,174,51,0.48)';
+          ctx.beginPath(); ctx.arc(17, -17, sR, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
         }
         ctx.restore(); // end weapon
         ctx.restore(); // end front arm
@@ -3513,6 +3608,29 @@
               ctx.fillStyle = 'rgba(20,36,12,0.30)';
               ctx.beginPath(); ctx.ellipse(bl.x, bl.y + 6, 56, 20, 0, 0, Math.PI * 2); ctx.fill();
               drawImgAnchored(imgs.casa_azul, bl.x, bl.y + 28, 0.44, 0.88, false);
+            } else if (bl.type === 'forge') {
+              const bob = Math.sin(simTime * 4 + bl.x) * 3;
+              ctx.fillStyle = 'rgba(18,32,12,0.34)';
+              ctx.beginPath(); ctx.ellipse(bl.x, bl.y + 6, 36, 14, 0, 0, Math.PI * 2); ctx.fill();
+              // Soft cyan diamond glow halo
+              ctx.fillStyle = 'rgba(77,225,255,0.28)';
+              ctx.beginPath(); ctx.arc(bl.x, bl.y - 26, 42 + Math.sin(simTime * 6) * 4, 0, Math.PI * 2); ctx.fill();
+              // Stone forge base
+              ctx.fillStyle = '#495057'; ctx.strokeStyle = '#212529'; ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.roundRect(bl.x - 24, bl.y - 24, 48, 28, 7); ctx.fill(); ctx.stroke();
+              // Diamond anvil & crystal top
+              drawImgAnchored(imgs.min_diamante, bl.x, bl.y - 6 + bob, 0.48, 0.85, false);
+              // Label & [E] Forjar prompt
+              ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#142030';
+              ctx.strokeText('Forja de Diamante', bl.x, bl.y - 64 + bob);
+              ctx.fillStyle = '#7ae8ff';
+              ctx.fillText('Forja de Diamante', bl.x, bl.y - 64 + bob);
+              if (players.some(pl => !pl.downed && Math.hypot(pl.x - bl.x, pl.y - bl.y) < 120)) {
+                ctx.fillStyle = 'rgba(16,42,60,0.92)'; ctx.strokeStyle = '#4de1ff'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(bl.x - 40, bl.y - 92 + bob, 80, 21, 7); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#bff4ff'; ctx.font = 'bold 11px sans-serif';
+                ctx.fillText('[E] Forjar', bl.x, bl.y - 78 + bob);
+              }
             }
           }});
         }
@@ -3704,7 +3822,7 @@
           const def = BUILD_DEFS[buildType];
           const wx = mouse.x ? cam.x + (mouse.x - viewW * 0.5) / cam.zoom : (players[0].x + Math.cos(players[0].angle) * 64);
           const wy = mouse.y ? cam.y + (mouse.y - viewH * 0.5) / cam.zoom : (players[0].y + Math.sin(players[0].angle) * 64);
-          const canAfford = wood >= def.wood && gold >= def.gold;
+          const canAfford = wood >= def.wood && gold >= def.gold && invMats.diamante >= (def.diamond || 0);
           ctx.save();
           ctx.globalAlpha = 0.65;
           ctx.fillStyle = canAfford ? 'rgba(115,255,115,0.28)' : 'rgba(255,80,80,0.32)';
@@ -3968,16 +4086,67 @@
       function placeBuild(wx, wy) {
         const def = BUILD_DEFS[buildType];
         if (!def) return;
-        if (wood < def.wood || gold < def.gold) {
-          showToast('Recursos insuficientes!', `Precisa: ${def.wood} Madeira` + (def.gold ? ` e ${def.gold} Ouro` : ''), 1.8);
+        const needDia = def.diamond || 0;
+        if (wood < def.wood || gold < def.gold || invMats.diamante < needDia) {
+          showToast('Recursos insuficientes!', `Precisa: ${def.wood} Madeira` + (def.gold ? `, ${def.gold} Ouro` : '') + (needDia ? `, ${needDia} Diamante` : ''), 2.2);
           return;
         }
-        wood -= def.wood; gold -= def.gold;
+        wood -= def.wood; gold -= def.gold; invMats.diamante -= needDia;
         builds.push({ type: buildType, x: wx, y: wy, r: def.r, hp: def.hp, cd: 0.3, healT: 0 });
         sfx.chest();
-        burst(wx, wy - 12, '#ffe066', 14, 140);
-        addFloat(wx, wy - 42, def.name + ' construída!', '#ffe066');
+        burst(wx, wy - 12, buildType === 'forge' ? '#4de1ff' : '#ffe066', 18, 160);
+        addFloat(wx, wy - 44, def.name + ' construída!', buildType === 'forge' ? '#7ae8ff' : '#ffe066');
         syncHud();
+      }
+
+      function renderForgeList() {
+        document.getElementById('forgeRes').textContent = `Diamante: ${invMats.diamante} • Esmeralda: ${invMats.esmeralda} • Ferro: ${invMats.ferro} • Cobre: ${invMats.cobre} • Carvão: ${invMats.carvao} • Ouro: ${gold}`;
+        const listEl = document.getElementById('forgeList');
+        listEl.innerHTML = '';
+        const recipes = [
+          {
+            title: 'Espada de Diamante', desc: '74 Dano • Muito rápida • Explosão 360°', costTxt: unlockedWeapons[8] ? 'Forjada!' : '2 Dia • 2 Ferro',
+            done: !!unlockedWeapons[8],
+            ok: !unlockedWeapons[8] && invMats.diamante >= 2 && invMats.ferro >= 2,
+            run: () => { invMats.diamante -= 2; invMats.ferro -= 2; unlockedWeapons[8] = true; players.forEach(p => p.weaponIdx = 8); sfx.levelup(); showToast('ESPADA DE DIAMANTE!', 'Arma lendária forjada e equipada!', 3.2); }
+          },
+          {
+            title: 'Machado de Esmeralda', desc: '92 Dano • Giro gigante de esmeralda', costTxt: unlockedWeapons[9] ? 'Forjada!' : '2 Esm • 3 Ouro',
+            done: !!unlockedWeapons[9],
+            ok: !unlockedWeapons[9] && invMats.esmeralda >= 2 && gold >= 3,
+            run: () => { invMats.esmeralda -= 2; gold -= 3; unlockedWeapons[9] = true; players.forEach(p => p.weaponIdx = 9); sfx.levelup(); showToast('MACHADO DE ESMERALDA!', 'Arma lendária forjada e equipada!', 3.2); }
+          },
+          {
+            title: 'Cajado Solar', desc: '64 Dano • Leque de 5 bolas solares perfurantes', costTxt: unlockedWeapons[10] ? 'Forjada!' : '2 Ouro • 2 Cob • 2 Car',
+            done: !!unlockedWeapons[10],
+            ok: !unlockedWeapons[10] && gold >= 2 && invMats.cobre >= 2 && invMats.carvao >= 2,
+            run: () => { gold -= 2; invMats.cobre -= 2; invMats.carvao -= 2; unlockedWeapons[10] = true; players.forEach(p => p.weaponIdx = 10); sfx.levelup(); showToast('CAJADO SOLAR!', 'Arma lendária forjada e equipada!', 3.2); }
+          },
+          {
+            title: 'Têmpera Suprema (+35% Dano)', desc: 'Fortalece TODAS as armas do time!', costTxt: '1 Dia • 10 Ouro',
+            done: false,
+            ok: invMats.diamante >= 1 && gold >= 10,
+            run: () => { invMats.diamante -= 1; gold -= 10; dmgMult *= 1.35; sfx.chest(); showToast('TÊMPERA SUPREMA!', '+35% Dano para o time inteiro!', 2.6); }
+          }
+        ];
+        recipes.forEach(rc => {
+          const row = document.createElement('div');
+          row.className = 'trade-row';
+          row.innerHTML = `<div class="t-info"><span class="t-name">${rc.title}</span><span class="t-desc">${rc.desc}</span></div>`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'gold-btn ' + (rc.ok ? 'selected' : 'unselected');
+          btn.textContent = rc.costTxt;
+          btn.disabled = !rc.ok || rc.done;
+          btn.onclick = () => {
+            if (!rc.ok || rc.done) return;
+            rc.run();
+            syncHud();
+            renderForgeList();
+          };
+          row.appendChild(btn);
+          listEl.appendChild(row);
+        });
       }
 
       function syncHud() {
@@ -4062,6 +4231,7 @@
       document.getElementById('minimapCanvas').onclick = () => { if (mode === 'playing') setMode('map'); else if (mode === 'map') setMode('playing'); };
       document.getElementById('btnMapClose').onclick = () => { setMode('playing'); canvas.focus(); };
       document.getElementById('btnTradeClose').onclick = () => { setMode('playing'); canvas.focus(); };
+      document.getElementById('btnForgeClose').onclick = () => { setMode('playing'); canvas.focus(); };
       document.getElementById('btnAuto').onclick = () => { autoAttack = !autoAttack; showToast('Auto-Ataque ' + (autoAttack ? 'LIGADO' : 'DESLIGADO'), '', 1.4); syncHud(); };
       document.getElementById('btnMute').onclick = () => { muted = !muted; if (!muted) ensureAudio(); syncHud(); };
       document.getElementById('btnPause').onclick = () => { if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing'); };
@@ -4083,9 +4253,11 @@
         const wy = cam.y + (e.clientY - viewH * 0.5) / cam.zoom;
         if (e.button === 0 && mode === 'playing') {
           ensureAudio();
-          // Clicking directly on an NPC opens their trade menu
+          // Clicking directly on an NPC opens their trade menu; clicking on a Forge opens crafting
           const hitNpc = npcs.find(n => Math.hypot(wx - n.x, wy - (n.y - 26)) < 48);
           if (hitNpc && !buildMode) { openTrade(hitNpc); return; }
+          const hitForge = builds.find(bl => bl.type === 'forge' && Math.hypot(wx - bl.x, wy - (bl.y - 20)) < 50);
+          if (hitForge && !buildMode) { setMode('forge'); return; }
           if (buildMode) { placeBuild(wx, wy); return; }
           mouse.down = true; mouse.x = e.clientX; mouse.y = e.clientY; tryAttack(players[0], false, 0, 0);
         }
@@ -4102,7 +4274,7 @@
         keysDown[e.code] = true;
         if (e.repeat) return;
         if (e.code === 'Escape') {
-          if (mode === 'trade' || mode === 'map' || mode === 'inv') { setMode('playing'); return; }
+          if (mode === 'trade' || mode === 'map' || mode === 'inv' || mode === 'forge') { setMode('playing'); return; }
           if (buildMode) { toggleBuildMode(false); return; }
           if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing');
           return;
@@ -4111,8 +4283,10 @@
         if (e.code === 'KeyV') { if (mode === 'playing') setMode('map'); else if (mode === 'map') setMode('playing'); return; }
         if (e.code === 'KeyC') { if (mode === 'playing') setMode('inv'); else if (mode === 'inv') setMode('playing'); return; }
         if (e.code === 'KeyE') {
-          if (mode === 'trade') { setMode('playing'); return; }
+          if (mode === 'trade' || mode === 'forge') { setMode('playing'); return; }
           if (mode === 'playing') {
+            const nearForge = builds.find(bl => bl.type === 'forge' && players.some(pl => !pl.downed && Math.hypot(pl.x - bl.x, pl.y - bl.y) < 125));
+            if (nearForge) { setMode('forge'); return; }
             const near = npcs.find(n => players.some(pl => !pl.downed && Math.hypot(pl.x - n.x, pl.y - n.y) < 125));
             if (near) { openTrade(near); return; }
           }
@@ -4143,6 +4317,7 @@
           else if (e.code === 'Digit6') { toggleBuildMode(true); selectBuildType('lantern'); }
           else if (e.code === 'Digit7') { toggleBuildMode(true); selectBuildType('turret'); }
           else if (e.code === 'Digit8') { toggleBuildMode(true); selectBuildType('hut'); }
+          else if (e.code === 'Digit9') { toggleBuildMode(true); selectBuildType('forge'); }
           else if (e.code === 'KeyF' && buildMode && players[0]) {
             const wx = mouse.x ? cam.x + (mouse.x - viewW * 0.5) / cam.zoom : (players[0].x + Math.cos(players[0].angle) * 64);
             const wy = mouse.y ? cam.y + (mouse.y - viewH * 0.5) / cam.zoom : (players[0].y + Math.sin(players[0].angle) * 64);
