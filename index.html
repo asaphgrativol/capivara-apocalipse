@@ -1379,7 +1379,7 @@
       let breadCount = 1, potionCount = 1;
       let invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
       let wood = 8, gold = 15;
-      let invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 1, maca: 1, melancia: 0, pera: 1, banana: 1 };
+      let invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 2, maca: 1, melancia: 0, pera: 1, banana: 1 };
       let breakables = [];
       const BREAK_DEFS = {
         madeira:   { name: 'Tronco', icon: 'min_madeira', hp: 36, r: 24, col: '#c4864a', label: '+Madeira' },
@@ -1689,7 +1689,7 @@
         breadCount = 1; potionCount = 1;
         invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
         wood = 8; gold = 15; builds = []; buildMode = false; lastBiomeToast = '';
-        invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 1, maca: 1, melancia: 0, pera: 1, banana: 1 };
+        invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 2, maca: 1, melancia: 0, pera: 1, banana: 1 };
         buildBar.classList.remove('open');
         houseTurretLv = 0; houseTurretCd = 0.6;
         melonTimer = 0; melonOwner = 0;
@@ -4038,7 +4038,7 @@
           const eq = players[0] && players[0].weaponIdx === w.id;
           const card = document.createElement('div');
           card.className = 'inv-card' + (!owned ? ' locked' : (eq ? ' equipped' : ''));
-          card.innerHTML = `<img src="${SPRITE_DATA[w.key]}" alt=""/><span>${w.name}</span><span class="ic-sub">${!owned ? 'Baú' : (eq ? 'Equipada' : 'Equipar')}</span>`;
+          card.innerHTML = `<img src="${SPRITE_DATA[w.key]}" alt=""/><span>${w.name}</span><span class="ic-sub">${!owned ? (w.id >= 8 ? 'Forja' : 'Baú') : (eq ? 'Equipada' : 'Equipar')}</span>`;
           if (owned) card.onclick = () => { if (players[0]) { players[0].weaponIdx = w.id; sfx.key(); syncHud(); renderInv(); } };
           wGrid.appendChild(card);
         });
