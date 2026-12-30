@@ -1625,6 +1625,17 @@
       const MACHINE_POS = { x: 1220, y: 985 };
       let roundNum = 1, roundPhase = 'combat', roundTimer = ROUND_COMBAT_DUR;
       let pendingUpgrades = 0, machinePulse = 0;
+      let interior = null; // null or { type:'mine'|'castle'|'ruin'|'house', w, h, returnX, returnY, chests:[], bed:null, ladder:null, cart:{x,y,dir,riding} }
+      let savedWorld = null;
+      let companion = { active: false, x: 1200, y: 1100, summonCd: 2.0, bob: 0, flip: false };
+      let allies = []; // Little fighter army spawned by npc_amiguinho!
+      const MUTANT_TYPES = {
+        gigante:   { label: 'GIGANTE',   col: '#e03131', hpMul: 1.85, spdMul: 0.85, sclMul: 1.38 },
+        turbo:     { label: 'TURBO',     col: '#69db7c', hpMul: 1.15, spdMul: 1.48, sclMul: 1.00 },
+        explosivo: { label: 'EXPLOSIVO', col: '#ff922b', hpMul: 1.25, spdMul: 1.05, sclMul: 1.08 },
+        eletro:    { label: 'ELÉTRICO',  col: '#4dabf7', hpMul: 1.30, spdMul: 1.10, sclMul: 1.06 },
+        vampiro:   { label: 'VAMPIRO',   col: '#da77f2', hpMul: 1.45, spdMul: 1.22, sclMul: 1.10 }
+      };
       let breakables = [];
       const BREAK_DEFS = {
         madeira:   { name: 'Tronco', icon: 'min_madeira', hp: 36, r: 24, col: '#c4864a', label: '+Madeira' },
@@ -1861,16 +1872,27 @@
           aranha_bosque: { hp: 48, spd: 170, r: 22, scl: 0.39, xp: 26, pts: 50, scol: '#40c057', base: 'banana_podre', tint: 'rgba(20, 80, 35, 0.48)' },
           cavaleiro_vinho: { hp: 115, spd: 118, r: 30, scl: 0.48, xp: 56, pts: 120, scol: '#c2255c', base: 'uva_podre', tint: 'rgba(135, 18, 52, 0.52)' }
         }[kind];
+        let mutant = null;
+        if (kind !== 'chefe_abacaxi') {
+          const mutChance = roundNum >= 4 ? 0.62 : (roundNum >= 3 ? 0.42 : (roundNum >= 2 || elapsed >= 45 ? 0.24 : 0.08));
+          if (Math.random() < mutChance) {
+            const mKeys = Object.keys(MUTANT_TYPES);
+            mutant = mKeys[Math.floor(Math.random() * mKeys.length)];
+          }
+        }
+        const mDef = mutant ? MUTANT_TYPES[mutant] : null;
         enemies.push({
           kind, boss: kind === 'chefe_abacaxi', x, y,
           base: cfg.base, tint: cfg.tint,
-          hp: Math.round(cfg.hp * hpS), maxHp: Math.round(cfg.hp * hpS),
-          spd: cfg.spd * spdS, dmg, r: cfg.r, scl: cfg.scl,
-          xp: cfg.xp, pts: Math.round(cfg.pts * (1 + (level - 1) * 0.15)),
-          scol: cfg.scol, kx: 0, ky: 0, flash: 0, cd: 1.4 + Math.random(),
+          mutant, mutantCol: mDef ? mDef.col : null, mutantLabel: mDef ? mDef.label : '',
+          hp: Math.round(cfg.hp * hpS * (mDef ? mDef.hpMul : 1)), maxHp: Math.round(cfg.hp * hpS * (mDef ? mDef.hpMul : 1)),
+          spd: cfg.spd * spdS * (mDef ? mDef.spdMul : 1), dmg: dmg + (mutant === 'gigante' ? 1 : 0),
+          r: Math.round(cfg.r * (mDef ? Math.min(1.25, mDef.sclMul) : 1)), scl: cfg.scl * (mDef ? mDef.sclMul : 1),
+          xp: Math.round(cfg.xp * (mDef ? 1.5 : 1)), pts: Math.round(cfg.pts * (1 + (level - 1) * 0.15) * (mDef ? 1.6 : 1)),
+          scol: mDef ? mDef.col : cfg.scol, kx: 0, ky: 0, flash: 0, cd: 1.4 + Math.random(),
           bob: Math.random() * Math.PI * 2, flip: false,
           telegraph: 0, spitCharge: 0, dashT: 0, dvx: 0, dvy: 0,
-          squash: 1, slimeTimer: Math.random() * 0.6, vx: 0, vy: 0
+          squash: 1, slimeTimer: Math.random() * 0.6, vx: 0, vy: 0, mutCd: 2.2 + Math.random() * 1.6
         });
       }
 
@@ -1950,6 +1972,9 @@
         foodSpeedT = 0; foodDmgT = 0; foodShieldT = 0;
         roundNum = 1; roundPhase = 'combat'; roundTimer = ROUND_COMBAT_DUR;
         pendingUpgrades = 0; machinePulse = 0;
+        interior = null; savedWorld = null;
+        companion = { active: false, x: 1200, y: 1100, summonCd: 2.0, bob: 0, flip: false };
+        allies = [];
         buildBar.classList.remove('open');
         houseTurretLv = 0; houseTurretCd = 0.6;
         melonTimer = 0; melonOwner = 0;
@@ -1981,6 +2006,120 @@
         else showToast('Vila da Capivara!', 'Pegue chaves coloridas e defenda sua casa', 2.8);
         sfx.key();
         canvas.focus();
+      }
+
+      function findNearestEnterable() {
+        if (interior || !players.length) return null;
+        const alive = players.filter(p => !p.downed);
+        if (!alive.length) return null;
+        // 1. Main village houses (houses inside Vila da Capivara!)
+        for (const ho of houses) {
+          if (alive.some(pl => Math.hypot(pl.x - ho.pos.x, pl.y - (ho.pos.y + 42)) < 92)) {
+            return { type: 'house', x: ho.pos.x, y: ho.pos.y + 52, label: 'Entrar na Casa' };
+          }
+        }
+        // 2. Infinite world structures (mine, castle, ruin, outpost)
+        const p0 = alive[0];
+        const nb = getNearbyInfBiomes(p0.x, p0.y, 400, 400);
+        for (const b of nb) {
+          if (b.type === 'mine' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 38)) < 102)) {
+            return { type: 'mine', x: b.x, y: b.y + 56, label: 'Entrar na Mina' };
+          }
+          if (b.type === 'castle' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 52)) < 118)) {
+            return { type: 'castle', x: b.x, y: b.y + 72, label: 'Entrar no Castelo' };
+          }
+          if (b.type === 'ruin' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 36)) < 98)) {
+            return { type: 'ruin', x: b.x, y: b.y + 52, label: 'Entrar na Ruína' };
+          }
+          if (b.type === 'outpost' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 34)) < 98)) {
+            return { type: 'house', x: b.x, y: b.y + 50, label: 'Entrar na Casa' };
+          }
+        }
+        return null;
+      }
+
+      function enterInterior(type, returnX, returnY) {
+        if (interior) return;
+        savedWorld = {
+          enemies,
+          breakables,
+          projectiles,
+          drops
+        };
+        enemies = []; breakables = []; projectiles = []; drops = [];
+        const iw = type === 'castle' ? 920 : (type === 'mine' ? 880 : 680);
+        const ih = type === 'castle' ? 600 : (type === 'mine' ? 560 : 480);
+        interior = {
+          type, x: 5000, y: 5000, w: iw, h: ih,
+          returnX, returnY,
+          chests: [], bed: null, ladder: null, cart: null, buddy: null
+        };
+        const cx = interior.x, cy = interior.y;
+        players.forEach((p, idx) => {
+          p.x = cx + (idx - (players.length - 1) / 2) * 44;
+          p.y = cy + ih * 0.5 - 64;
+        });
+        cam.x = cx; cam.y = cy;
+
+        if (type === 'mine') {
+          interior.ladder = { x: cx - iw * 0.36, y: cy - ih * 0.34 };
+          interior.cart = { x: cx - iw * 0.28, y: cy + 28, minX: cx - iw * 0.34, maxX: cx + iw * 0.34, dir: 1, riding: false };
+          const oreTypes = ['ferro', 'cobre', 'carvao', 'ouro', 'esmeralda', 'diamante', 'ferro', 'ouro', 'diamante', 'cobre'];
+          for (let i = 0; i < oreTypes.length; i++) {
+            const ox = cx - iw * 0.30 + (i % 5) * (iw * 0.15);
+            const oy = i < 5 ? cy - ih * 0.22 : cy + ih * 0.18;
+            spawnBreakable(oreTypes[i], ox, oy);
+          }
+          showToast('MINA DE MINÉRIOS!', 'Quebre os minérios! Use a Escada ou o Carrinho!', 3.2);
+        } else if (type === 'castle') {
+          // Spawn trapped Castle Boss (Rei de Ferrotia!)
+          spawnEnemyKind('chefe_abacaxi', cx, cy - 90);
+          const boss = enemies[enemies.length - 1];
+          if (boss) { boss.hp = Math.round(boss.hp * 1.35); boss.maxHp = boss.hp; boss.castleBound = true; }
+          // 3 Special Legendary Chests filled with Stardew foods & rare loot!
+          interior.chests = [
+            { x: cx - 220, y: cy - 165, opened: false, col: '#ffccd5', kind: 'comida' },
+            { x: cx,       y: cy - 185, opened: false, col: '#ffe066', kind: 'lendario' },
+            { x: cx + 220, y: cy - 165, opened: false, col: '#7ae8ff', kind: 'minerios' }
+          ];
+          showToast('CASTELO DE FERROTIA!', 'O Chefão não pode sair! Abra os Baús Lendários!', 3.5);
+        } else if (type === 'ruin') {
+          interior.bed = { x: cx - 180, y: cy - 110, used: false };
+          spawnEnemyKind('maca_sombria', cx + 110, cy - 60);
+          spawnEnemyKind('aranha_bosque', cx + 20, cy + 40);
+          spawnEnemyKind('espectro_nevoa', cx - 70, cy - 40);
+          showToast('CASA ABANDONADA!', 'Cuidado com os inimigos! Há uma cama ali!', 3.0);
+        } else if (type === 'house') {
+          interior.bed = { x: cx - 180, y: cy - 110, used: false };
+          if (!companion.active) {
+            interior.buddy = { x: cx + 60, y: cy - 40 };
+            showToast('CASA DA VILA!', 'Fale com o Amiguinho para ele te seguir e criar um exército!', 3.4);
+          } else {
+            showToast('CASA DA VILA!', 'Um lugar quentinho para descansar!', 2.6);
+          }
+        }
+        sfx.chest();
+      }
+
+      function exitInterior() {
+        if (!interior) return;
+        const rx = interior.returnX, ry = interior.returnY;
+        if (savedWorld) {
+          enemies = savedWorld.enemies;
+          breakables = savedWorld.breakables;
+          projectiles = savedWorld.projectiles;
+          drops = savedWorld.drops;
+          savedWorld = null;
+        }
+        interior = null;
+        players.forEach((p, idx) => {
+          p.x = rx + (idx - (players.length - 1) / 2) * 38;
+          p.y = ry + 18;
+        });
+        if (companion.active) { companion.x = rx - 48; companion.y = ry + 20; }
+        cam.x = rx; cam.y = ry;
+        sfx.key();
+        syncHud();
       }
 
       function dropInPlayer(idx) {
@@ -2533,6 +2672,11 @@
         kills++; score += e.pts;
         if (score > bestScore) { bestScore = score; saveBest(bestScore); }
         burst(e.x, e.y - 30, e.scol, e.boss ? 22 : 12, e.boss ? 220 : 150);
+        if (e.mutant === 'explosivo') {
+          burst(e.x, e.y - 24, '#ff922b', 18, 260);
+          slashes.push({ kind: 'whirl', dir: 1, x: e.x, y: e.y - 24, angle: 0, arc: Math.PI * 2, range: 105, col: '#ff6b2b', peakW: 22, life: 0.28, max: 0.28 });
+          players.forEach(pl => { if (!pl.downed && Math.hypot(pl.x - e.x, pl.y - e.y) < 92) hurtPlayer(pl, 1); });
+        }
         if (e.boss) {
           addShake(10, 0.4);
           gold += 18; wood += 8; invMats.diamante += 1; invMats.cristal += 1;
@@ -3104,21 +3248,119 @@
         if (foodShieldT > 0) foodShieldT = Math.max(0, foodShieldT - dt);
         if (machinePulse > 0) machinePulse = Math.max(0, machinePulse - dt * 1.15);
 
-        // Round countdown: Combat (55s) -> Machine wipes enemies -> Upgrades -> Prep/Build (30s)
-        roundTimer -= dt;
-        if (roundPhase === 'combat' && roundTimer <= 0) {
-          finishRoundCombat();
-          return;
-        } else if (roundPhase === 'prep' && roundTimer <= 0) {
-          startNextRound();
+        // Round countdown: ONLY ticks outside in the main village!
+        if (!interior) {
+          roundTimer -= dt;
+          if (roundPhase === 'combat' && roundTimer <= 0) {
+            finishRoundCombat();
+            return;
+          } else if (roundPhase === 'prep' && roundTimer <= 0) {
+            startNextRound();
+          }
+        } else {
+          // Clamp players inside interior walls
+          const hw = interior.w * 0.5 - 38, hh = interior.h * 0.5 - 38;
+          players.forEach(pl => {
+            pl.x = Math.max(interior.x - hw, Math.min(interior.x + hw, pl.x));
+            pl.y = Math.max(interior.y - hh + 26, Math.min(interior.y + hh, pl.y));
+          });
+          // Minecart moves smoothly along the mine rails!
+          if (interior.cart) {
+            const c = interior.cart;
+            c.x += c.dir * 125 * dt;
+            if (c.x >= c.maxX) { c.x = c.maxX; c.dir = -1; }
+            else if (c.x <= c.minX) { c.x = c.minX; c.dir = 1; }
+            if (c.riding && players[0]) {
+              players[0].x = c.x; players[0].y = c.y - 6;
+            }
+          }
+          // Castle special legendary chests auto-open when touched!
+          if (interior.chests && interior.chests.length) {
+            interior.chests.forEach(ch => {
+              if (ch.opened) return;
+              if (players.some(pl => !pl.downed && Math.hypot(pl.x - ch.x, pl.y - ch.y) < 58)) {
+                ch.opened = true;
+                sfx.levelup();
+                burst(ch.x, ch.y - 16, ch.col, 22, 200);
+                if (ch.kind === 'comida') {
+                  invMats.bolo_rosa += 3; invMats.sopa_abobora += 3; invMats.cafe_expresso += 3; invMats.torta_mirtilo += 2; invMats.salada_vila += 3;
+                  showToast('BAÚ DE COMIDAS LENDÁRIO!', '+3 Bolo Rosa, +3 Sopa, +3 Café, +2 Torta, +3 Salada!', 3.6);
+                } else if (ch.kind === 'lendario') {
+                  gold += 40; invMats.diamante += 4; invMats.esmeralda += 4; invMats.cristal += 4;
+                  if (!unlockedWeapons[12]) { unlockedWeapons[12] = true; if (players[0]) players[0].weaponIdx = 12; }
+                  showToast('BAÚ REAL DE FERROTIA!', '+40 Ouro, +4 Dia, +4 Esm, +4 Cris + Espada!', 3.8);
+                } else {
+                  invMats.ferro += 6; invMats.cobre += 6; invMats.carvao += 6; invMats.pedra += 8; wood += 12;
+                  showToast('BAÚ REAL DE MINÉRIOS!', '+6 Ferro, +6 Cobre, +6 Carvão, +8 Pedra, +12 Mad!', 3.6);
+                }
+                syncHud();
+              }
+            });
+          }
         }
 
-        // Spawning (with many varied enemy types!) — ONLY during combat phase!
+        // Update fluffy companion NPC (npc_amiguinho) & his allied fighter army!
+        if (companion.active && players[0]) {
+          const p0 = players[0];
+          companion.bob += dt * 5.2;
+          const tdx = (p0.x - 52) - companion.x, tdy = (p0.y + 8) - companion.y;
+          const td = Math.hypot(tdx, tdy);
+          if (td > 260) { companion.x = p0.x - 46; companion.y = p0.y + 12; }
+          else if (td > 18) {
+            companion.x += (tdx / td) * Math.min(td, 210 * dt);
+            companion.y += (tdy / td) * Math.min(td, 210 * dt);
+            companion.flip = tdx < -2;
+          }
+          // Summon allied fighter army (up to 6 little fighters!)
+          if (!interior || enemies.length > 0) {
+            companion.summonCd -= dt;
+            if (companion.summonCd <= 0 && allies.length < 6) {
+              companion.summonCd = 4.2;
+              const aCols = ['#ff6b6b', '#4dabf7', '#51cf66', '#ffd43b', '#cc5de8', '#ff922b'];
+              allies.push({
+                x: companion.x + (Math.random() - 0.5) * 32,
+                y: companion.y + (Math.random() - 0.5) * 24,
+                hp: 60, atkCd: 0.4, bob: Math.random() * 6,
+                col: aCols[allies.length % aCols.length]
+              });
+              burst(companion.x, companion.y - 16, '#ffe066', 10, 110);
+              addFloat(companion.x, companion.y - 46, '+1 Lutador!', '#ffe066');
+            }
+          }
+        }
+        // Update allied fighter army
+        for (let ai = allies.length - 1; ai >= 0; ai--) {
+          const al = allies[ai];
+          al.bob += dt * 7.5;
+          if (al.atkCd > 0) al.atkCd -= dt;
+          let tgt = null, bestD = 320;
+          for (const e of enemies) {
+            const d = Math.hypot(e.x - al.x, e.y - al.y);
+            if (d < bestD) { bestD = d; tgt = e; }
+          }
+          if (tgt) {
+            const dx = tgt.x - al.x, dy = tgt.y - al.y, d = Math.hypot(dx, dy) || 1;
+            if (d > 38) { al.x += (dx / d) * 185 * dt; al.y += (dy / d) * 185 * dt; }
+            else if (al.atkCd <= 0) {
+              al.atkCd = 0.65;
+              damageEnemy(tgt, 18 * dmgMult, (dx / d) * 110, (dy / d) * 110);
+              burst(tgt.x, tgt.y - 20, al.col, 4, 90);
+            }
+          } else if (players[0]) {
+            const ang = (ai / Math.max(1, allies.length)) * Math.PI * 2 + simTime * 0.8;
+            const tx = players[0].x + Math.cos(ang) * 74, ty = players[0].y + Math.sin(ang) * 52;
+            const dx = tx - al.x, dy = ty - al.y, d = Math.hypot(dx, dy) || 1;
+            if (d > 240) { al.x = tx; al.y = ty; }
+            else if (d > 10) { al.x += (dx / d) * Math.min(d, 190 * dt); al.y += (dy / d) * Math.min(d, 190 * dt); }
+          }
+        }
+
+        // Spawning (with many varied enemy types!) — ONLY during combat phase outside!
         spawnTimer -= dt;
         const pScale = players.length === 3 ? 1.65 : (players.length === 2 ? 1.35 : 1);
         const pDelay = players.length === 3 ? 0.68 : (players.length === 2 ? 0.80 : 1);
         const maxE = Math.min(54, Math.round((10 + level * 4) * pScale));
-        if (roundPhase === 'combat' && spawnTimer <= 0 && enemies.length < maxE) {
+        if (!interior && roundPhase === 'combat' && spawnTimer <= 0 && enemies.length < maxE) {
           spawnTimer = Math.max(0.32, (1.50 - (level - 1) * 0.11) * pDelay);
           const pool = ['maca_podre', 'banana_podre', 'aranha_bosque'];
           if (level >= 2) pool.push('uva_podre', 'maca_sombria', 'golem_pedra');
@@ -3144,6 +3386,29 @@
             if (particles.length < 130) particles.push({ x: e.x + (Math.random() - 0.5) * e.r, y: e.y - 8, vx: (Math.random() - 0.5) * 16, vy: 28, r: 3.0, col: e.scol, life: 0.34, max: 0.34 });
           }
           const tgt = nearestAlivePlayer(e.x, e.y);
+          // Clamp enemies inside interior (Castle Boss cannot leave!)
+          if (interior) {
+            const hw = interior.w * 0.5 - 40, hh = interior.h * 0.5 - 40;
+            e.x = Math.max(interior.x - hw, Math.min(interior.x + hw, e.x));
+            e.y = Math.max(interior.y - hh + 24, Math.min(interior.y + hh, e.y));
+          }
+          // Active bizarre mutant powers!
+          if (e.mutant === 'eletro' || e.mutant === 'vampiro') {
+            e.mutCd = (e.mutCd || 2.5) - dt;
+            if (e.mutCd <= 0) {
+              const mdx = tgt.x - e.x, mdy = tgt.y - e.y, md = Math.hypot(mdx, mdy) || 1;
+              if (e.mutant === 'eletro') {
+                e.mutCd = 3.1;
+                projectiles.push({ player: false, x: e.x, y: e.y - 26, vx: (mdx / md) * 280, vy: (mdy / md) * 280, r: 8, dmg: 1, life: 2.2, col: '#4dabf7', kind: 'slime' });
+                burst(e.x, e.y - 26, '#74c0fc', 6, 120);
+              } else if (e.mutant === 'vampiro' && md < 320 && md > 80) {
+                e.mutCd = 3.8;
+                burst(e.x, e.y - 20, '#da77f2', 8, 120);
+                e.x += (mdx / md) * 90; e.y += (mdy / md) * 90;
+                burst(e.x, e.y - 20, '#da77f2', 8, 120);
+              } else { e.mutCd = 1.2; }
+            }
+          }
           const dx = tgt.x - e.x, dy = tgt.y - e.y, d = Math.hypot(dx, dy) || 1;
           const ux = dx / d, uy = dy / d;
           const prevX = e.x, prevY = e.y;
@@ -3758,6 +4023,94 @@
         ctx.scale(cam.zoom, cam.zoom);
         ctx.translate(-cam.x, -cam.y);
 
+        // Draw interior room (Mine, Castle, Ruin, Village House) when inside!
+        if (interior) {
+          const ix = interior.x, iy = interior.y, iw = interior.w, ih = interior.h;
+          ctx.fillStyle = '#0c0b10';
+          ctx.fillRect(ix - 1400, iy - 1000, 2800, 2000);
+          // Floor theme by structure type
+          const floorCol = interior.type === 'mine' ? '#3d3935' : (interior.type === 'castle' ? '#6c6864' : (interior.type === 'ruin' ? '#4a3d31' : '#8d5b34'));
+          const wallCol = interior.type === 'mine' ? '#24211e' : (interior.type === 'castle' ? '#3d3834' : (interior.type === 'ruin' ? '#2e241b' : '#57361e'));
+          ctx.fillStyle = wallCol; ctx.strokeStyle = '#18120e'; ctx.lineWidth = 6;
+          ctx.fillRect(ix - iw * 0.5 - 16, iy - ih * 0.5 - 16, iw + 32, ih + 32);
+          ctx.strokeRect(ix - iw * 0.5 - 16, iy - ih * 0.5 - 16, iw + 32, ih + 32);
+          ctx.fillStyle = floorCol;
+          ctx.fillRect(ix - iw * 0.5, iy - ih * 0.5, iw, ih);
+          // Castle royal wine-red carpet
+          if (interior.type === 'castle') {
+            ctx.fillStyle = '#7a1632';
+            ctx.fillRect(ix - 56, iy - ih * 0.5 + 10, 112, ih - 20);
+            ctx.strokeStyle = '#f5c247'; ctx.lineWidth = 3;
+            ctx.strokeRect(ix - 52, iy - ih * 0.5 + 14, 104, ih - 28);
+          }
+          // House cozy rug
+          if (interior.type === 'house') {
+            ctx.fillStyle = '#b84233';
+            ctx.fillRect(ix - 110, iy - 40, 220, 120);
+            ctx.strokeStyle = '#f5d061'; ctx.lineWidth = 4;
+            ctx.strokeRect(ix - 102, iy - 32, 204, 104);
+          }
+          // Exit doorway at bottom
+          ctx.fillStyle = '#26170c';
+          ctx.fillRect(ix - 42, iy + ih * 0.5 - 14, 84, 24);
+          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#140c06';
+          ctx.strokeText('[E] Sair', ix, iy + ih * 0.5 - 24); ctx.fillStyle = '#ffe066'; ctx.fillText('[E] Sair', ix, iy + ih * 0.5 - 24);
+          // Mine: Ladder + Steel Rails + Animated Minecart!
+          if (interior.ladder) {
+            const lx = interior.ladder.x, ly = interior.ladder.y;
+            ctx.fillStyle = '#8b5a2b';
+            ctx.fillRect(lx - 18, ly - 32, 8, 64); ctx.fillRect(lx + 10, ly - 32, 8, 64);
+            for (let r = -22; r <= 24; r += 12) ctx.fillRect(lx - 18, ly + r, 36, 5);
+            ctx.strokeText('[E] Escada (Subir)', lx, ly - 40); ctx.fillStyle = '#a5d8ff'; ctx.fillText('[E] Escada (Subir)', lx, ly - 40);
+          }
+          if (interior.cart) {
+            const c = interior.cart;
+            // Rails
+            ctx.strokeStyle = '#adb5bd'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(c.minX - 24, c.y - 10); ctx.lineTo(c.maxX + 24, c.y - 10); ctx.moveTo(c.minX - 24, c.y + 10); ctx.lineTo(c.maxX + 24, c.y + 10); ctx.stroke();
+            // Ties
+            ctx.strokeStyle = '#5c3b1e'; ctx.lineWidth = 5;
+            for (let tx = c.minX - 18; tx <= c.maxX + 18; tx += 22) { ctx.beginPath(); ctx.moveTo(tx, c.y - 16); ctx.lineTo(tx, c.y + 16); ctx.stroke(); }
+            // Cart body
+            ctx.fillStyle = '#495057'; ctx.strokeStyle = '#1a1d20'; ctx.lineWidth = 3;
+            ctx.fillRect(c.x - 28, c.y - 20, 56, 30); ctx.strokeRect(c.x - 28, c.y - 20, 56, 30);
+            ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(c.x - 10, c.y - 14, 6, 0, Math.PI * 2); ctx.arc(c.x + 8, c.y - 12, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.font = 'bold 11px sans-serif';
+            ctx.strokeText(c.riding ? '[E] Descer' : '[E] Carrinho', c.x, c.y - 28); ctx.fillStyle = '#ffe066'; ctx.fillText(c.riding ? '[E] Descer' : '[E] Carrinho', c.x, c.y - 28);
+          }
+          // Bed (in Casa Abandonada & Village House!)
+          if (interior.bed) {
+            const bx = interior.bed.x, by = interior.bed.y;
+            ctx.fillStyle = '#6b4423'; ctx.strokeStyle = '#241409'; ctx.lineWidth = 3;
+            ctx.fillRect(bx - 34, by - 46, 68, 92); ctx.strokeRect(bx - 34, by - 46, 68, 92);
+            ctx.fillStyle = '#e64980'; ctx.fillRect(bx - 28, by - 14, 56, 54);
+            ctx.fillStyle = '#fff5f5'; ctx.fillRect(bx - 24, by - 38, 48, 22);
+            ctx.font = 'bold 11px sans-serif';
+            ctx.strokeText('[E] Dormir (+2❤)', bx, by - 54); ctx.fillStyle = '#ffc9c9'; ctx.fillText('[E] Dormir (+2❤)', bx, by - 54);
+          }
+          // Castle Special Legendary Chests
+          if (interior.chests) {
+            interior.chests.forEach(ch => {
+              ctx.fillStyle = ch.opened ? '#495057' : '#8c5a2b';
+              ctx.strokeStyle = ch.opened ? '#212529' : ch.col; ctx.lineWidth = 4;
+              ctx.fillRect(ch.x - 24, ch.y - 18, 48, 36); ctx.strokeRect(ch.x - 24, ch.y - 18, 48, 36);
+              if (!ch.opened) {
+                ctx.fillStyle = ch.col; ctx.fillRect(ch.x - 6, ch.y - 4, 12, 10);
+                ctx.font = 'bold 11px sans-serif';
+                ctx.strokeText(ch.kind === 'comida' ? 'Baú de Comidas!' : (ch.kind === 'lendario' ? 'Baú Lendário!' : 'Baú de Minérios!'), ch.x, ch.y - 26);
+                ctx.fillStyle = ch.col;
+                ctx.fillText(ch.kind === 'comida' ? 'Baú de Comidas!' : (ch.kind === 'lendario' ? 'Baú Lendário!' : 'Baú de Minérios!'), ch.x, ch.y - 26);
+              }
+            });
+          }
+          // Fluffy companion waiting inside house!
+          if (interior.buddy && !companion.active) {
+            const by = interior.buddy.y + Math.sin(simTime * 4) * 3;
+            drawImgAnchored(imgs.npc_amiguinho, interior.buddy.x, by, 0.34, 0.90, false);
+            ctx.font = 'bold 12px sans-serif';
+            ctx.strokeText('Amiguinho! [E] Recrutar', interior.buddy.x, by - 80); ctx.fillStyle = '#ffe066'; ctx.fillText('Amiguinho! [E] Recrutar', interior.buddy.x, by - 80);
+          }
+        } else {
         // Seamless infinite meadow tile across the entire visible viewport
         const halfVW = (viewW * 0.5) / Math.max(0.35, cam.zoom) + 64;
         const halfVH = (viewH * 0.5) / Math.max(0.35, cam.zoom) + 64;
@@ -3982,10 +4335,11 @@
         ctx.save(); ctx.translate(BRIDGE_POS.x, BRIDGE_POS.y); ctx.rotate(-0.30);
         drawImgAnchored(imgs.ponte_madeira, 0, 0, 0.88, 0.5, false);
         ctx.restore();
+        } // end exterior ground else
 
         // Build Y-sorted draw queue
         const list = [];
-        houses.forEach(h => list.push({ y: h.pos.y, fn: () => {
+        if (!interior) houses.forEach(h => list.push({ y: h.pos.y, fn: () => {
           ctx.fillStyle = 'rgba(20,36,12,0.28)';
           ctx.beginPath(); ctx.ellipse(h.pos.x + 8, h.pos.y + 6, h.colW * 0.58, h.colH * 0.42, 0, 0, Math.PI * 2); ctx.fill();
           drawImgAnchored(imgs[h.key], h.pos.x, h.pos.y + 40, h.scl, 0.88, false);
@@ -4252,8 +4606,38 @@
             const bw = 48, by = e.y - 84, pct = Math.max(0, Math.min(1, e.hp / Math.max(1, e.maxHp)));
             ctx.fillStyle = '#2e170d'; ctx.fillRect(e.x - bw / 2 - 2, by - 2, bw + 4, 10);
             ctx.fillStyle = '#471f1f'; ctx.fillRect(e.x - bw / 2, by, bw, 6);
-            ctx.fillStyle = '#f23833'; ctx.fillRect(e.x - bw / 2, by, bw * pct, 6);
+            ctx.fillStyle = e.mutantCol || '#f23833'; ctx.fillRect(e.x - bw / 2, by, bw * pct, 6);
+            if (e.mutantLabel) {
+              ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#140b0e';
+              ctx.strokeText(e.mutantLabel, e.x, by - 5); ctx.fillStyle = e.mutantCol; ctx.fillText(e.mutantLabel, e.x, by - 5);
+            }
           }
+        }}));
+        // Following fluffy companion (npc_amiguinho)
+        if (companion.active) {
+          list.push({ y: companion.y, fn: () => {
+            const cy = companion.y + Math.sin(companion.bob) * 3.5;
+            ctx.fillStyle = 'rgba(18,30,10,0.28)';
+            ctx.beginPath(); ctx.ellipse(companion.x, companion.y + 4, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+            drawImgAnchored(imgs.npc_amiguinho, companion.x, cy, 0.28, 0.90, companion.flip);
+            ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1a1008';
+            ctx.strokeText('Amiguinho', companion.x, cy - 64); ctx.fillStyle = '#ffe066'; ctx.fillText('Amiguinho', companion.x, cy - 64);
+          }});
+        }
+        // Allied fighter army created by Amiguinho!
+        allies.forEach(al => list.push({ y: al.y, fn: () => {
+          const ay = al.y + Math.sin(al.bob) * 3;
+          ctx.fillStyle = 'rgba(18,30,10,0.24)';
+          ctx.beginPath(); ctx.ellipse(al.x, al.y + 3, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+          // Little hero fighter body
+          ctx.fillStyle = al.col; ctx.strokeStyle = '#1d140e'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(al.x, ay - 14, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Cute eyes
+          ctx.fillStyle = '#1a120b';
+          ctx.beginPath(); ctx.arc(al.x - 3.5, ay - 15, 2, 0, Math.PI * 2); ctx.arc(al.x + 3.5, ay - 15, 2, 0, Math.PI * 2); ctx.fill();
+          // Tiny sword
+          ctx.strokeStyle = '#e9ecef'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(al.x + 9, ay - 12); ctx.lineTo(al.x + 20, ay - 22); ctx.stroke();
         }}));
         players.forEach(p => list.push({ y: p.y, fn: () => drawCapybaraRig(p) }));
         if (melonTimer > 0) {
@@ -4906,15 +5290,30 @@
 
         const bi = document.getElementById('btnInteract');
         if (bi) {
-          let showForge = false, showNpc = false;
+          let label = '', isForge = false;
           if (mode === 'playing') {
-            showForge = builds.some(bl => bl.type === 'forge' && players.some(pl => !pl.downed && Math.hypot(pl.x - bl.x, pl.y - bl.y) < 135));
-            if (!showForge) showNpc = npcs.some(n => players.some(pl => !pl.downed && Math.hypot(pl.x - n.x, pl.y - n.y) < 135));
+            if (interior) {
+              const p0 = players.find(pl => !pl.downed) || players[0];
+              if (p0) {
+                if (interior.buddy && !companion.active && Math.hypot(p0.x - interior.buddy.x, p0.y - interior.buddy.y) < 105) { label = 'Recrutar'; }
+                else if (interior.cart && Math.hypot(p0.x - interior.cart.x, p0.y - interior.cart.y) < 95) { label = interior.cart.riding ? 'Descer' : 'Carrinho'; }
+                else if (interior.bed && Math.hypot(p0.x - interior.bed.x, p0.y - interior.bed.y) < 105) { label = 'Dormir'; }
+                else if (interior.ladder && Math.hypot(p0.x - interior.ladder.x, p0.y - interior.ladder.y) < 105) { label = 'Subir'; isForge = true; }
+                else if (Math.hypot(p0.x - interior.x, p0.y - (interior.y + interior.h * 0.5 - 30)) < 115) { label = 'Sair'; isForge = true; }
+              }
+            } else {
+              const showForge = builds.some(bl => bl.type === 'forge' && players.some(pl => !pl.downed && Math.hypot(pl.x - bl.x, pl.y - bl.y) < 135));
+              if (showForge) { label = 'Forjar'; isForge = true; }
+              else {
+                const ent = findNearestEnterable();
+                if (ent) { label = ent.label.replace('Entrar na ', 'Entrar ').replace('Entrar no ', 'Entrar '); isForge = true; }
+                else if (npcs.some(n => players.some(pl => !pl.downed && Math.hypot(pl.x - n.x, pl.y - n.y) < 135))) { label = 'Trocar'; }
+              }
+            }
           }
-          bi.classList.toggle('show', showForge || showNpc);
-          bi.classList.toggle('is-forge', showForge);
-          if (showForge) bi.textContent = 'Forjar';
-          else if (showNpc) bi.textContent = 'Trocar';
+          bi.classList.toggle('show', !!label);
+          bi.classList.toggle('is-forge', isForge);
+          if (label) bi.textContent = label;
         }
 
         const rh = document.getElementById('roundHud');
@@ -5014,8 +5413,54 @@
       let atkPointerId = null;
       function triggerNearestInteract() {
         if (mode !== 'playing') return;
+        if (interior) {
+          const p0 = players.find(pl => !pl.downed) || players[0];
+          if (!p0) return;
+          // 1. Recruit fluffy headphone buddy (Amiguinho)!
+          if (interior.buddy && !companion.active && Math.hypot(p0.x - interior.buddy.x, p0.y - interior.buddy.y) < 105) {
+            companion.active = true;
+            companion.x = interior.buddy.x; companion.y = interior.buddy.y;
+            companion.summonCd = 1.0;
+            interior.buddy = null;
+            sfx.levelup();
+            showToast('AMIGUINHO ENTROU NO TIME!', 'Ele vai te seguir e criar um exército de lutadores!', 3.6);
+            burst(companion.x, companion.y - 24, '#ffe066', 20, 180);
+            syncHud();
+            return;
+          }
+          // 2. Minecart ride toggle
+          if (interior.cart && Math.hypot(p0.x - interior.cart.x, p0.y - interior.cart.y) < 95) {
+            interior.cart.riding = !interior.cart.riding;
+            sfx.key();
+            addFloat(interior.cart.x, interior.cart.y - 42, interior.cart.riding ? 'Andando no carrinho!' : 'Desceu do carrinho!', '#ffe066');
+            syncHud();
+            return;
+          }
+          // 3. Sleep in bed (+2 ❤)
+          if (interior.bed && Math.hypot(p0.x - interior.bed.x, p0.y - interior.bed.y) < 105) {
+            if (!interior.bed.used) {
+              interior.bed.used = true;
+              players.forEach(pl => { if (!pl.downed) pl.hp = Math.min(pl.maxHp, pl.hp + 2); });
+              sfx.heal();
+              showToast('DESCANSOU NA CAMA!', '+2 Corações recuperados!', 2.6);
+            } else {
+              showToast('Você já descansou nesta cama!', '', 1.8);
+            }
+            syncHud();
+            return;
+          }
+          // 4. Climb ladder or exit doorway
+          if ((interior.ladder && Math.hypot(p0.x - interior.ladder.x, p0.y - interior.ladder.y) < 105) ||
+              Math.hypot(p0.x - interior.x, p0.y - (interior.y + interior.h * 0.5 - 30)) < 115) {
+            exitInterior();
+            return;
+          }
+          return;
+        }
         const nearForge = builds.find(bl => bl.type === 'forge' && players.some(pl => !pl.downed && Math.hypot(pl.x - bl.x, pl.y - bl.y) < 135));
         if (nearForge) { setMode('forge'); return; }
+        const ent = findNearestEnterable();
+        if (ent) { enterInterior(ent.type, ent.x, ent.y); return; }
         const nearNpc = npcs.find(n => players.some(pl => !pl.downed && Math.hypot(pl.x - n.x, pl.y - n.y) < 135));
         if (nearNpc) { openTrade(nearNpc); return; }
       }
@@ -5074,12 +5519,7 @@
         if (e.code === 'KeyC') { if (mode === 'playing') setMode('inv'); else if (mode === 'inv') setMode('playing'); return; }
         if (e.code === 'KeyE') {
           if (mode === 'trade' || mode === 'forge') { setMode('playing'); return; }
-          if (mode === 'playing') {
-            const nearForge = builds.find(bl => bl.type === 'forge' && players.some(pl => !pl.downed && Math.hypot(pl.x - bl.x, pl.y - bl.y) < 125));
-            if (nearForge) { setMode('forge'); return; }
-            const near = npcs.find(n => players.some(pl => !pl.downed && Math.hypot(pl.x - n.x, pl.y - n.y) < 125));
-            if (near) { openTrade(near); return; }
-          }
+          if (mode === 'playing') { triggerNearestInteract(); return; }
         }
         if (mode === 'title') {
           if (e.code === 'ArrowLeft' || e.code === 'KeyA') setTitleSel(titleSelIdx - 1);
