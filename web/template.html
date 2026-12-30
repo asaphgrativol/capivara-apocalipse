@@ -1359,7 +1359,7 @@
       let spawnTimer = 0.9, freshTimer = 6.5, firstKeyDropped = false;
       let shakeTime = 0, shakeMag = 0, hitstopTimer = 0;
       let playerSpeed = 248, dmgMult = 1, fireMult = 1, dashMaxCd = 1.65;
-      let unlockedWeapons = [true, false, false, false, true, true, true];
+      let unlockedWeapons = [true, false, false, false, true, true, true, false];
       let breadCount = 1, potionCount = 1;
       let invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
       let wood = 8, gold = 15;
@@ -1665,7 +1665,7 @@
         chestCycle = 1; lastBossLv = 0; spawnTimer = 0.7; freshTimer = 14;
         firstKeyDropped = false; shakeTime = 0; shakeMag = 0;
         playerSpeed = 248; dmgMult = 1; fireMult = 1; dashMaxCd = 1.65;
-        unlockedWeapons = [true, false, false, false, true, true, true];
+        unlockedWeapons = [true, false, false, false, true, true, true, false];
         breadCount = 1; potionCount = 1;
         invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
         wood = 8; gold = 15; builds = []; buildMode = false; lastBiomeToast = '';
@@ -1825,6 +1825,7 @@
         const isFinisher = step === 2;
         const speedBoost = fireMult * (p.turboLeft > 0 ? 1.5 : 1);
         const baseCd = w.id === 0 ? [0.27, 0.24, 0.36][step]
+          : w.id === 7 ? [0.26, 0.23, 0.38][step]
           : w.id === 2 ? [0.46, 0.42, 0.58][step]
           : w.id === 1 ? [0.33, 0.28, 0.42][step]
           : [0.38, 0.34, 0.50][step];
@@ -1840,22 +1841,23 @@
 
         const trailBaseCol = p.idx === 0 ? w.col : '#8ceaff';
 
-        if (w.id === 0) {
-          // ESPADA: 1) Downward diagonal slash -> 2) Upward reverse slash -> 3) Forward thrust finisher
+        if (w.id === 0 || w.id === 7) {
+          // ESPADA (0) & ESPADA DE FERROTE (7)
+          const isFerrote = w.id === 7;
           sfx.slash(step);
           p.atkKind = step === 0 ? 'slash_down' : (step === 1 ? 'slash_up' : 'lunge_spin');
-          const lunge = step === 2 ? 18 : 6;
+          const lunge = step === 2 ? (isFerrote ? 22 : 18) : (isFerrote ? 8 : 6);
           p.x += ax * lunge; p.y += ay * lunge;
           resolveCollisions(p, 20);
 
           if (step === 0 || step === 1) {
-            const arc = step === 0 ? 2.25 : 2.35;
+            const arc = isFerrote ? (step === 0 ? 2.65 : 2.80) : (step === 0 ? 2.25 : 2.35);
             slashes.push({
               kind: 'arc', dir: step === 0 ? 1 : -1,
               x: p.x, y: p.y - 28, angle: p.angle, arc, range: w.range + (step === 1 ? 6 : 0),
-              col: trailBaseCol, peakW: 16, life: 0.16, max: 0.16
+              col: isFerrote ? '#7ec8ff' : trailBaseCol, peakW: isFerrote ? 20 : 16, life: 0.18, max: 0.18
             });
-            addShake(1.6, 0.06);
+            addShake(isFerrote ? 2.6 : 1.6, 0.07);
             for (let i = enemies.length - 1; i >= 0; i--) {
               const e = enemies[i];
               const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
@@ -1864,12 +1866,30 @@
                 while (diff > Math.PI) diff -= Math.PI * 2;
                 while (diff < -Math.PI) diff += Math.PI * 2;
                 if (Math.abs(diff) <= arc * 0.5 + 0.25 || d < 46) {
-                  damageEnemy(e, w.dmg * dmgMult * (step === 1 ? 1.08 : 1.0), ax * w.kb, ay * w.kb);
+                  damageEnemy(e, w.dmg * dmgMult * (step === 1 ? 1.12 : 1.0), ax * w.kb, ay * w.kb);
                 }
               }
             }
+          } else if (isFerrote) {
+            // Hit 3 (Ferrote): 360° Onda de Ferrote shockwave cleave (1.45x damage!)
+            const wr = w.range + 28;
+            slashes.push({
+              kind: 'whirl', dir: 1,
+              x: p.x, y: p.y - 26, angle: p.angle, arc: Math.PI * 2, range: wr,
+              col: '#7ec8ff', peakW: 24, life: 0.30, max: 0.30
+            });
+            burst(p.x, p.y - 26, '#a8dcff', 16, 230);
+            addShake(5.0, 0.14);
+            for (let i = enemies.length - 1; i >= 0; i--) {
+              const e = enemies[i];
+              const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+              if (d <= wr + e.r) {
+                const ux = dx / (d || 1), uy = dy / (d || 1);
+                damageEnemy(e, w.dmg * dmgMult * 1.45, ux * w.kb * 1.35, uy * w.kb * 1.35);
+              }
+            }
           } else {
-            // Hit 3: Graceful forward pierce thrust (1.35x damage!)
+            // Hit 3 (Espada): Graceful forward pierce thrust (1.35x damage!)
             const tRange = w.range + 30;
             slashes.push({
               kind: 'thrust', dir: 1,
@@ -2142,15 +2162,22 @@
               else if (ch.key === 'verde') { unlockedWeapons[2] = true; players.forEach(o => o.weaponIdx = 2); potionCount++; showToast('BAÚ VERDE ABERTO!', 'Machado Dourado + Poção Azul!', 3.2); }
               else if (ch.key === 'vermelha') { unlockedWeapons[3] = true; players.forEach(o => o.weaponIdx = 3); dmgMult *= 1.25; showToast('BAÚ VERMELHO ABERTO!', 'Cajado de Cristal + 25% Dano!', 3.2); }
               if (ch.key === 'azul') {
+                const isNewFerrote = !unlockedWeapons[7];
+                unlockedWeapons[7] = true;
                 let gained = false;
                 players.forEach(o => {
+                  o.weaponIdx = 7;
                   if (o.maxHp < MAX_PLAYER_HP) { o.maxHp = Math.min(MAX_PLAYER_HP, o.maxHp + 1); gained = true; }
                   if (!o.downed) o.hp = Math.min(o.maxHp, o.hp + 2);
                   o.happyTimer = 0.75;
                 });
                 dmgMult *= 1.20;
                 potionCount += 1;
-                showToast('BAÚ AZUL ABERTO!', gained ? '+1 Coração (máx ' + MAX_PLAYER_HP + '), +20% Dano e 1 Poção!' : 'Limite de vida atingido! +2 Cura, +20% Dano e 1 Poção!', 3.2);
+                showToast(
+                  'BAÚ AZUL ABERTO!',
+                  (isNewFerrote ? 'Espada de Ferrote liberada! ' : '+20% Dano! ') + (gained ? '+1 Coração e 1 Poção!' : '+2 Cura e 1 Poção!'),
+                  3.5
+                );
               }
               else p.happyTimer = 0.65;
               if (chests.every(o => o.opened)) {
@@ -3090,6 +3117,8 @@
           ctx.fillStyle = 'rgba(255,224,71,0.45)';
           ctx.beginPath(); ctx.arc(14, -18, zR, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
+        } else if (w.id === 7) {
+          drawImgPivot(imgs.arma_espada_ferrote, 2, 0, 0.47, 0.26, 0.74, 0.14);
         }
         ctx.restore(); // end weapon
         ctx.restore(); // end front arm
