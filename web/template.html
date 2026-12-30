@@ -2014,25 +2014,25 @@
         if (!alive.length) return null;
         // 1. Main village houses (houses inside Vila da Capivara!)
         for (const ho of houses) {
-          if (alive.some(pl => Math.hypot(pl.x - ho.pos.x, pl.y - (ho.pos.y + 42)) < 92)) {
-            return { type: 'house', x: ho.pos.x, y: ho.pos.y + 52, label: 'Entrar na Casa' };
+          if (alive.some(pl => Math.hypot(pl.x - ho.pos.x, pl.y - (ho.pos.y + 12)) < 140)) {
+            return { type: 'house', x: ho.pos.x, y: ho.pos.y + 66, label: 'Entrar na Casa' };
           }
         }
         // 2. Infinite world structures (mine, castle, ruin, outpost)
         const p0 = alive[0];
-        const nb = getNearbyInfBiomes(p0.x, p0.y, 400, 400);
+        const nb = getNearbyInfBiomes(p0.x, p0.y, 440, 440);
         for (const b of nb) {
-          if (b.type === 'mine' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 38)) < 102)) {
-            return { type: 'mine', x: b.x, y: b.y + 56, label: 'Entrar na Mina' };
+          if (b.type === 'mine' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 20)) < 140)) {
+            return { type: 'mine', x: b.x, y: b.y + 66, label: 'Entrar na Mina' };
           }
-          if (b.type === 'castle' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 52)) < 118)) {
-            return { type: 'castle', x: b.x, y: b.y + 72, label: 'Entrar no Castelo' };
+          if (b.type === 'castle' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 28)) < 165)) {
+            return { type: 'castle', x: b.x, y: b.y + 82, label: 'Entrar no Castelo' };
           }
-          if (b.type === 'ruin' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 36)) < 98)) {
-            return { type: 'ruin', x: b.x, y: b.y + 52, label: 'Entrar na Ruína' };
+          if (b.type === 'ruin' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 18)) < 135)) {
+            return { type: 'ruin', x: b.x, y: b.y + 62, label: 'Entrar na Ruína' };
           }
-          if (b.type === 'outpost' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 34)) < 98)) {
-            return { type: 'house', x: b.x, y: b.y + 50, label: 'Entrar na Casa' };
+          if (b.type === 'outpost' && alive.some(pl => Math.hypot(pl.x - b.x, pl.y - (b.y + 18)) < 135)) {
+            return { type: 'house', x: b.x, y: b.y + 60, label: 'Entrar na Casa' };
           }
         }
         return null;
@@ -4348,6 +4348,8 @@
           lg.addColorStop(0, `rgba(255,220,120,${0.20 + Math.sin(simTime * 5 + h.pos.x) * 0.04})`);
           lg.addColorStop(1, 'rgba(255,220,120,0)');
           ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(h.pos.x + 12, h.pos.y - 6, 68, 0, Math.PI * 2); ctx.fill();
+          ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1b1108';
+          ctx.strokeText('[E] Entrar', h.pos.x, h.pos.y + 58); ctx.fillStyle = '#7ae8ff'; ctx.fillText('[E] Entrar', h.pos.x, h.pos.y + 58);
         }}));
         propsList.forEach(pr => list.push({ y: pr.y, fn: () => {
           ctx.fillStyle = 'rgba(18,32,10,0.26)';
@@ -5488,13 +5490,50 @@
         const wx = cam.x + (e.clientX - viewW * 0.5) / cam.zoom;
         const wy = cam.y + (e.clientY - viewH * 0.5) / cam.zoom;
         ensureAudio();
+        // Inside an interior: tapping directly on Amiguinho, minecart, bed, ladder, or exit door interacts!
+        if (interior && !buildMode) {
+          if (interior.buddy && !companion.active && Math.hypot(wx - interior.buddy.x, wy - (interior.buddy.y - 26)) < 72) {
+            e.preventDefault(); companion.active = true; companion.x = interior.buddy.x; companion.y = interior.buddy.y; companion.summonCd = 1.0; interior.buddy = null; sfx.levelup(); showToast('AMIGUINHO ENTROU NO TIME!', 'Ele vai te seguir e criar um exército!', 3.6); syncHud(); return;
+          }
+          if (interior.cart && Math.hypot(wx - interior.cart.x, wy - (interior.cart.y - 8)) < 64) {
+            e.preventDefault(); interior.cart.riding = !interior.cart.riding; sfx.key(); syncHud(); return;
+          }
+          if (interior.bed && Math.hypot(wx - interior.bed.x, wy - interior.bed.y) < 68) {
+            e.preventDefault(); if (!interior.bed.used) { interior.bed.used = true; players.forEach(pl => { if (!pl.downed) pl.hp = Math.min(pl.maxHp, pl.hp + 2); }); sfx.heal(); showToast('DESCANSOU NA CAMA!', '+2 Corações recuperados!', 2.6); } syncHud(); return;
+          }
+          if ((interior.ladder && Math.hypot(wx - interior.ladder.x, wy - interior.ladder.y) < 68) ||
+              Math.hypot(wx - interior.x, wy - (interior.y + interior.h * 0.5 - 14)) < 78) {
+            e.preventDefault(); exitInterior(); return;
+          }
+        }
         // Clicking/tapping directly on an NPC opens their trade menu; on a Forge opens crafting (works multi-touch on tablets!)
         const npcRad = isTouch ? 68 : 48;
         const forgeRad = isTouch ? 76 : 54;
-        const hitNpc = npcs.find(n => Math.hypot(wx - n.x, wy - (n.y - 26)) < npcRad);
-        if (hitNpc && !buildMode) { e.preventDefault(); openTrade(hitNpc); return; }
-        const hitForge = builds.find(bl => bl.type === 'forge' && Math.hypot(wx - bl.x, wy - (bl.y - 20)) < forgeRad);
-        if (hitForge && !buildMode) { e.preventDefault(); setMode('forge'); return; }
+        if (!interior) {
+          const hitNpc = npcs.find(n => Math.hypot(wx - n.x, wy - (n.y - 26)) < npcRad);
+          if (hitNpc && !buildMode) { e.preventDefault(); openTrade(hitNpc); return; }
+          const hitForge = builds.find(bl => bl.type === 'forge' && Math.hypot(wx - bl.x, wy - (bl.y - 20)) < forgeRad);
+          if (hitForge && !buildMode) { e.preventDefault(); setMode('forge'); return; }
+          // Tapping directly on any house, mine, castle, or ruin doorway enters it!
+          if (!buildMode) {
+            const p0 = players.find(pl => !pl.downed);
+            if (p0) {
+              for (const ho of houses) {
+                if (Math.hypot(wx - ho.pos.x, wy - (ho.pos.y - 20)) < 105 && Math.hypot(p0.x - ho.pos.x, p0.y - ho.pos.y) < 260) {
+                  e.preventDefault(); enterInterior('house', ho.pos.x, ho.pos.y + 66); return;
+                }
+              }
+              const nb = getNearbyInfBiomes(wx, wy, 260, 260);
+              for (const b of nb) {
+                const rad = b.type === 'castle' ? 140 : 105;
+                if ((b.type === 'mine' || b.type === 'castle' || b.type === 'ruin' || b.type === 'outpost') &&
+                    Math.hypot(wx - b.x, wy - (b.y - 10)) < rad && Math.hypot(p0.x - b.x, p0.y - b.y) < 300) {
+                  e.preventDefault(); enterInterior(b.type === 'outpost' ? 'house' : b.type, b.x, b.y + 72); return;
+                }
+              }
+            }
+          }
+        }
         if (buildMode) { e.preventDefault(); placeBuild(wx, wy); return; }
         if (!isTouch) {
           mouse.down = true; mouse.x = e.clientX; mouse.y = e.clientY; tryAttack(players[0], false, 0, 0);
