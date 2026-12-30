@@ -401,19 +401,83 @@
     .map-legend { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; font-size: 11px; color: #f2e6cb; }
     .map-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
 
-    /* Expanded Inventory Modal */
-    .inv-sec { font-size: 12px; font-weight: 800; color: #ffe061; text-align: left; margin-top: 4px; }
-    .inv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    @media (max-width: 560px) { .inv-grid { grid-template-columns: repeat(2, 1fr); } }
-    .inv-card {
-      padding: 8px 6px; border-radius: 12px; cursor: pointer;
-      background: #3b2212; border: 2px solid #a87033; color: #fff6e0;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700;
+    /* ARK-Style Survival Inventory Modal */
+    .ark-modal {
+      width: 100%; max-width: 960px; max-height: 90vh; overflow-y: auto; touch-action: pan-y;
+      background: linear-gradient(180deg, rgba(16, 30, 40, 0.96) 0%, rgba(11, 22, 30, 0.98) 100%);
+      border: 3px solid #3fc3d9; border-radius: 14px; padding: 14px 16px;
+      box-shadow: 0 0 28px rgba(63, 195, 217, 0.25), 0 12px 32px rgba(0, 0, 0, 0.72);
+      display: flex; flex-direction: column; gap: 10px; color: #e9f7fb;
     }
-    .inv-card img { width: 38px; height: 38px; object-fit: contain; }
-    .inv-card.locked { opacity: 0.38; cursor: default; filter: grayscale(0.8); }
-    .inv-card.equipped { background: #734f24; border: 3px solid #ffe061; }
-    .inv-card .ic-sub { font-size: 10px; color: #ffd97d; }
+    .ark-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      border-bottom: 2px solid rgba(63, 195, 217, 0.35); padding-bottom: 8px;
+    }
+    .ark-head h2 { margin: 0; font-size: 20px; color: #7ce8ff; letter-spacing: 0.5px; text-transform: uppercase; }
+    .ark-res { font-size: 11px; font-weight: 800; color: #ffe066; }
+    .ark-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .ark-tab {
+      padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 800;
+      background: rgba(28, 52, 68, 0.85); border: 1px solid rgba(90, 185, 204, 0.45); color: #cdecf4;
+    }
+    .ark-tab.active { background: #2692a6; border-color: #9bf2ff; color: #fff; }
+    .ark-body {
+      display: grid; grid-template-columns: 1.35fr 0.78fr 1.05fr; gap: 10px; align-items: start;
+    }
+    @media (max-width: 820px) { .ark-body { grid-template-columns: 1fr; } }
+    .ark-panel {
+      background: rgba(9, 19, 26, 0.72); border: 1px solid rgba(79, 182, 201, 0.35);
+      border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .inv-sec {
+      font-size: 11px; font-weight: 900; color: #7ce8ff; text-transform: uppercase;
+      letter-spacing: 0.6px; text-align: left; border-bottom: 1px solid rgba(79, 182, 201, 0.25); padding-bottom: 3px;
+    }
+    .inv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
+    @media (max-width: 560px) { .inv-grid { grid-template-columns: repeat(3, 1fr); } }
+    .inv-card {
+      position: relative; padding: 6px 4px; border-radius: 8px; text-align: center; cursor: pointer;
+      background: linear-gradient(180deg, #1b3444 0%, #11232e 100%);
+      border: 2px solid #3a7387; color: #eef9fc;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10px; font-weight: 800; transition: transform 0.08s ease, border-color 0.1s ease;
+    }
+    .inv-card:hover { border-color: #9bf2ff; transform: translateY(-1px); }
+    .inv-card img { width: 34px; height: 34px; object-fit: contain; pointer-events: none; }
+    .inv-card .inv-qty {
+      position: absolute; top: 3px; right: 4px; font-size: 9px; font-weight: 900;
+      color: #ffe066; background: rgba(0,0,0,0.55); padding: 1px 4px; border-radius: 5px;
+    }
+    .inv-card .inv-ico-emoji { font-size: 24px; line-height: 34px; height: 34px; }
+    .inv-card.locked { opacity: 0.40; cursor: default; filter: grayscale(0.7); }
+    .inv-card.equipped { background: linear-gradient(180deg, #1e5466 0%, #143642 100%); border-color: #ffe061; box-shadow: 0 0 8px rgba(255,224,97,0.45); }
+    .inv-card.rarity-rare { border-color: #4dabf7; }
+    .inv-card.rarity-epic { border-color: #da77f2; }
+    .inv-card.rarity-legend { border-color: #ff922b; }
+    .inv-card.rarity-wine { border-color: #c2255c; }
+    .inv-card .ic-sub { font-size: 9px; color: #9ce6f5; }
+    .ark-char { align-items: center; text-align: center; }
+    .ark-char img.char-pic {
+      width: 96px; height: 96px; object-fit: contain; border-radius: 12px;
+      background: radial-gradient(circle, rgba(63,195,217,0.22), rgba(10,20,28,0.8));
+      border: 2px solid #3fc3d9; padding: 4px;
+    }
+    .ark-stat-list { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 11px; text-align: left; }
+    .ark-stat { background: rgba(20, 40, 54, 0.85); border: 1px solid rgba(79,182,201,0.28); border-radius: 6px; padding: 4px 6px; color: #d6f3fa; }
+    .ark-stat b { color: #ffe066; float: right; }
+    .ark-craft-list { display: flex; flex-direction: column; gap: 5px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
+    .ark-craft-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 8px; border-radius: 8px; background: rgba(22, 42, 56, 0.9);
+      border: 1px solid rgba(79, 182, 201, 0.38); font-size: 11px; text-align: left;
+    }
+    .ark-craft-row .ac-name { font-weight: 900; color: #ffe066; display: block; font-size: 11px; }
+    .ark-craft-row .ac-desc { color: #b7e4ee; font-size: 9.5px; display: block; }
+    .ark-craft-row button {
+      padding: 5px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; cursor: pointer;
+      background: linear-gradient(180deg, #3fc3d9, #1b8aa0); border: 1px solid #9bf2ff; color: #fff; white-space: nowrap;
+    }
+    .ark-craft-row button:disabled { opacity: 0.4; cursor: default; background: #263945; border-color: #466070; }
   </style>
 </head>
 <body>
@@ -649,23 +713,52 @@
           <span><i class="map-dot" style="background:#f59f00"></i>Bosque</span>
           <span><i class="map-dot" style="background:#b197fc"></i>Lavanda</span>
           <span><i class="map-dot" style="background:#40b5e6"></i>Lagoa</span>
+          <span><i class="map-dot" style="background:#a61e4d"></i>Castelo</span>
+          <span><i class="map-dot" style="background:#748ffc"></i>Mina</span>
+          <span><i class="map-dot" style="background:#adb5bd"></i>Ruína</span>
         </div>
         <button id="btnMapClose" class="gold-btn" style="padding:10px" type="button">Fechar Mapa (V / Esc)</button>
       </div>
     </div>
 
-    <!-- Expanded Inventory Overlay (C) -->
+    <!-- ARK-Style Survival Inventory Overlay (C) -->
     <div id="ovInv" class="overlay hidden">
-      <div class="modal" style="max-width:600px;max-height:86vh;overflow-y:auto">
-        <h2>Inventário da Vila</h2>
-        <div id="invRes" style="font-size:13px;font-weight:800;color:#ffe061">Madeira: 8 • Ouro: 15</div>
-        <div class="inv-sec">Armas (clique para equipar no J1)</div>
-        <div id="invWeapons" class="inv-grid"></div>
-        <div class="inv-sec">Itens e Chaves</div>
-        <div id="invItems" class="inv-grid"></div>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-          <button id="btnInvBuild" class="gold-btn" style="padding:9px 16px;font-size:13px" type="button">Ir Construir (B)</button>
-          <button id="btnInvClose" class="mini-btn" style="padding:9px 16px;font-size:13px" type="button">Fechar (C / Esc)</button>
+      <div class="ark-modal">
+        <div class="ark-head">
+          <div>
+            <h2>Inventário de Sobrevivência</h2>
+            <div id="invRes" class="ark-res">Madeira: 8 • Ouro: 15</div>
+          </div>
+          <div id="invTabs" class="ark-tabs">
+            <button class="ark-tab active" data-tab="all" type="button">Tudo</button>
+            <button class="ark-tab" data-tab="weapons" type="button">Armas</button>
+            <button class="ark-tab" data-tab="foods" type="button">Comidas</button>
+            <button class="ark-tab" data-tab="mats" type="button">Recursos</button>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button id="btnInvBuild" class="gold-btn" style="padding:6px 12px;font-size:12px" type="button">Construir (B)</button>
+            <button id="btnInvClose" class="mini-btn" style="padding:6px 12px;font-size:12px" type="button">Fechar (C)</button>
+          </div>
+        </div>
+        <div class="ark-body">
+          <div class="ark-panel">
+            <div class="inv-sec">Armas (clique para equipar no J1)</div>
+            <div id="invWeapons" class="inv-grid" style="max-height:190px"></div>
+            <div class="inv-sec">Mochila — Comidas, Minérios &amp; Itens</div>
+            <div id="invItems" class="inv-grid" style="max-height:210px"></div>
+          </div>
+          <div class="ark-panel ark-char">
+            <div class="inv-sec" style="width:100%;text-align:center">Sobrevivente</div>
+            <img id="invCharPort" class="char-pic" alt="Personagem" />
+            <div id="invCharName" style="font-size:13px;font-weight:900;color:#ffe066">Capivara</div>
+            <div id="invStats" class="ark-stat-list"></div>
+            <div class="inv-sec" style="width:100%;text-align:center">Equipamentos</div>
+            <div id="invGear" style="font-size:10.5px;color:#b7e4ee;line-height:1.5">Nenhum equipamento ainda</div>
+          </div>
+          <div class="ark-panel">
+            <div class="inv-sec">Criação Rápida (ARK &amp; Stardew)</div>
+            <div id="invCraftList" class="ark-craft-list"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -733,7 +826,8 @@
         { id: 8, key: 'arma_espada_diamante', name: 'Espada de Diamante', short: 'Dia', type: 'melee', dmg: 74, cd: 0.25, range: 132, arc: 3.10, kb: 440, col: '#4de1ff' },
         { id: 9, key: 'arma_machado_esmeralda', name: 'Machado de Esmeralda', short: 'Esm', type: 'melee', dmg: 92, cd: 0.44, range: 142, arc: 4.10, kb: 500, col: '#40f270' },
         { id: 10, key: 'arma_cajado_solar', name: 'Cajado Solar', short: 'Sol', type: 'ranged', dmg: 64, cd: 0.38, speed: 680, range: 540, kb: 260, col: '#ffae33' },
-        { id: 11, key: 'arma_lamina_enxofre', name: 'Lâmina de Enxofre e Dor', short: 'Enx', type: 'melee', dmg: 125, cd: 0.22, range: 158, arc: 3.60, kb: 540, col: '#ff2b3a' }
+        { id: 11, key: 'arma_lamina_enxofre', name: 'Lâmina do Dark', short: 'Drk', type: 'melee', dmg: 96, cd: 0.23, range: 138, arc: 2.95, kb: 430, col: '#e6192e' },
+        { id: 12, key: 'arma_espada_ferrotia', name: 'Espada de Ferrotia', short: 'Vin', type: 'melee', dmg: 54, cd: 0.26, range: 114, arc: 2.65, kb: 340, col: '#b02446' }
       ];
 
       // Skins (Capivara, Panda Vermelho, Assassino de Neves unlocked via secret code)
@@ -1396,9 +1490,9 @@
           infBiomeCache.set(key, null);
           return null;
         }
-        const types = ['autumn', 'lavender', 'pond', 'outpost'];
+        const types = ['autumn', 'lavender', 'pond', 'outpost', 'ruin', 'castle', 'mine'];
         const type = types[Math.floor(brng() * types.length)];
-        const radius = type === 'pond' ? 300 + brng() * 55 : 350 + brng() * 90;
+        const radius = type === 'pond' ? 300 + brng() * 55 : (type === 'castle' ? 420 : 350 + brng() * 90);
         const details = [];
         const props = [];
         if (type === 'autumn') {
@@ -1438,6 +1532,24 @@
           props.push({ key: 'prop_poste', x: x + 118, y: y + 58, scl: 0.50, lantern: true, ox: 19, oy: -44 });
           props.push({ key: 'prop_barril', x: x + 98, y: y - 6, scl: 0.48 });
           props.push({ key: 'prop_arbusto', x: x - 112, y: y - 12, scl: 0.52 });
+        } else if (type === 'ruin') {
+          // Casa Abandonada
+          props.push({ key: 'prop_barril', x: x - 92, y: y + 48, scl: 0.50 });
+          props.push({ key: 'prop_pedras', x: x + 102, y: y + 52, scl: 0.56 });
+          props.push({ key: 'prop_arbusto', x: x - 118, y: y - 24, scl: 0.58 });
+        } else if (type === 'castle') {
+          // Castelo da Vila
+          props.push({ key: 'prop_poste', x: x - 96, y: y + 112, scl: 0.52, lantern: true, ox: 19, oy: -44 });
+          props.push({ key: 'prop_poste', x: x + 96, y: y + 112, scl: 0.52, lantern: true, ox: 19, oy: -44 });
+          props.push({ key: 'prop_barril', x: x - 135, y: y + 72, scl: 0.50 });
+          props.push({ key: 'prop_barril', x: x + 135, y: y + 72, scl: 0.50 });
+        } else if (type === 'mine') {
+          // Mina de Minérios
+          props.push({ key: 'prop_poste', x: x - 62, y: y + 46, scl: 0.50, lantern: true, ox: 19, oy: -44 });
+          props.push({ key: 'prop_pedras', x: x + 88, y: y + 42, scl: 0.62 });
+          props.push({ key: 'min_ferro', x: x - 108, y: y + 66, scl: 0.52 });
+          props.push({ key: 'min_ouro', x: x + 118, y: y + 86, scl: 0.52 });
+          props.push({ key: 'min_diamante', x: x - 20, y: y + 104, scl: 0.48 });
         }
         b = { type, x, y, radius, details, props };
         infBiomeCache.set(key, b);
@@ -1471,11 +1583,14 @@
       let spawnTimer = 0.9, freshTimer = 6.5, firstKeyDropped = false;
       let shakeTime = 0, shakeMag = 0, hitstopTimer = 0;
       let playerSpeed = 248, dmgMult = 1, fireMult = 1, dashMaxCd = 1.65;
-      let unlockedWeapons = [true, false, false, false, true, true, true, false, false, false, false, false];
+      let unlockedWeapons = [true, false, false, false, true, true, true, false, false, false, false, false, false];
       let breadCount = 1, potionCount = 1;
       let invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
       let wood = 8, gold = 15;
-      let invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 2, maca: 1, melancia: 0, pera: 1, banana: 1 };
+      let invMats = { carvao: 2, ferro: 3, cobre: 2, esmeralda: 1, diamante: 2, pedra: 4, fibra: 4, couro: 2, cristal: 1, maca: 2, melancia: 1, pera: 1, banana: 1, bolo_rosa: 1, sopa_abobora: 1, cafe_expresso: 1, salada_vila: 1, torta_mirtilo: 0 };
+      let gear = { pickaxe: false, armor: false, boots: false, amulet: false };
+      let invTab = 'all';
+      let foodSpeedT = 0, foodDmgT = 0, foodShieldT = 0;
       let breakables = [];
       const BREAK_DEFS = {
         madeira:   { name: 'Tronco', icon: 'min_madeira', hp: 36, r: 24, col: '#c4864a', label: '+Madeira' },
@@ -1698,13 +1813,20 @@
         const dmg = (kind === 'chefe_abacaxi' || level >= 4) ? 2 : 1;
         const spdS = Math.min(1.75, 1 + (level - 1) * 0.055);
         const cfg = {
-          maca_podre: { hp: 46, spd: 96, r: 26, scl: 0.44, xp: 15, pts: 25, scol: '#9ef542' },
-          banana_podre: { hp: 38, spd: 144, r: 24, scl: 0.44, xp: 19, pts: 35, scol: '#f2e040' },
-          uva_podre: { hp: 58, spd: 92, r: 26, scl: 0.44, xp: 24, pts: 45, scol: '#ad57eb' },
-          chefe_abacaxi: { hp: 560, spd: 90, r: 46, scl: 0.62, xp: 120, pts: 500, scol: '#c261eb' }
+          maca_podre: { hp: 46, spd: 96, r: 26, scl: 0.44, xp: 15, pts: 25, scol: '#9ef542', base: 'maca_podre', tint: null },
+          banana_podre: { hp: 38, spd: 144, r: 24, scl: 0.44, xp: 19, pts: 35, scol: '#f2e040', base: 'banana_podre', tint: null },
+          uva_podre: { hp: 58, spd: 92, r: 26, scl: 0.44, xp: 24, pts: 45, scol: '#ad57eb', base: 'uva_podre', tint: null },
+          chefe_abacaxi: { hp: 560, spd: 90, r: 46, scl: 0.62, xp: 120, pts: 500, scol: '#c261eb', base: 'chefe_abacaxi', tint: null },
+          maca_sombria: { hp: 64, spd: 138, r: 25, scl: 0.43, xp: 28, pts: 55, scol: '#7048e8', base: 'maca_podre', tint: 'rgba(60, 16, 110, 0.48)' },
+          morango_fogo: { hp: 52, spd: 112, r: 25, scl: 0.44, xp: 30, pts: 60, scol: '#ff5722', base: 'uva_podre', tint: 'rgba(255, 70, 20, 0.48)' },
+          espectro_nevoa: { hp: 44, spd: 162, r: 24, scl: 0.42, xp: 32, pts: 65, scol: '#74c0fc', base: 'banana_podre', tint: 'rgba(130, 210, 255, 0.50)' },
+          golem_pedra: { hp: 135, spd: 68, r: 34, scl: 0.52, xp: 48, pts: 95, scol: '#adb5bd', base: 'maca_podre', tint: 'rgba(100, 108, 118, 0.55)' },
+          aranha_bosque: { hp: 48, spd: 170, r: 22, scl: 0.39, xp: 26, pts: 50, scol: '#40c057', base: 'banana_podre', tint: 'rgba(20, 80, 35, 0.48)' },
+          cavaleiro_vinho: { hp: 115, spd: 118, r: 30, scl: 0.48, xp: 56, pts: 120, scol: '#c2255c', base: 'uva_podre', tint: 'rgba(135, 18, 52, 0.52)' }
         }[kind];
         enemies.push({
           kind, boss: kind === 'chefe_abacaxi', x, y,
+          base: cfg.base, tint: cfg.tint,
           hp: Math.round(cfg.hp * hpS), maxHp: Math.round(cfg.hp * hpS),
           spd: cfg.spd * spdS, dmg, r: cfg.r, scl: cfg.scl,
           xp: cfg.xp, pts: Math.round(cfg.pts * (1 + (level - 1) * 0.15)),
@@ -1742,7 +1864,7 @@
       function damageBreakable(br, dmg) {
         const idx = breakables.indexOf(br);
         if (idx === -1) return;
-        br.hp -= Math.max(1, Math.round(dmg));
+        br.hp -= Math.max(1, Math.round(dmg * (gear.pickaxe ? 1.5 : 1)));
         br.flash = 0.14;
         sfx.splat(false);
         const def = BREAK_DEFS[br.type];
@@ -1782,11 +1904,13 @@
         firstKeyDropped = false; shakeTime = 0; shakeMag = 0;
         playerSpeed = 248; dmgMult = 1; fireMult = 1; dashMaxCd = 1.65;
         const isNeves = selectedSkin === 'assassino_neves' && nevesUnlocked;
-        unlockedWeapons = [true, false, false, false, true, true, true, false, false, false, false, isNeves];
+        unlockedWeapons = [true, false, false, false, true, true, true, false, false, false, false, isNeves, false];
         breadCount = 1; potionCount = 1;
         invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
         wood = 8; gold = 15; builds = []; buildMode = false; lastBiomeToast = '';
-        invMats = { carvao: 0, ferro: 0, cobre: 0, esmeralda: 0, diamante: 2, maca: 1, melancia: 0, pera: 1, banana: 1 };
+        invMats = { carvao: 2, ferro: 3, cobre: 2, esmeralda: 1, diamante: 2, pedra: 4, fibra: 4, couro: 2, cristal: 1, maca: 2, melancia: 1, pera: 1, banana: 1, bolo_rosa: 1, sopa_abobora: 1, cafe_expresso: 1, salada_vila: 1, torta_mirtilo: 0 };
+        gear = { pickaxe: false, armor: false, boots: false, amulet: false };
+        foodSpeedT = 0; foodDmgT = 0; foodShieldT = 0;
         buildBar.classList.remove('open');
         houseTurretLv = 0; houseTurretCd = 0.6;
         melonTimer = 0; melonOwner = 0;
@@ -2248,47 +2372,73 @@
           }
           addShake(isFinisher ? 4.2 : 2.2, 0.08);
         } else if (w.id === 11) {
-          // LÂMINA DE ENXOFRE E DOR (11) — Dark Lord Vira-Blade energy!
+          // LÂMINA DO DARK (11) — sleek, fast crimson-and-black Dark Lord Vira-Blade
           sfx.slash(step);
           p.atkKind = step === 0 ? 'slash_down' : (step === 1 ? 'slash_up' : 'lunge_spin');
-          const lunge = step === 2 ? 26 : 12;
+          const lunge = step === 2 ? 22 : 10;
           p.x += ax * lunge; p.y += ay * lunge;
           resolveCollisions(p, 20);
-          // Fire a fast piercing crimson/black shockwave blade forward
-          const wa = p.angle;
-          projectiles.push({
-            player: true, x: p.x + Math.cos(wa) * 28, y: p.y - 28 + Math.sin(wa) * 28,
-            vx: Math.cos(wa) * 760, vy: Math.sin(wa) * 760,
-            r: step === 2 ? 18 : 13, dmg: w.dmg * dmgMult * (step === 2 ? 1.15 : 0.72), kb: w.kb * 0.9,
-            life: 0.45, col: '#ff2b3a', kind: 'orb', pierce: true, hitSet: new Set()
-          });
           if (step < 2) {
-            slashes.push({ kind: 'arc', dir: step === 0 ? 1 : -1, x: p.x, y: p.y - 28, angle: p.angle, arc: w.arc, range: w.range, col: '#ff2b3a', peakW: 30, life: 0.24, max: 0.24 });
-            slashes.push({ kind: 'arc', dir: step === 0 ? -1 : 1, x: p.x, y: p.y - 28, angle: p.angle, arc: w.arc * 0.85, range: w.range - 12, col: '#ffe047', peakW: 12, life: 0.20, max: 0.20 });
-            burst(p.x + ax * 42, p.y - 28 + ay * 42, '#ff2b3a', 10, 220);
-            burst(p.x + ax * 42, p.y - 28 + ay * 42, '#ffe047', 5, 160);
-            addShake(4.8, 0.10);
+            slashes.push({ kind: 'arc', dir: step === 0 ? 1 : -1, x: p.x, y: p.y - 28, angle: p.angle, arc: w.arc, range: w.range, col: '#e6192e', peakW: 16, life: 0.18, max: 0.18 });
+            slashes.push({ kind: 'arc', dir: step === 0 ? -1 : 1, x: p.x, y: p.y - 28, angle: p.angle, arc: w.arc * 0.9, range: w.range - 6, col: '#14090b', peakW: 8, life: 0.16, max: 0.16 });
+            burst(p.x + ax * 46, p.y - 28 + ay * 46, '#e6192e', 5, 160);
+            addShake(2.8, 0.08);
             for (let i = enemies.length - 1; i >= 0; i--) {
               const e = enemies[i], dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
               if (d <= w.range + e.r) {
                 let diff = Math.atan2(dy, dx) - p.angle;
                 while (diff > Math.PI) diff -= Math.PI * 2;
                 while (diff < -Math.PI) diff += Math.PI * 2;
-                if (Math.abs(diff) <= w.arc * 0.5 + 0.3 || d < 62) damageEnemy(e, w.dmg * dmgMult * (step === 1 ? 1.18 : 1.0), ax * w.kb, ay * w.kb);
+                if (Math.abs(diff) <= w.arc * 0.5 + 0.25 || d < 58) damageEnemy(e, w.dmg * dmgMult * (step === 1 ? 1.15 : 1.0), ax * w.kb, ay * w.kb);
               }
             }
           } else {
-            const wr = w.range + 48;
-            slashes.push({ kind: 'whirl', dir: 1, x: p.x, y: p.y - 26, angle: p.angle, arc: Math.PI * 2, range: wr, col: '#ff2b3a', peakW: 32, life: 0.36, max: 0.36 });
-            slashes.push({ kind: 'whirl', dir: -1, x: p.x, y: p.y - 26, angle: p.angle, arc: Math.PI * 2, range: wr - 18, col: '#1a0b0e', peakW: 18, life: 0.32, max: 0.32 });
-            burst(p.x, p.y - 26, '#ff2b3a', 22, 300);
-            burst(p.x, p.y - 26, '#ffe047', 12, 220);
-            addShake(7.5, 0.16);
+            const wr = w.range + 28;
+            slashes.push({ kind: 'whirl', dir: 1, x: p.x, y: p.y - 26, angle: p.angle, arc: Math.PI * 2, range: wr, col: '#e6192e', peakW: 18, life: 0.26, max: 0.26 });
+            slashes.push({ kind: 'whirl', dir: -1, x: p.x, y: p.y - 26, angle: p.angle, arc: Math.PI * 2, range: wr - 10, col: '#14090b', peakW: 10, life: 0.24, max: 0.24 });
+            projectiles.push({
+              player: true, x: p.x + ax * 26, y: p.y - 28 + ay * 26,
+              vx: ax * 760, vy: ay * 760, r: 10, dmg: w.dmg * dmgMult * 0.85, kb: w.kb * 0.8,
+              life: 0.42, col: '#e6192e', kind: 'orb', pierce: true, hitSet: new Set()
+            });
+            addShake(4.5, 0.12);
             for (let i = enemies.length - 1; i >= 0; i--) {
               const e = enemies[i], dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
               if (d <= wr + e.r) {
                 const ux = dx / (d || 1), uy = dy / (d || 1);
-                damageEnemy(e, w.dmg * dmgMult * 1.65, ux * w.kb * 1.5, uy * w.kb * 1.5);
+                damageEnemy(e, w.dmg * dmgMult * 1.45, ux * w.kb * 1.3, uy * w.kb * 1.3);
+              }
+            }
+          }
+        } else if (w.id === 12) {
+          // ESPADA DE FERROTIA (12) — sleek wine-colored blade, crisp classic sword feel
+          sfx.slash(step);
+          p.atkKind = step === 0 ? 'slash_down' : (step === 1 ? 'slash_up' : 'lunge_spin');
+          const lunge = step === 2 ? 16 : 6;
+          p.x += ax * lunge; p.y += ay * lunge;
+          resolveCollisions(p, 20);
+          if (step < 2) {
+            slashes.push({ kind: 'arc', dir: step === 0 ? 1 : -1, x: p.x, y: p.y - 28, angle: p.angle, arc: w.arc, range: w.range, col: '#b02446', peakW: 18, life: 0.19, max: 0.19 });
+            addShake(2.4, 0.07);
+            for (let i = enemies.length - 1; i >= 0; i--) {
+              const e = enemies[i], dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+              if (d <= w.range + e.r) {
+                let diff = Math.atan2(dy, dx) - p.angle;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                if (Math.abs(diff) <= w.arc * 0.5 + 0.25 || d < 52) damageEnemy(e, w.dmg * dmgMult * (step === 1 ? 1.12 : 1.0), ax * w.kb, ay * w.kb);
+              }
+            }
+          } else {
+            const wr = w.range + 22;
+            slashes.push({ kind: 'whirl', dir: 1, x: p.x, y: p.y - 26, angle: p.angle, arc: Math.PI * 2, range: wr, col: '#b02446', peakW: 20, life: 0.28, max: 0.28 });
+            burst(p.x, p.y - 26, '#d6336c', 12, 200);
+            addShake(3.8, 0.11);
+            for (let i = enemies.length - 1; i >= 0; i--) {
+              const e = enemies[i], dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+              if (d <= wr + e.r) {
+                const ux = dx / (d || 1), uy = dy / (d || 1);
+                damageEnemy(e, w.dmg * dmgMult * 1.45, ux * w.kb * 1.25, uy * w.kb * 1.25);
               }
             }
           }
@@ -2346,13 +2496,19 @@
         burst(e.x, e.y - 30, e.scol, e.boss ? 22 : 12, e.boss ? 220 : 150);
         if (e.boss) {
           addShake(10, 0.4);
-          gold += 18; wood += 8;
-          showToast('REI ABACAXI DERROTADO!', '+' + e.pts + ' pts, +18 Ouro e +8 Madeira!', 3.0);
+          gold += 18; wood += 8; invMats.diamante += 1; invMats.cristal += 1;
+          showToast('REI ABACAXI DERROTADO!', '+' + e.pts + ' pts, +18 Ouro, +1 Diamante!', 3.0);
           for (let k = 0; k < 5; k++) { const a = Math.PI * 2 * k / 5; spawnDrop(e.x + Math.cos(a) * 34, e.y + Math.sin(a) * 34, 'xp', 32); }
           spawnDrop(e.x - 24, e.y + 14, 'bread');
           spawnDrop(e.x + 24, e.y + 14, 'potion');
           spawnDrop(e.x, e.y, 'key', 0, nextNeededKey());
         } else {
+          if (e.kind === 'golem_pedra') { invMats.pedra += 2; invMats.ferro += 1; if (Math.random() < 0.5) invMats.carvao += 1; addFloat(e.x, e.y - 44, '+Pedra +Ferro', '#ced4da'); }
+          else if (e.kind === 'aranha_bosque') { invMats.fibra += 2; if (Math.random() < 0.6) invMats.couro += 1; addFloat(e.x, e.y - 44, '+Fibra', '#8ce99a'); }
+          else if (e.kind === 'cavaleiro_vinho') { gold += 4; invMats.cristal += 1; if (Math.random() < 0.35) invMats.diamante += 1; addFloat(e.x, e.y - 44, '+4 Ouro +Cristal', '#ffccd5'); }
+          else if (e.kind === 'maca_sombria') { invMats.carvao += 1; if (Math.random() < 0.4) invMats.cristal += 1; }
+          else if (e.kind === 'morango_fogo') { invMats.cobre += 1; if (Math.random() < 0.35) invMats.bolo_rosa += 1; }
+          else if (e.kind === 'espectro_nevoa') { invMats.cristal += 1; if (Math.random() < 0.35) invMats.cafe_expresso += 1; }
           spawnDrop(e.x, e.y, 'xp', e.xp);
           gold += 2;
           if (Math.random() < 0.38) { wood += 1; addFloat(e.x, e.y - 52, '+1 Madeira', '#e8b87d'); }
@@ -2721,7 +2877,7 @@
           if (ml > 1) { mx /= ml; my /= ml; }
           if (wantDash) tryDash(p, mx, my);
 
-          const spd = playerSpeed * (p.turboLeft > 0 ? 1.42 : 1);
+          const spd = playerSpeed * (p.turboLeft > 0 ? 1.42 : 1) * (foodSpeedT > 0 ? 1.28 : 1);
           if (p.dashTimer > 0) {
             p.dashTimer -= dt;
             p.x += p.dashDx * spd * 2.95 * dt; p.y += p.dashDy * spd * 2.95 * dt;
@@ -2865,17 +3021,25 @@
 
         checkChests();
 
-        // Spawning
+        // Food buff timers (Stardew Valley foods!)
+        if (foodSpeedT > 0) foodSpeedT = Math.max(0, foodSpeedT - dt);
+        if (foodDmgT > 0) foodDmgT = Math.max(0, foodDmgT - dt);
+        if (foodShieldT > 0) foodShieldT = Math.max(0, foodShieldT - dt);
+
+        // Spawning (with many varied enemy types!)
         spawnTimer -= dt;
         const pScale = players.length === 3 ? 1.65 : (players.length === 2 ? 1.35 : 1);
         const pDelay = players.length === 3 ? 0.68 : (players.length === 2 ? 0.80 : 1);
         const maxE = Math.min(54, Math.round((10 + level * 4) * pScale));
         if (spawnTimer <= 0 && enemies.length < maxE) {
-          spawnTimer = Math.max(0.32, (1.55 - (level - 1) * 0.11) * pDelay);
-          const r = Math.random();
-          let k = 'maca_podre';
-          if (level >= 3 && r < 0.30) k = 'uva_podre';
-          else if (level >= 2 && r < 0.62) k = 'banana_podre';
+          spawnTimer = Math.max(0.32, (1.50 - (level - 1) * 0.11) * pDelay);
+          const pool = ['maca_podre', 'banana_podre', 'aranha_bosque'];
+          if (level >= 2) pool.push('uva_podre', 'maca_sombria', 'golem_pedra');
+          if (level >= 3) pool.push('morango_fogo', 'espectro_nevoa');
+          if (level >= 4) pool.push('cavaleiro_vinho');
+          // Occasionally spawn a rarer monster even at level 1 so players see the variety right away!
+          if (Math.random() < 0.22) pool.push('maca_sombria', 'morango_fogo', 'golem_pedra', 'cavaleiro_vinho');
+          const k = pool[Math.floor(Math.random() * pool.length)];
           const sp = pickSpawnPos(); spawnEnemyKind(k, sp.x, sp.y);
         }
         freshTimer -= dt;
@@ -3261,8 +3425,6 @@
           ctx.globalAlpha = 0.78;
         }
         if (p.invuln > 0 && !p.downed && Math.floor(p.invuln * 16) % 2 === 0) ctx.globalAlpha = 0.62;
-        if (p.turboLeft > 0) ctx.filter = 'brightness(1.08) saturate(1.15)';
-        else if (p.idx === 1 && !p.downed) ctx.filter = 'hue-rotate(8deg) brightness(1.04)';
 
         // Smooth visual turn + subtle whirlwind spin
         ctx.scale(facing, 1);
@@ -3298,13 +3460,9 @@
             ctx.translate(16, 12);
             ctx.rotate(p.curWeaponRot);
             if (w.id === 11) {
-              drawImgPivot(imgs.arma_lamina_enxofre, 6, -4, 0.44, 0.18, 0.82, 0.28);
-              const eR = 9 + Math.sin(simTime * 12) * 3;
-              ctx.globalAlpha = 0.38;
-              ctx.fillStyle = '#ff2b3a';
-              ctx.beginPath(); ctx.arc(24, -22, eR, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#ffe047';
-              ctx.beginPath(); ctx.arc(20 + Math.sin(simTime * 15) * 6, -18 + Math.cos(simTime * 13) * 6, 3.2, 0, Math.PI * 2); ctx.fill();
+              drawImgPivot(imgs.arma_lamina_enxofre, 6, -4, 0.42, 0.16, 0.84, 0.28);
+            } else if (w.id === 12) {
+              drawImgPivot(imgs.arma_espada_ferrotia, 4, -2, 0.44, 0.26, 0.74, 0.16);
             } else {
               const wk = imgs[w.key];
               if (wk) drawImgPivot(wk, 4, -2, 0.40, 0.28, 0.72, 0.18);
@@ -3408,7 +3566,9 @@
           ctx.beginPath(); ctx.arc(17, -17, sR, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         } else if (w.id === 11) {
-          drawImgPivot(imgs.arma_lamina_enxofre, 4, -2, 0.52, 0.18, 0.82, 0.20);
+          drawImgPivot(imgs.arma_lamina_enxofre, 4, -2, 0.48, 0.16, 0.84, 0.20);
+        } else if (w.id === 12) {
+          drawImgPivot(imgs.arma_espada_ferrotia, 2, 0, 0.44, 0.26, 0.74, 0.14);
         }
         ctx.restore(); // end weapon
         ctx.restore(); // end front arm
@@ -3592,6 +3752,68 @@
             rg.addColorStop(1, 'rgba(105, 166, 69, 0)');
             ctx.fillStyle = rg;
             ctx.beginPath(); ctx.ellipse(b.x, b.y + 18, b.radius * 0.68, b.radius * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+          } else if (b.type === 'ruin') {
+            // Casa Abandonada — weathered cottage with mossy cracked stone floor
+            ctx.fillStyle = 'rgba(72, 68, 60, 0.65)';
+            ctx.beginPath(); ctx.ellipse(b.x, b.y + 14, 120, 74, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#5c4b3b'; ctx.strokeStyle = '#2d1e12'; ctx.lineWidth = 4;
+            ctx.fillRect(b.x - 62, b.y - 42, 124, 72); ctx.strokeRect(b.x - 62, b.y - 42, 124, 72);
+            // Cracked dark mossy roof
+            ctx.fillStyle = '#3b3e36';
+            ctx.beginPath(); ctx.moveTo(b.x - 74, b.y - 36); ctx.lineTo(b.x, b.y - 90); ctx.lineTo(b.x + 74, b.y - 36); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Broken doorway & plank
+            ctx.fillStyle = '#1f1610'; ctx.fillRect(b.x - 16, b.y - 8, 32, 38);
+            ctx.fillStyle = '#7d5c3a'; ctx.fillRect(b.x - 20, b.y + 2, 40, 7);
+            // Label
+            ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1e120a';
+            ctx.strokeText('Casa Abandonada', b.x, b.y - 98); ctx.fillStyle = '#e9ecef'; ctx.fillText('Casa Abandonada', b.x, b.y - 98);
+          } else if (b.type === 'castle') {
+            // Castelo da Vila — grand stone fortress with twin towers and wine banners!
+            ctx.fillStyle = 'rgba(130, 124, 114, 0.65)';
+            ctx.beginPath(); ctx.ellipse(b.x, b.y + 28, 175, 108, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#2b221e'; ctx.lineWidth = 4;
+            // Main keep wall
+            ctx.fillStyle = '#8a857e';
+            ctx.fillRect(b.x - 102, b.y - 68, 204, 116); ctx.strokeRect(b.x - 102, b.y - 68, 204, 116);
+            // Left & Right towers
+            ctx.fillStyle = '#75706a';
+            ctx.fillRect(b.x - 122, b.y - 106, 48, 158); ctx.strokeRect(b.x - 122, b.y - 106, 48, 158);
+            ctx.fillRect(b.x + 74, b.y - 106, 48, 158); ctx.strokeRect(b.x + 74, b.y - 106, 48, 158);
+            // Wine-red tower roofs & banners (Ferrotia colors!)
+            ctx.fillStyle = '#8c1d3d';
+            ctx.beginPath(); ctx.moveTo(b.x - 128, b.y - 104); ctx.lineTo(b.x - 98, b.y - 148); ctx.lineTo(b.x - 68, b.y - 104); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(b.x + 68, b.y - 104); ctx.lineTo(b.x + 98, b.y - 148); ctx.lineTo(b.x + 128, b.y - 104); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Battlements
+            ctx.fillStyle = '#99948d';
+            for (let i = -3; i <= 3; i += 2) ctx.fillRect(b.x + i * 20 - 10, b.y - 80, 20, 14);
+            // Grand wooden arched gate
+            ctx.fillStyle = '#3b2416';
+            ctx.beginPath(); ctx.arc(b.x, b.y + 8, 28, Math.PI, 0); ctx.lineTo(b.x + 28, b.y + 48); ctx.lineTo(b.x - 28, b.y + 48); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1e120a';
+            ctx.strokeText('Castelo de Ferrotia', b.x, b.y - 154); ctx.fillStyle = '#ffccd5'; ctx.fillText('Castelo de Ferrotia', b.x, b.y - 154);
+          } else if (b.type === 'mine') {
+            // Mina de Minérios — rocky cavern entrance with timber beams & rails!
+            ctx.fillStyle = 'rgba(84, 80, 76, 0.72)';
+            ctx.beginPath(); ctx.ellipse(b.x, b.y + 20, 138, 86, 0, 0, Math.PI * 2); ctx.fill();
+            // Rocky mountain mound
+            ctx.fillStyle = '#63605c'; ctx.strokeStyle = '#26221e'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(b.x, b.y - 6, 86, Math.PI, 0); ctx.lineTo(b.x + 92, b.y + 26); ctx.lineTo(b.x - 92, b.y + 26); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Dark cave opening
+            ctx.fillStyle = '#151210';
+            ctx.beginPath(); ctx.arc(b.x, b.y + 10, 42, Math.PI, 0); ctx.lineTo(b.x + 42, b.y + 28); ctx.lineTo(b.x - 42, b.y + 28); ctx.closePath(); ctx.fill();
+            // Timber support frame
+            ctx.fillStyle = '#7c4d25';
+            ctx.fillRect(b.x - 48, b.y - 36, 12, 64); ctx.fillRect(b.x + 36, b.y - 36, 12, 64); ctx.fillRect(b.x - 54, b.y - 44, 108, 12);
+            // Minecart rails coming out
+            ctx.strokeStyle = '#adb5bd'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(b.x - 16, b.y + 24); ctx.lineTo(b.x - 16, b.y + 82); ctx.moveTo(b.x + 16, b.y + 24); ctx.lineTo(b.x + 16, b.y + 82); ctx.stroke();
+            ctx.strokeStyle = '#5c3b1e'; ctx.lineWidth = 4;
+            for (let ry = 36; ry <= 76; ry += 14) { ctx.beginPath(); ctx.moveTo(b.x - 22, b.y + ry); ctx.lineTo(b.x + 22, b.y + ry); ctx.stroke(); }
+            // Sparkling crystal hint inside cave
+            ctx.fillStyle = '#74c0fc'; ctx.beginPath(); ctx.arc(b.x - 10, b.y + 2, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(b.x + 12, b.y - 4, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1e120a';
+            ctx.strokeText('Mina de Minérios', b.x, b.y - 100); ctx.fillStyle = '#a5d8ff'; ctx.fillText('Mina de Minérios', b.x, b.y - 100);
           }
         }
 
@@ -3874,8 +4096,14 @@
           ctx.translate(e.x, ey);
           ctx.rotate(tilt);
           ctx.scale(sqX, sqY);
+          if (e.tint) {
+            ctx.save();
+            ctx.fillStyle = e.tint;
+            ctx.beginPath(); ctx.ellipse(0, -24, e.r * 1.18, e.r * 1.12, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
           if (e.flash > 0) ctx.globalAlpha = 0.80;
-          drawImgAnchored(imgs[spriteKey] || imgs[e.kind], 0, 0, e.scl, 0.86, e.flip);
+          drawImgAnchored(imgs[spriteKey] || imgs[e.base || e.kind], 0, 0, e.scl, 0.86, e.flip);
           if (e.flash > 0) {
             ctx.globalAlpha = 0.48; ctx.fillStyle = '#ffffff';
             ctx.beginPath(); ctx.ellipse(0, -24, e.r * 0.92, e.r * 0.92, 0, 0, Math.PI * 2); ctx.fill();
@@ -4151,7 +4379,7 @@
         for (const b of nb) {
           const [mx, my] = toB(b.x, b.y);
           const br = Math.max(10, (b.radius / range) * r);
-          const col = b.type === 'autumn' ? 'rgba(245,159,0,0.48)' : (b.type === 'lavender' ? 'rgba(177,151,252,0.48)' : (b.type === 'pond' ? 'rgba(64,181,230,0.62)' : 'rgba(218,184,122,0.58)'));
+          const col = b.type === 'autumn' ? 'rgba(245,159,0,0.48)' : (b.type === 'lavender' ? 'rgba(177,151,252,0.48)' : (b.type === 'pond' ? 'rgba(64,181,230,0.62)' : (b.type === 'castle' ? 'rgba(166,30,77,0.82)' : (b.type === 'mine' ? 'rgba(116,143,252,0.78)' : (b.type === 'ruin' ? 'rgba(173,181,189,0.70)' : 'rgba(218,184,122,0.58)')))));
           mapCtx.fillStyle = col;
           mapCtx.beginPath(); mapCtx.arc(mx, my, br, 0, Math.PI * 2); mapCtx.fill();
         }
@@ -4218,46 +4446,192 @@
         renderInv();
       }
 
+      function eatStardewFood(key, name, heal, opts = {}) {
+        if ((invMats[key] || 0) <= 0 || !players[0]) return;
+        const p = players[0];
+        invMats[key]--;
+        if (opts.teamHeal) {
+          players.forEach(pl => { if (!pl.downed) pl.hp = Math.min(pl.maxHp, pl.hp + heal); });
+        } else {
+          p.hp = Math.min(p.maxHp, p.hp + heal);
+        }
+        if (opts.speedT) foodSpeedT = Math.max(foodSpeedT, opts.speedT);
+        if (opts.dmgT) foodDmgT = Math.max(foodDmgT, opts.dmgT);
+        if (opts.shieldT) foodShieldT = Math.max(foodShieldT, opts.shieldT);
+        sfx.heal();
+        addFloat(p.x, p.y - 72, `${name}! +${heal} ❤`, '#73ff73');
+        syncHud();
+        renderInv();
+      }
+
       function renderInv() {
-        document.getElementById('invRes').textContent = `Madeira: ${wood} • Ouro: ${gold} • Construções: ${builds.length}`;
+        document.getElementById('invRes').textContent =
+          `Mad:${wood} • Ouro:${gold} • Ped:${invMats.pedra||0} • Fib:${invMats.fibra||0} • Fer:${invMats.ferro||0} • Dia:${invMats.diamante||0} • Esm:${invMats.esmeralda||0}`;
+
+        // Update active tab buttons
+        document.querySelectorAll('#invTabs .ark-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === invTab);
+        });
+
+        // Weapons grid (shown on 'all' and 'weapons')
         const wGrid = document.getElementById('invWeapons');
         wGrid.innerHTML = '';
-        WEAPONS.forEach(w => {
-          const owned = !!unlockedWeapons[w.id];
-          const eq = players[0] && players[0].weaponIdx === w.id;
-          const card = document.createElement('div');
-          card.className = 'inv-card' + (!owned ? ' locked' : (eq ? ' equipped' : ''));
-          card.innerHTML = `<img src="${SPRITE_DATA[w.key]}" alt=""/><span>${w.name}</span><span class="ic-sub">${!owned ? (w.id === 11 ? 'Secreta' : (w.id >= 8 ? 'Forja' : 'Baú')) : (eq ? 'Equipada' : 'Equipar')}</span>`;
-          if (owned) card.onclick = () => { if (players[0]) { players[0].weaponIdx = w.id; sfx.key(); syncHud(); renderInv(); } };
-          wGrid.appendChild(card);
-        });
+        if (invTab === 'all' || invTab === 'weapons') {
+          wGrid.style.display = 'grid';
+          WEAPONS.forEach(w => {
+            const owned = !!unlockedWeapons[w.id];
+            const eq = players[0] && players[0].weaponIdx === w.id;
+            const rCls = w.id === 12 ? ' rarity-wine' : (w.id === 11 ? ' rarity-legend' : (w.id >= 8 ? ' rarity-epic' : (w.id >= 4 ? ' rarity-rare' : '')));
+            const card = document.createElement('div');
+            card.className = 'inv-card' + rCls + (!owned ? ' locked' : (eq ? ' equipped' : ''));
+            const lockTxt = w.id === 12 ? 'Craft/Forja' : (w.id === 11 ? 'Secreta' : (w.id >= 8 ? 'Forja' : 'Baú'));
+            card.innerHTML = `<img src="${SPRITE_DATA[w.key]}" alt=""/><span>${w.name}</span><span class="ic-sub">${!owned ? lockTxt : (eq ? 'Equipada' : `${w.dmg} Dano`)}</span>`;
+            if (owned) card.onclick = () => { if (players[0]) { players[0].weaponIdx = w.id; sfx.key(); syncHud(); renderInv(); } };
+            wGrid.appendChild(card);
+          });
+        } else {
+          wGrid.style.display = 'none';
+        }
+
+        // Backpack items (resources, Stardew Valley foods, consumables, keys)
         const iGrid = document.getElementById('invItems');
         iGrid.innerHTML = '';
         const items = [
-          { ico: SPRITE_DATA.min_madeira, name: 'Madeira', sub: 'x' + wood },
-          { ico: SPRITE_DATA.min_ouro, name: 'Ouro', sub: 'x' + gold },
-          { ico: SPRITE_DATA.min_carvao, name: 'Carvão', sub: 'x' + invMats.carvao },
-          { ico: SPRITE_DATA.min_ferro, name: 'Ferro', sub: 'x' + invMats.ferro },
-          { ico: SPRITE_DATA.min_cobre, name: 'Cobre', sub: 'x' + invMats.cobre },
-          { ico: SPRITE_DATA.min_esmeralda, name: 'Esmeralda', sub: 'x' + invMats.esmeralda },
-          { ico: SPRITE_DATA.min_diamante, name: 'Diamante', sub: 'x' + invMats.diamante },
-          { ico: SPRITE_DATA.maca_fresca, name: 'Maçã Fresca', sub: 'x' + invMats.maca + ' (Comer)', fn: () => eatFreshFruit('maca', 'Maçã') },
-          { ico: SPRITE_DATA.melancia_fresca, name: 'Melancia', sub: 'x' + invMats.melancia + ' (Comer)', fn: () => eatFreshFruit('melancia', 'Melancia') },
-          { ico: SPRITE_DATA.pera_fresca, name: 'Pera Fresca', sub: 'x' + invMats.pera + ' (Comer)', fn: () => eatFreshFruit('pera', 'Pera') },
-          { ico: SPRITE_DATA.banana_doce, name: 'Banana Doce', sub: 'x' + invMats.banana + ' (Comer)', fn: () => eatFreshFruit('banana', 'Banana') },
-          { ico: SPRITE_DATA.pao, name: 'Pão', sub: 'x' + breadCount + ' (Usar)', fn: () => { useBread(players[0]); renderInv(); } },
-          { ico: SPRITE_DATA.pocao_azul, name: 'Poção Azul', sub: 'x' + potionCount + ' (Usar)', fn: () => { usePotion(); renderInv(); } },
-          { ico: SPRITE_DATA.chave_prata, name: 'Chave Prata', sub: 'x' + (invKeys.prata || 0) },
-          { ico: SPRITE_DATA.chave_verde, name: 'Chave Verde', sub: 'x' + (invKeys.verde || 0) },
-          { ico: SPRITE_DATA.chave_vermelha, name: 'Chave Verm.', sub: 'x' + (invKeys.vermelha || 0) },
-          { ico: SPRITE_DATA.chave_azul, name: 'Chave Azul', sub: 'x' + (invKeys.azul || 0) }
+          // Resources (mats)
+          { cat: 'mats', ico: SPRITE_DATA.min_madeira, name: 'Madeira', qty: wood, sub: 'Recurso' },
+          { cat: 'mats', ico: SPRITE_DATA.min_ouro, name: 'Ouro', qty: gold, sub: 'Moeda' },
+          { cat: 'mats', emoji: '🪨', name: 'Pedra', qty: invMats.pedra || 0, sub: 'ARK' },
+          { cat: 'mats', emoji: '🌿', name: 'Fibra', qty: invMats.fibra || 0, sub: 'ARK' },
+          { cat: 'mats', emoji: '🧥', name: 'Couro', qty: invMats.couro || 0, sub: 'ARK' },
+          { cat: 'mats', emoji: '🔮', name: 'Cristal', qty: invMats.cristal || 0, sub: 'Raro', rar: 'rarity-rare' },
+          { cat: 'mats', ico: SPRITE_DATA.min_carvao, name: 'Carvão', qty: invMats.carvao || 0, sub: 'Minério' },
+          { cat: 'mats', ico: SPRITE_DATA.min_ferro, name: 'Ferro', qty: invMats.ferro || 0, sub: 'Minério' },
+          { cat: 'mats', ico: SPRITE_DATA.min_cobre, name: 'Cobre', qty: invMats.cobre || 0, sub: 'Minério' },
+          { cat: 'mats', ico: SPRITE_DATA.min_esmeralda, name: 'Esmeralda', qty: invMats.esmeralda || 0, sub: 'Épico', rar: 'rarity-epic' },
+          { cat: 'mats', ico: SPRITE_DATA.min_diamante, name: 'Diamante', qty: invMats.diamante || 0, sub: 'Lendário', rar: 'rarity-legend' },
+          // Stardew Valley & fresh foods (foods)
+          { cat: 'foods', ico: SPRITE_DATA.maca_fresca, name: 'Maçã Fresca', qty: invMats.maca || 0, sub: '+1 ❤ Comer', fn: () => eatFreshFruit('maca', 'Maçã') },
+          { cat: 'foods', ico: SPRITE_DATA.melancia_fresca, name: 'Melancia', qty: invMats.melancia || 0, sub: '+1 ❤ Turbo', fn: () => eatFreshFruit('melancia', 'Melancia') },
+          { cat: 'foods', ico: SPRITE_DATA.pera_fresca, name: 'Pera Fresca', qty: invMats.pera || 0, sub: '+1 ❤ Comer', fn: () => eatFreshFruit('pera', 'Pera') },
+          { cat: 'foods', ico: SPRITE_DATA.banana_doce, name: 'Banana Doce', qty: invMats.banana || 0, sub: '+1 ❤ Comer', fn: () => eatFreshFruit('banana', 'Banana') },
+          { cat: 'foods', emoji: '🍰', name: 'Bolo Rosa', qty: invMats.bolo_rosa || 0, sub: '+2❤ +Dano', rar: 'rarity-epic', fn: () => eatStardewFood('bolo_rosa', 'Bolo Rosa', 2, { dmgT: 25 }) },
+          { cat: 'foods', emoji: '🍲', name: 'Sopa Abóbora', qty: invMats.sopa_abobora || 0, sub: '+2❤ Escudo', rar: 'rarity-rare', fn: () => eatStardewFood('sopa_abobora', 'Sopa de Abóbora', 2, { shieldT: 28 }) },
+          { cat: 'foods', emoji: '☕', name: 'Café Expresso', qty: invMats.cafe_expresso || 0, sub: '+Velocidade', rar: 'rarity-legend', fn: () => eatStardewFood('cafe_expresso', 'Café Expresso', 1, { speedT: 32 }) },
+          { cat: 'foods', emoji: '🥗', name: 'Salada Vila', qty: invMats.salada_vila || 0, sub: '+2❤ Saúde', fn: () => eatStardewFood('salada_vila', 'Salada da Vila', 2) },
+          { cat: 'foods', emoji: '🥧', name: 'Torta Mirtilo', qty: invMats.torta_mirtilo || 0, sub: '+2❤ Time', rar: 'rarity-epic', fn: () => eatStardewFood('torta_mirtilo', 'Torta de Mirtilo', 2, { teamHeal: true }) },
+          { cat: 'foods', ico: SPRITE_DATA.pao, name: 'Pão Quente', qty: breadCount, sub: 'Usar', fn: () => { useBread(players[0]); renderInv(); } },
+          { cat: 'foods', ico: SPRITE_DATA.pocao_azul, name: 'Poção Azul', qty: potionCount, sub: 'Cura Time', rar: 'rarity-rare', fn: () => { usePotion(); renderInv(); } },
+          // Keys
+          { cat: 'mats', ico: SPRITE_DATA.chave_prata, name: 'Chave Prata', qty: invKeys.prata || 0, sub: 'Baú' },
+          { cat: 'mats', ico: SPRITE_DATA.chave_verde, name: 'Chave Verde', qty: invKeys.verde || 0, sub: 'Baú' },
+          { cat: 'mats', ico: SPRITE_DATA.chave_vermelha, name: 'Chave Verm.', qty: invKeys.vermelha || 0, sub: 'Baú' },
+          { cat: 'mats', ico: SPRITE_DATA.chave_azul, name: 'Chave Azul', qty: invKeys.azul || 0, sub: 'Baú' }
         ];
-        items.forEach(it => {
+        items.filter(it => invTab === 'all' || it.cat === invTab).forEach(it => {
           const card = document.createElement('div');
-          card.className = 'inv-card';
-          card.innerHTML = `<img src="${it.ico}" alt=""/><span>${it.name}</span><span class="ic-sub">${it.sub}</span>`;
-          if (it.fn) card.onclick = it.fn;
+          card.className = 'inv-card' + (it.rar ? ' ' + it.rar : '') + (it.qty <= 0 ? ' locked' : '');
+          const visual = it.ico ? `<img src="${it.ico}" alt=""/>` : `<div class="inv-ico-emoji">${it.emoji}</div>`;
+          card.innerHTML = `<span class="inv-qty">x${it.qty}</span>${visual}<span>${it.name}</span><span class="ic-sub">${it.sub}</span>`;
+          if (it.fn && it.qty > 0) card.onclick = it.fn;
           iGrid.appendChild(card);
+        });
+
+        // Center panel: Survivor portrait + stats + gear
+        const p1 = players[0];
+        document.getElementById('invCharPort').src = getSkinPortraitSrc();
+        document.getElementById('invCharName').textContent =
+          selectedSkin === 'assassino_neves' ? 'Assassino de Neves' : (selectedSkin === 'panda_vermelho' ? 'Panda Vermelho' : 'Capivara');
+        const effDmg = Math.round(dmgMult * (foodDmgT > 0 ? 1.25 : 1) * (gear.amulet ? 1.25 : 1) * 100);
+        const effSpd = Math.round(playerSpeed * (foodSpeedT > 0 ? 1.28 : 1) * (gear.boots ? 1.18 : 1));
+        document.getElementById('invStats').innerHTML = `
+          <div class="ark-stat">Vida <b>${p1 ? p1.hp + '/' + p1.maxHp : '-'}</b></div>
+          <div class="ark-stat">Nível <b>${level}</b></div>
+          <div class="ark-stat">Dano <b>${effDmg}%</b></div>
+          <div class="ark-stat">Vel. <b>${effSpd}</b></div>
+          <div class="ark-stat">Ouro <b>${gold}</b></div>
+          <div class="ark-stat">Obras <b>${builds.length}</b></div>
+        `;
+        const eqNames = [];
+        if (gear.pickaxe) eqNames.push('⛏ Picareta de Ferro');
+        if (gear.armor) eqNames.push('🛡 Armadura de Couro');
+        if (gear.boots) eqNames.push('👢 Botas de Vento');
+        if (gear.amulet) eqNames.push('📿 Amuleto do Lobo');
+        if (foodDmgT > 0) eqNames.push(`🍰 +Dano (${Math.ceil(foodDmgT)}s)`);
+        if (foodSpeedT > 0) eqNames.push(`☕ +Vel. (${Math.ceil(foodSpeedT)}s)`);
+        if (foodShieldT > 0) eqNames.push(`🍲 Escudo (${Math.ceil(foodShieldT)}s)`);
+        document.getElementById('invGear').innerHTML = eqNames.length ? eqNames.join('<br/>') : 'Crie equipamentos ao lado →';
+
+        // Right panel: ARK & Stardew quick-craft engrams!
+        const cList = document.getElementById('invCraftList');
+        cList.innerHTML = '';
+        const recipes = [
+          {
+            name: '🍷 Espada de Ferrotia', desc: 'Espada normal cor de vinho (54 Dano)', cost: unlockedWeapons[12] ? 'Criada!' : '1 Fer • 1 Ouro',
+            ok: !unlockedWeapons[12] && invMats.ferro >= 1 && gold >= 1,
+            run: () => { invMats.ferro -= 1; gold -= 1; unlockedWeapons[12] = true; if (players[0]) players[0].weaponIdx = 12; sfx.levelup(); showToast('ESPADA DE FERROTIA!', 'Espada cor de vinho criada e equipada!', 3.0); }
+          },
+          {
+            name: '⛏ Picareta de Ferro', desc: '+50% dano ao quebrar minérios e árvores', cost: gear.pickaxe ? 'Feita!' : '2 Fer • 2 Mad',
+            ok: !gear.pickaxe && invMats.ferro >= 2 && wood >= 2,
+            run: () => { invMats.ferro -= 2; wood -= 2; gear.pickaxe = true; sfx.chest(); }
+          },
+          {
+            name: '🛡 Armadura de Couro', desc: 'Aumenta a vida máxima do time!', cost: gear.armor ? 'Feita!' : '2 Couro • 2 Fib',
+            ok: !gear.armor && invMats.couro >= 2 && invMats.fibra >= 2,
+            run: () => { invMats.couro -= 2; invMats.fibra -= 2; gear.armor = true; players.forEach(p => { p.maxHp = Math.min(8, p.maxHp + 1); p.hp = Math.min(p.maxHp, p.hp + 1); }); sfx.chest(); }
+          },
+          {
+            name: '👢 Botas de Vento', desc: '+18% Velocidade permanente', cost: gear.boots ? 'Feita!' : '2 Couro • 2 Ouro',
+            ok: !gear.boots && invMats.couro >= 2 && gold >= 2,
+            run: () => { invMats.couro -= 2; gold -= 2; gear.boots = true; playerSpeed += 38; sfx.chest(); }
+          },
+          {
+            name: '📿 Amuleto do Lobo', desc: '+25% Dano permanente', cost: gear.amulet ? 'Feita!' : '1 Cris • 3 Ouro',
+            ok: !gear.amulet && invMats.cristal >= 1 && gold >= 3,
+            run: () => { invMats.cristal -= 1; gold -= 3; gear.amulet = true; dmgMult *= 1.25; sfx.levelup(); }
+          },
+          {
+            name: '🍰 Bolo Rosa (Stardew)', desc: '+2 ❤ e +25% Dano por 25s', cost: '1 Maçã • 2 Ouro',
+            ok: invMats.maca >= 1 && gold >= 2,
+            run: () => { invMats.maca -= 1; gold -= 2; invMats.bolo_rosa = (invMats.bolo_rosa || 0) + 1; sfx.key(); }
+          },
+          {
+            name: '🍲 Sopa de Abóbora', desc: '+2 ❤ e Escudo por 28s', cost: '1 Pera • 1 Carvão',
+            ok: invMats.pera >= 1 && invMats.carvao >= 1,
+            run: () => { invMats.pera -= 1; invMats.carvao -= 1; invMats.sopa_abobora = (invMats.sopa_abobora || 0) + 1; sfx.key(); }
+          },
+          {
+            name: '☕ Café Expresso', desc: '+Velocidade por 32s', cost: '2 Ouro',
+            ok: gold >= 2,
+            run: () => { gold -= 2; invMats.cafe_expresso = (invMats.cafe_expresso || 0) + 1; sfx.key(); }
+          },
+          {
+            name: '🥧 Torta de Mirtilo', desc: 'Cura TODO o time (+2 ❤)', cost: '1 Ban • 1 Mel',
+            ok: invMats.banana >= 1 && invMats.melancia >= 1,
+            run: () => { invMats.banana -= 1; invMats.melancia -= 1; invMats.torta_mirtilo = (invMats.torta_mirtilo || 0) + 1; sfx.key(); }
+          },
+          {
+            name: '🧪 Poção Azul', desc: 'Cura o time inteiro', cost: '3 Ouro',
+            ok: gold >= 3,
+            run: () => { gold -= 3; potionCount++; sfx.key(); }
+          },
+          {
+            name: '🥖 Pão Quentinho', desc: 'Recupera +1 ❤', cost: '1 Mad • 1 Fib',
+            ok: wood >= 1 && invMats.fibra >= 1,
+            run: () => { wood -= 1; invMats.fibra -= 1; breadCount++; sfx.key(); }
+          }
+        ];
+        recipes.forEach(rc => {
+          const row = document.createElement('div');
+          row.className = 'ark-craft-row';
+          row.innerHTML = `<div><span class="ac-name">${rc.name}</span><span class="ac-desc">${rc.desc}</span></div>`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = rc.cost;
+          btn.disabled = !rc.ok;
+          btn.onclick = () => { if (!rc.ok) return; rc.run(); syncHud(); renderInv(); };
+          row.appendChild(btn);
+          cList.appendChild(row);
         });
       }
 
@@ -4468,6 +4842,9 @@
       document.getElementById('btnRetry').onclick = () => startGame(numPlayers);
       document.getElementById('btnInv').onclick = () => { if (mode === 'playing') setMode('inv'); else if (mode === 'inv') setMode('playing'); };
       document.getElementById('btnInvClose').onclick = () => { setMode('playing'); canvas.focus(); };
+      document.querySelectorAll('#invTabs .ark-tab').forEach(btn => {
+        btn.onclick = () => { invTab = btn.dataset.tab || 'all'; sfx.key(); renderInv(); };
+      });
       document.getElementById('btnInvBuild').onclick = () => { setMode('playing'); toggleBuildMode(true); canvas.focus(); };
       document.getElementById('btnBuild').onclick = () => { if (mode !== 'playing') setMode('playing'); toggleBuildMode(); canvas.focus(); };
       document.getElementById('btnBuildClose').onclick = () => toggleBuildMode(false);
