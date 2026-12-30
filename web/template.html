@@ -316,6 +316,24 @@
     .title-portrait img { width: 100%; height: 100%; object-fit: cover; }
     .mode-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .mode-row .gold-btn { flex: 1; min-width: 132px; padding: 12px 10px; font-size: 14px; }
+    .skin-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 2px 0; }
+    .skin-btn {
+      flex: 1; min-width: 112px; padding: 6px 8px; border-radius: 12px; cursor: pointer;
+      background: #3b2212; border: 2px solid #9e6b33; color: #fff6e0;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 800; transition: transform 0.08s ease;
+    }
+    .skin-btn img { width: 42px; height: 42px; object-fit: contain; pointer-events: none; }
+    .skin-btn.sel { background: #6b451e; border-color: #ffea61; box-shadow: 0 0 0 2px rgba(255,234,97,0.45); }
+    .skin-btn.neves { border-color: #c92a2a; }
+    .skin-btn.neves.sel { background: #3b1218; border-color: #ff4d5a; box-shadow: 0 0 12px rgba(255,43,58,0.55); }
+    .skin-btn .skin-tag { font-size: 9px; color: #ffd97d; font-weight: 700; }
+    #skinPassInput {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 3px solid #c92a2a; background: #1e0f12; color: #fff6e0;
+      font-size: 18px; font-weight: 800; text-align: center; letter-spacing: 3px;
+      outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation;
+    }
 
     .upgrade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
     @media (max-width: 560px) { .upgrade-grid { grid-template-columns: 1fr; } }
@@ -535,6 +553,23 @@
         <p class="hint">Controle: Analógico/D-Pad Mover &#8226; A/RT Atacar &#8226; B/X/LT Dash<br/>LB/RB Arma &#8226; Y Pão &#8226; Select Poção &#8226; Start Pausa<br/>Teclado: J1 WASD/Espaço/Shift/Q &#8226; J2 Setas/Enter///M<br/>J3 IJKL/U/O/Y</p>
         <div id="padStatus" class="pad-status">Verificando controles...</div>
         <div id="startBest" class="record">Recorde: 0 pts</div>
+        <div class="skin-row">
+          <button id="btnSkinCap" class="skin-btn sel" type="button">
+            <img id="icoSkinCap" alt="Capivara" />
+            <span>Capivara</span>
+            <span class="skin-tag">Clássica</span>
+          </button>
+          <button id="btnSkinPanda" class="skin-btn" type="button">
+            <img id="icoSkinPanda" alt="Panda Vermelho" />
+            <span>Panda Vermelho</span>
+            <span class="skin-tag">Liberada</span>
+          </button>
+          <button id="btnSkinNeves" class="skin-btn neves" type="button">
+            <img id="icoSkinNeves" alt="Assassino de Neves" />
+            <span>Assassino de Neves</span>
+            <span id="tagSkinNeves" class="skin-tag">🔒 Senha</span>
+          </button>
+        </div>
         <div class="mode-row">
           <button id="btn1P" class="gold-btn unselected" type="button">1 JOGADOR</button>
           <button id="btn2P" class="gold-btn unselected" type="button">2 JOGADORES</button>
@@ -645,6 +680,20 @@
         <button id="btnForgeClose" class="mini-btn" style="padding:9px;font-size:13px" type="button">Fechar (E / Esc)</button>
       </div>
     </div>
+
+    <!-- Secret Skin Password Overlay -->
+    <div id="ovSkinPass" class="overlay hidden" style="z-index:40">
+      <div class="modal" style="max-width:380px;border-color:#ff4d5a">
+        <h2 style="color:#ff6b78">Assassino de Neves</h2>
+        <p>Digite a senha secreta para liberar o lobo com duas katanas e a <strong>Lâmina de Enxofre e Dor</strong>!</p>
+        <input id="skinPassInput" type="password" inputmode="numeric" placeholder="Digite a senha..." autocomplete="off" />
+        <div id="skinPassErr" style="font-size:12px;font-weight:800;color:#ff8787;min-height:16px"></div>
+        <div style="display:flex;gap:8px;justify-content:center">
+          <button id="btnSkinPassOk" class="gold-btn" style="flex:1;padding:10px;font-size:14px" type="button">Desbloquear</button>
+          <button id="btnSkinPassCancel" class="mini-btn" style="padding:10px 16px;font-size:13px" type="button">Cancelar</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -683,10 +732,23 @@
         { id: 7, key: 'arma_espada_ferrote', name: 'Espada de Ferrote', short: 'Fer', type: 'melee', dmg: 46, cd: 0.30, range: 120, arc: 2.80, kb: 380, col: '#7ec8ff' },
         { id: 8, key: 'arma_espada_diamante', name: 'Espada de Diamante', short: 'Dia', type: 'melee', dmg: 74, cd: 0.25, range: 132, arc: 3.10, kb: 440, col: '#4de1ff' },
         { id: 9, key: 'arma_machado_esmeralda', name: 'Machado de Esmeralda', short: 'Esm', type: 'melee', dmg: 92, cd: 0.44, range: 142, arc: 4.10, kb: 500, col: '#40f270' },
-        { id: 10, key: 'arma_cajado_solar', name: 'Cajado Solar', short: 'Sol', type: 'ranged', dmg: 64, cd: 0.38, speed: 680, range: 540, kb: 260, col: '#ffae33' }
+        { id: 10, key: 'arma_cajado_solar', name: 'Cajado Solar', short: 'Sol', type: 'ranged', dmg: 64, cd: 0.38, speed: 680, range: 540, kb: 260, col: '#ffae33' },
+        { id: 11, key: 'arma_lamina_enxofre', name: 'Lâmina de Enxofre e Dor', short: 'Enx', type: 'melee', dmg: 125, cd: 0.22, range: 158, arc: 3.60, kb: 540, col: '#ff2b3a' }
       ];
 
-      // All 61 sprites (original 45 + hand-painted NPCs, secondary weapons, ores, wood & fresh fruits) are embedded as PNGs in SPRITE_DATA
+      // Skins (Capivara, Panda Vermelho, Assassino de Neves unlocked via secret code)
+      const SKIN_KEY = 'capivara_skin_sel_v1';
+      const NEVES_KEY = 'capivara_skin_neves_unlocked_v1';
+      const NEVES_PASS = '734200231';
+      let nevesUnlocked = false;
+      let selectedSkin = 'capivara';
+      try {
+        nevesUnlocked = localStorage.getItem(NEVES_KEY) === '1';
+        const savedSkin = localStorage.getItem(SKIN_KEY);
+        if (savedSkin === 'panda_vermelho' || (savedSkin === 'assassino_neves' && nevesUnlocked)) selectedSkin = savedSkin;
+      } catch (e) {}
+
+      // All sprites (original + hand-painted NPCs, weapons, ores, wood, fresh fruits & skins) are embedded as PNGs in SPRITE_DATA
 
       // Load embedded images
       const imgs = {};
@@ -697,10 +759,26 @@
       }
 
       // Bind static HUD images
-      document.getElementById('imgJ1Port').src = SPRITE_DATA.capivara_portrait;
-      document.getElementById('imgJ2Port').src = SPRITE_DATA.capivara_portrait;
-      document.getElementById('imgJ3Port').src = SPRITE_DATA.capivara_portrait;
-      document.getElementById('imgTitlePort').src = SPRITE_DATA.capivara_portrait;
+      document.getElementById('icoSkinCap').src = SPRITE_DATA.capivara_portrait;
+      document.getElementById('icoSkinPanda').src = SPRITE_DATA.skin_panda_vermelho;
+      document.getElementById('icoSkinNeves').src = SPRITE_DATA.skin_assassino_neves;
+      function getSkinPortraitSrc() {
+        if (selectedSkin === 'panda_vermelho') return SPRITE_DATA.skin_panda_vermelho;
+        if (selectedSkin === 'assassino_neves') return SPRITE_DATA.skin_assassino_neves;
+        return SPRITE_DATA.capivara_portrait;
+      }
+      function updateSkinUI() {
+        const src = getSkinPortraitSrc();
+        document.getElementById('imgJ1Port').src = src;
+        document.getElementById('imgJ2Port').src = src;
+        document.getElementById('imgJ3Port').src = src;
+        document.getElementById('imgTitlePort').src = src;
+        document.getElementById('btnSkinCap').classList.toggle('sel', selectedSkin === 'capivara');
+        document.getElementById('btnSkinPanda').classList.toggle('sel', selectedSkin === 'panda_vermelho');
+        document.getElementById('btnSkinNeves').classList.toggle('sel', selectedSkin === 'assassino_neves');
+        document.getElementById('tagSkinNeves').textContent = nevesUnlocked ? '⚡ Lâmina' : '🔒 Senha';
+      }
+      updateSkinUI();
       document.getElementById('hotBreadIco').src = SPRITE_DATA.pao;
       document.getElementById('hotPotionIco').src = SPRITE_DATA.pocao_azul;
       document.getElementById('dashBtnIco').src = SPRITE_DATA.icon_paw;
@@ -1393,7 +1471,7 @@
       let spawnTimer = 0.9, freshTimer = 6.5, firstKeyDropped = false;
       let shakeTime = 0, shakeMag = 0, hitstopTimer = 0;
       let playerSpeed = 248, dmgMult = 1, fireMult = 1, dashMaxCd = 1.65;
-      let unlockedWeapons = [true, false, false, false, true, true, true, false, false, false, false];
+      let unlockedWeapons = [true, false, false, false, true, true, true, false, false, false, false, false];
       let breadCount = 1, potionCount = 1;
       let invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
       let wood = 8, gold = 15;
@@ -1703,7 +1781,8 @@
         chestCycle = 1; lastBossLv = 0; spawnTimer = 0.7; freshTimer = 14;
         firstKeyDropped = false; shakeTime = 0; shakeMag = 0;
         playerSpeed = 248; dmgMult = 1; fireMult = 1; dashMaxCd = 1.65;
-        unlockedWeapons = [true, false, false, false, true, true, true, false, false, false, false];
+        const isNeves = selectedSkin === 'assassino_neves' && nevesUnlocked;
+        unlockedWeapons = [true, false, false, false, true, true, true, false, false, false, false, isNeves];
         breadCount = 1; potionCount = 1;
         invKeys = { prata: 0, verde: 0, vermelha: 0, azul: 0 };
         wood = 8; gold = 15; builds = []; buildMode = false; lastBiomeToast = '';
@@ -1717,6 +1796,7 @@
           : cnt === 2
             ? [createPlayer(0, 1185, 1085), createPlayer(1, 1265, 1085)]
             : [createPlayer(0, 1160, 1095), createPlayer(1, 1230, 1070), createPlayer(2, 1300, 1095)];
+        if (isNeves) players.forEach(p => { p.weaponIdx = 11; });
         enemies = []; projectiles = []; drops = []; slashes = []; particles = []; floats = []; ghosts = []; bolts = [];
         spawnChests();
         spawnInitialBreakables();
@@ -2167,6 +2247,51 @@
             });
           }
           addShake(isFinisher ? 4.2 : 2.2, 0.08);
+        } else if (w.id === 11) {
+          // LÂMINA DE ENXOFRE E DOR (11) — Dark Lord Vira-Blade energy!
+          sfx.slash(step);
+          p.atkKind = step === 0 ? 'slash_down' : (step === 1 ? 'slash_up' : 'lunge_spin');
+          const lunge = step === 2 ? 26 : 12;
+          p.x += ax * lunge; p.y += ay * lunge;
+          resolveCollisions(p, 20);
+          // Fire a fast piercing crimson/black shockwave blade forward
+          const wa = p.angle;
+          projectiles.push({
+            player: true, x: p.x + Math.cos(wa) * 28, y: p.y - 28 + Math.sin(wa) * 28,
+            vx: Math.cos(wa) * 760, vy: Math.sin(wa) * 760,
+            r: step === 2 ? 18 : 13, dmg: w.dmg * dmgMult * (step === 2 ? 1.15 : 0.72), kb: w.kb * 0.9,
+            life: 0.45, col: '#ff2b3a', kind: 'orb', pierce: true, hitSet: new Set()
+          });
+          if (step < 2) {
+            slashes.push({ kind: 'arc', dir: step === 0 ? 1 : -1, x: p.x, y: p.y - 28, angle: p.angle, arc: w.arc, range: w.range, col: '#ff2b3a', peakW: 30, life: 0.24, max: 0.24 });
+            slashes.push({ kind: 'arc', dir: step === 0 ? -1 : 1, x: p.x, y: p.y - 28, angle: p.angle, arc: w.arc * 0.85, range: w.range - 12, col: '#ffe047', peakW: 12, life: 0.20, max: 0.20 });
+            burst(p.x + ax * 42, p.y - 28 + ay * 42, '#ff2b3a', 10, 220);
+            burst(p.x + ax * 42, p.y - 28 + ay * 42, '#ffe047', 5, 160);
+            addShake(4.8, 0.10);
+            for (let i = enemies.length - 1; i >= 0; i--) {
+              const e = enemies[i], dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+              if (d <= w.range + e.r) {
+                let diff = Math.atan2(dy, dx) - p.angle;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                if (Math.abs(diff) <= w.arc * 0.5 + 0.3 || d < 62) damageEnemy(e, w.dmg * dmgMult * (step === 1 ? 1.18 : 1.0), ax * w.kb, ay * w.kb);
+              }
+            }
+          } else {
+            const wr = w.range + 48;
+            slashes.push({ kind: 'whirl', dir: 1, x: p.x, y: p.y - 26, angle: p.angle, arc: Math.PI * 2, range: wr, col: '#ff2b3a', peakW: 32, life: 0.36, max: 0.36 });
+            slashes.push({ kind: 'whirl', dir: -1, x: p.x, y: p.y - 26, angle: p.angle, arc: Math.PI * 2, range: wr - 18, col: '#1a0b0e', peakW: 18, life: 0.32, max: 0.32 });
+            burst(p.x, p.y - 26, '#ff2b3a', 22, 300);
+            burst(p.x, p.y - 26, '#ffe047', 12, 220);
+            addShake(7.5, 0.16);
+            for (let i = enemies.length - 1; i >= 0; i--) {
+              const e = enemies[i], dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+              if (d <= wr + e.r) {
+                const ux = dx / (d || 1), uy = dy / (d || 1);
+                damageEnemy(e, w.dmg * dmgMult * 1.65, ux * w.kb * 1.5, uy * w.kb * 1.5);
+              }
+            }
+          }
         }
       }
 
@@ -3147,6 +3272,49 @@
           ctx.translate(0, 28);
         }
 
+        if (selectedSkin === 'panda_vermelho' || (selectedSkin === 'assassino_neves' && nevesUnlocked)) {
+          const isNeves = selectedSkin === 'assassino_neves';
+          const skinImg = isNeves ? imgs.skin_assassino_neves : imgs.skin_panda_vermelho;
+          const bobY = -Math.abs(Math.sin(p.walkBob)) * 6.5 * mb;
+          ctx.save();
+          ctx.translate(p.curLungeX * 0.65, p.curBodyY * 0.65 + bobY);
+          ctx.rotate(p.curTorsoLean * 0.8 + p.curTorsoTwist * 0.5);
+          ctx.scale(p.squashX * (1 - breath * 0.35), p.squashY * (1 + breath));
+          if (isNeves) {
+            ctx.save();
+            ctx.globalAlpha = 0.24 + Math.sin(simTime * 7 + p.idx) * 0.08;
+            ctx.fillStyle = '#ff2b3a';
+            ctx.beginPath(); ctx.ellipse(0, -40, 32, 42, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+          // Draw full-body hand-painted skin sprite
+          const sc = isNeves ? 0.38 : 0.36;
+          drawImgPivot(skinImg, 0, 2, sc, 0.50, 0.96, 0);
+          // Held weapon (when Lâmina de Enxofre e Dor or another weapon is equipped)
+          if (w.id === 11 || !isNeves || p.atkPhase > 0) {
+            ctx.save();
+            ctx.translate(-14, -34);
+            ctx.rotate(p.curArmRot + 0.2);
+            ctx.translate(16, 12);
+            ctx.rotate(p.curWeaponRot);
+            if (w.id === 11) {
+              drawImgPivot(imgs.arma_lamina_enxofre, 6, -4, 0.44, 0.18, 0.82, 0.28);
+              const eR = 9 + Math.sin(simTime * 12) * 3;
+              ctx.globalAlpha = 0.38;
+              ctx.fillStyle = '#ff2b3a';
+              ctx.beginPath(); ctx.arc(24, -22, eR, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#ffe047';
+              ctx.beginPath(); ctx.arc(20 + Math.sin(simTime * 15) * 6, -18 + Math.cos(simTime * 13) * 6, 3.2, 0, Math.PI * 2); ctx.fill();
+            } else {
+              const wk = imgs[w.key];
+              if (wk) drawImgPivot(wk, 4, -2, 0.40, 0.28, 0.72, 0.18);
+            }
+            ctx.restore();
+          }
+          ctx.restore();
+          ctx.restore(); // end player root
+        } else {
+
         // Two grounded feet: planted foot stays on ground, swing foot lifts softly in low arc
         const stride = 8.5 * mb;
         const backFootX = 6 + Math.cos(p.walkBob + Math.PI) * stride + p.curLungeX * 0.35;
@@ -3239,11 +3407,14 @@
           ctx.fillStyle = 'rgba(255,174,51,0.48)';
           ctx.beginPath(); ctx.arc(17, -17, sR, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
+        } else if (w.id === 11) {
+          drawImgPivot(imgs.arma_lamina_enxofre, 4, -2, 0.52, 0.18, 0.82, 0.20);
         }
         ctx.restore(); // end weapon
         ctx.restore(); // end front arm
         ctx.restore(); // end torso hierarchy
         ctx.restore(); // end player root
+        }
 
         // Orbiting golden dizzy stars when downed
         if (p.downed) {
@@ -4056,7 +4227,7 @@
           const eq = players[0] && players[0].weaponIdx === w.id;
           const card = document.createElement('div');
           card.className = 'inv-card' + (!owned ? ' locked' : (eq ? ' equipped' : ''));
-          card.innerHTML = `<img src="${SPRITE_DATA[w.key]}" alt=""/><span>${w.name}</span><span class="ic-sub">${!owned ? (w.id >= 8 ? 'Forja' : 'Baú') : (eq ? 'Equipada' : 'Equipar')}</span>`;
+          card.innerHTML = `<img src="${SPRITE_DATA[w.key]}" alt=""/><span>${w.name}</span><span class="ic-sub">${!owned ? (w.id === 11 ? 'Secreta' : (w.id >= 8 ? 'Forja' : 'Baú')) : (eq ? 'Equipada' : 'Equipar')}</span>`;
           if (owned) card.onclick = () => { if (players[0]) { players[0].weaponIdx = w.id; sfx.key(); syncHud(); renderInv(); } };
           wGrid.appendChild(card);
         });
@@ -4246,6 +4417,49 @@
       }
 
       // Events
+      const ovSkinPass = document.getElementById('ovSkinPass');
+      const skinPassInput = document.getElementById('skinPassInput');
+      const skinPassErr = document.getElementById('skinPassErr');
+      function selectSkin(id) {
+        selectedSkin = id;
+        try { localStorage.setItem(SKIN_KEY, id); } catch (e) {}
+        updateSkinUI();
+      }
+      function submitSkinPass() {
+        const clean = (skinPassInput.value || '').replace(/\s+/g, '');
+        if (clean === NEVES_PASS) {
+          nevesUnlocked = true;
+          try { localStorage.setItem(NEVES_KEY, '1'); } catch (e) {}
+          selectSkin('assassino_neves');
+          ovSkinPass.classList.add('hidden');
+          skinPassInput.value = '';
+          skinPassErr.textContent = '';
+          sfx.levelup();
+        } else {
+          skinPassErr.textContent = 'Senha incorreta! Tente novamente.';
+          sfx.hurt();
+        }
+      }
+      document.getElementById('btnSkinCap').onclick = () => { ensureAudio(); sfx.key(); selectSkin('capivara'); };
+      document.getElementById('btnSkinPanda').onclick = () => { ensureAudio(); sfx.key(); selectSkin('panda_vermelho'); };
+      document.getElementById('btnSkinNeves').onclick = () => {
+        ensureAudio();
+        if (nevesUnlocked) { sfx.key(); selectSkin('assassino_neves'); }
+        else {
+          skinPassErr.textContent = '';
+          skinPassInput.value = '';
+          ovSkinPass.classList.remove('hidden');
+          setTimeout(() => skinPassInput.focus(), 60);
+        }
+      };
+      document.getElementById('btnSkinPassOk').onclick = () => { ensureAudio(); submitSkinPass(); };
+      document.getElementById('btnSkinPassCancel').onclick = () => { ovSkinPass.classList.add('hidden'); skinPassInput.value = ''; skinPassErr.textContent = ''; };
+      skinPassInput.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') { e.preventDefault(); submitSkinPass(); }
+        else if (e.key === 'Escape') { e.preventDefault(); ovSkinPass.classList.add('hidden'); }
+      });
+
       btn1P.onclick = () => startGame(1);
       btn2P.onclick = () => startGame(2);
       btn3P.onclick = () => startGame(3);
@@ -4323,6 +4537,7 @@
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
       window.addEventListener('keydown', (e) => {
+        if (!ovSkinPass.classList.contains('hidden')) return;
         if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
         keysDown[e.code] = true;
         if (e.repeat) return;
