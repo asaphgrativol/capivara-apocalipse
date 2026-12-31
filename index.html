@@ -751,6 +751,7 @@
           <span><i class="map-dot" style="background:#748ffc"></i>Mina</span>
           <span><i class="map-dot" style="background:#adb5bd"></i>Ruína</span>
           <span><i class="map-dot" style="background:#ff8787;border:1px solid #ffe066"></i>Cidade das Comidas</span>
+          <span><i class="map-dot" style="background:#5c7a38"></i>Pântano</span>
         </div>
         <button id="btnMapClose" class="gold-btn" style="padding:10px" type="button">Fechar Mapa (V / Esc)</button>
       </div>
@@ -1520,7 +1521,11 @@
         autumn: { name: 'Bosque Dourado', sub: 'Folhas de outono ao vento' },
         lavender: { name: 'Jardim de Lavanda', sub: 'Campos floridos e calmos' },
         pond: { name: 'Lagoa Serena', sub: 'Águas cristalinas e vitórias-régias' },
-        outpost: { name: 'Vila Distante', sub: 'Um refúgio iluminado no horizonte' }
+        outpost: { name: 'Vila Distante', sub: 'Um refúgio iluminado no horizonte' },
+        ruin: { name: 'Casa Abandonada', sub: 'Cuidado com os monstros lá dentro!' },
+        castle: { name: 'Castelo de Ferrotia', sub: 'Tesouros lendários e chefão!' },
+        mine: { name: 'Mina de Minérios', sub: 'Minérios raros e guardiões fortes!' },
+        swamp: { name: 'Pântano Sombrio', sub: 'Poças borbulhantes e névoa verde!' }
       };
       let lastBiomeToast = '';
       function getInfBiome(bx, by) {
@@ -1536,9 +1541,9 @@
           infBiomeCache.set(key, null);
           return null;
         }
-        const types = ['autumn', 'lavender', 'pond', 'outpost', 'ruin', 'castle', 'mine'];
+        const types = ['autumn', 'lavender', 'pond', 'outpost', 'ruin', 'castle', 'mine', 'swamp'];
         const type = types[Math.floor(brng() * types.length)];
-        const radius = type === 'pond' ? 300 + brng() * 55 : (type === 'castle' ? 420 : 350 + brng() * 90);
+        const radius = type === 'pond' ? 300 + brng() * 55 : (type === 'castle' ? 420 : (type === 'swamp' ? 430 : 350 + brng() * 90));
         const details = [];
         const props = [];
         if (type === 'autumn') {
@@ -1596,6 +1601,16 @@
           props.push({ key: 'min_ferro', x: x - 108, y: y + 66, scl: 0.52 });
           props.push({ key: 'min_ouro', x: x + 118, y: y + 86, scl: 0.52 });
           props.push({ key: 'min_diamante', x: x - 20, y: y + 104, scl: 0.48 });
+        } else if (type === 'swamp') {
+          // Pântano Sombrio — bubbling pools, moss, reeds & lanterns
+          for (let i = 0; i < 6; i++) {
+            const a = brng() * Math.PI * 2, d = 45 + brng() * (radius - 130);
+            details.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.78, r: 42 + brng() * 38, ph: brng() * 10 });
+          }
+          props.push({ key: 'prop_pedras', x: x - 140, y: y + 60, scl: 0.58 });
+          props.push({ key: 'prop_arbusto', x: x + 138, y: y - 48, scl: 0.60 });
+          props.push({ key: 'prop_arbusto', x: x - 105, y: y - 92, scl: 0.56 });
+          props.push({ key: 'prop_poste', x: x + 76, y: y + 72, scl: 0.50, lantern: true, ox: 19, oy: -44 });
         }
         b = { type, x, y, radius, details, props };
         infBiomeCache.set(key, b);
@@ -4315,6 +4330,25 @@
             drawImgAnchored(imgs.est_mina, b.x, b.y + 62, 0.96, 0.88, false);
             ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#1e120a';
             ctx.strokeText('Mina de Minérios • [E] Entrar', b.x, b.y - 196); ctx.fillStyle = '#a5d8ff'; ctx.fillText('Mina de Minérios • [E] Entrar', b.x, b.y - 196);
+          } else if (b.type === 'swamp') {
+            // Pântano Sombrio — murky olive ground, bubbling pools & soft emerald mist
+            const sg = ctx.createRadialGradient(b.x, b.y, 40, b.x, b.y, b.radius);
+            sg.addColorStop(0, 'rgba(56, 76, 38, 0.90)');
+            sg.addColorStop(0.62, 'rgba(68, 92, 44, 0.58)');
+            sg.addColorStop(1, 'rgba(105, 166, 69, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
+            for (const pl of b.details) {
+              ctx.fillStyle = 'rgba(38, 62, 34, 0.80)';
+              ctx.beginPath(); ctx.ellipse(pl.x, pl.y, pl.r, pl.r * 0.64, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = 'rgba(148, 216, 45, 0.32)'; ctx.lineWidth = 2; ctx.stroke();
+              // Gentle rising swamp bubble ring
+              const br = 3 + ((simTime * 8 + pl.ph) % 10);
+              ctx.strokeStyle = `rgba(182, 240, 120, ${((1 - (br - 3) / 10) * 0.48).toFixed(2)})`;
+              ctx.beginPath(); ctx.arc(pl.x + Math.sin(simTime + pl.ph) * 8, pl.y, br, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#141a0d';
+            ctx.strokeText('Pântano Sombrio', b.x, b.y - 120); ctx.fillStyle = '#a9e34b'; ctx.fillText('Pântano Sombrio', b.x, b.y - 120);
           }
         }
 
@@ -4992,7 +5026,7 @@
         for (const b of nb) {
           const [mx, my] = toB(b.x, b.y);
           const br = Math.max(10, (b.radius / range) * r);
-          const col = b.type === 'autumn' ? 'rgba(245,159,0,0.48)' : (b.type === 'lavender' ? 'rgba(177,151,252,0.48)' : (b.type === 'pond' ? 'rgba(64,181,230,0.62)' : (b.type === 'castle' ? 'rgba(166,30,77,0.82)' : (b.type === 'mine' ? 'rgba(116,143,252,0.78)' : (b.type === 'ruin' ? 'rgba(173,181,189,0.70)' : 'rgba(218,184,122,0.58)')))));
+          const col = b.type === 'autumn' ? 'rgba(245,159,0,0.48)' : (b.type === 'lavender' ? 'rgba(177,151,252,0.48)' : (b.type === 'pond' ? 'rgba(64,181,230,0.62)' : (b.type === 'castle' ? 'rgba(166,30,77,0.82)' : (b.type === 'mine' ? 'rgba(116,143,252,0.78)' : (b.type === 'ruin' ? 'rgba(173,181,189,0.70)' : (b.type === 'swamp' ? 'rgba(72,96,42,0.82)' : 'rgba(218,184,122,0.58)'))))));
           mapCtx.fillStyle = col;
           mapCtx.beginPath(); mapCtx.arc(mx, my, br, 0, Math.PI * 2); mapCtx.fill();
         }
