@@ -662,6 +662,11 @@
             <span>Assassino de Neves</span>
             <span id="tagSkinNeves" class="skin-tag">🔒 Senha</span>
           </button>
+          <button id="btnSkinMina" class="skin-btn" type="button">
+            <img id="icoSkinMina" alt="Mina Tem Inimigo" />
+            <span>Mina Tem Inimigo</span>
+            <span class="skin-tag">Liberada</span>
+          </button>
         </div>
         <div class="mode-row">
           <button id="btn1P" class="gold-btn unselected" type="button">1 JOGADOR</button>
@@ -868,7 +873,7 @@
       try {
         nevesUnlocked = localStorage.getItem(NEVES_KEY) === '1';
         const savedSkin = localStorage.getItem(SKIN_KEY);
-        if (savedSkin === 'panda_vermelho' || (savedSkin === 'assassino_neves' && nevesUnlocked)) selectedSkin = savedSkin;
+        if (savedSkin === 'panda_vermelho' || savedSkin === 'mina_inimigo' || (savedSkin === 'assassino_neves' && nevesUnlocked)) selectedSkin = savedSkin;
       } catch (e) {}
 
       // All sprites (original + hand-painted NPCs, weapons, ores, wood, fresh fruits & skins) are embedded as PNGs in SPRITE_DATA
@@ -885,9 +890,11 @@
       document.getElementById('icoSkinCap').src = SPRITE_DATA.capivara_portrait;
       document.getElementById('icoSkinPanda').src = SPRITE_DATA.skin_panda_vermelho;
       document.getElementById('icoSkinNeves').src = SPRITE_DATA.skin_assassino_neves;
+      document.getElementById('icoSkinMina').src = SPRITE_DATA.skin_mina_inimigo;
       function getSkinPortraitSrc() {
         if (selectedSkin === 'panda_vermelho') return SPRITE_DATA.skin_panda_vermelho;
         if (selectedSkin === 'assassino_neves') return SPRITE_DATA.skin_assassino_neves;
+        if (selectedSkin === 'mina_inimigo') return SPRITE_DATA.skin_mina_inimigo;
         return SPRITE_DATA.capivara_portrait;
       }
       function updateSkinUI() {
@@ -899,6 +906,7 @@
         document.getElementById('btnSkinCap').classList.toggle('sel', selectedSkin === 'capivara');
         document.getElementById('btnSkinPanda').classList.toggle('sel', selectedSkin === 'panda_vermelho');
         document.getElementById('btnSkinNeves').classList.toggle('sel', selectedSkin === 'assassino_neves');
+        document.getElementById('btnSkinMina').classList.toggle('sel', selectedSkin === 'mina_inimigo');
         document.getElementById('tagSkinNeves').textContent = nevesUnlocked ? '⚡ Lâmina' : '🔒 Senha';
       }
       updateSkinUI();
@@ -3786,9 +3794,10 @@
           ctx.translate(0, 28);
         }
 
-        if (selectedSkin === 'panda_vermelho' || (selectedSkin === 'assassino_neves' && nevesUnlocked)) {
+        if (selectedSkin === 'panda_vermelho' || selectedSkin === 'mina_inimigo' || (selectedSkin === 'assassino_neves' && nevesUnlocked)) {
           const isNeves = selectedSkin === 'assassino_neves';
-          const skinImg = isNeves ? imgs.skin_assassino_neves : imgs.skin_panda_vermelho;
+          const isMina = selectedSkin === 'mina_inimigo';
+          const skinImg = isNeves ? imgs.skin_assassino_neves : (isMina ? imgs.skin_mina_inimigo : imgs.skin_panda_vermelho);
           const bobY = -Math.abs(Math.sin(p.walkBob)) * 6.5 * mb;
           ctx.save();
           ctx.translate(p.curLungeX * 0.65, p.curBodyY * 0.65 + bobY);
@@ -5008,7 +5017,7 @@
         const p1 = players[0];
         document.getElementById('invCharPort').src = getSkinPortraitSrc();
         document.getElementById('invCharName').textContent =
-          selectedSkin === 'assassino_neves' ? 'Assassino de Neves' : (selectedSkin === 'panda_vermelho' ? 'Panda Vermelho' : 'Capivara');
+          selectedSkin === 'assassino_neves' ? 'Assassino de Neves' : (selectedSkin === 'panda_vermelho' ? 'Panda Vermelho' : (selectedSkin === 'mina_inimigo' ? 'Mina Tem Inimigo' : 'Capivara'));
         const effDmg = Math.round(dmgMult * (foodDmgT > 0 ? 1.25 : 1) * (gear.amulet ? 1.25 : 1) * 100);
         const effSpd = Math.round(playerSpeed * (foodSpeedT > 0 ? 1.28 : 1) * (gear.boots ? 1.18 : 1));
         document.getElementById('invStats').innerHTML = `
@@ -5315,6 +5324,7 @@
       }
       document.getElementById('btnSkinCap').onclick = () => { ensureAudio(); sfx.key(); selectSkin('capivara'); };
       document.getElementById('btnSkinPanda').onclick = () => { ensureAudio(); sfx.key(); selectSkin('panda_vermelho'); };
+      document.getElementById('btnSkinMina').onclick = () => { ensureAudio(); sfx.key(); selectSkin('mina_inimigo'); };
       document.getElementById('btnSkinNeves').onclick = () => {
         ensureAudio();
         if (nevesUnlocked) { sfx.key(); selectSkin('assassino_neves'); }
