@@ -750,6 +750,7 @@
           <span><i class="map-dot" style="background:#a61e4d"></i>Castelo</span>
           <span><i class="map-dot" style="background:#748ffc"></i>Mina</span>
           <span><i class="map-dot" style="background:#adb5bd"></i>Ruína</span>
+          <span><i class="map-dot" style="background:#ff8787;border:1px solid #ffe066"></i>Cidade das Comidas</span>
         </div>
         <button id="btnMapClose" class="gold-btn" style="padding:10px" type="button">Fechar Mapa (V / Esc)</button>
       </div>
@@ -4897,6 +4898,13 @@
         mctx.strokeStyle = '#3dade6'; mctx.lineWidth = 8;
         mctx.beginPath(); for(let i=0;i<18;i++){const rv=riverCenterAt(i/17); const [mx,my]=toM(rv.x,rv.y); i?mctx.lineTo(mx,my):mctx.moveTo(mx,my);} mctx.stroke();
         houses.forEach(ho => { const [mx,my]=toM(ho.pos.x,ho.pos.y); mctx.fillStyle='#472914'; mctx.fillRect(mx-6,my-5,12,10); mctx.fillStyle=ho.mapCol; mctx.fillRect(mx-4.5,my-3.5,9,7); });
+        {
+          const [fx, fy] = toM(FOOD_TOWN_POS.x, FOOD_TOWN_POS.y);
+          mctx.fillStyle = '#ff8787'; mctx.strokeStyle = '#ffe066'; mctx.lineWidth = 2;
+          mctx.beginPath(); mctx.arc(fx, fy, 6.5, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+          mctx.fillStyle = '#fff3bf'; mctx.font = 'bold 8px sans-serif'; mctx.textAlign = 'center';
+          mctx.fillText('Comidas', fx, fy - 8);
+        }
         builds.forEach(bl => { const [mx,my]=toM(bl.x,bl.y); mctx.fillStyle='#e8b87d'; mctx.fillRect(mx-2.5,my-2.5,5,5); });
         npcs.forEach(n => { const [mx,my]=toM(n.x,n.y); mctx.fillStyle='#ffd43b'; mctx.beginPath(); mctx.arc(mx,my,3.4,0,Math.PI*2); mctx.fill(); });
         chests.forEach(ch => { if(ch.opened)return; const [mx,my]=toM(ch.x,ch.y); mctx.fillStyle='#331f0f'; mctx.beginPath(); mctx.arc(mx,my,4.5,0,Math.PI*2); mctx.fill(); mctx.fillStyle=ch.col; mctx.beginPath(); mctx.arc(mx,my,3.2,0,Math.PI*2); mctx.fill(); });
@@ -4959,9 +4967,12 @@
         npcs.forEach(n => { const [mx,my]=toB(n.x,n.y); mapCtx.fillStyle='#ffd43b'; mapCtx.strokeStyle='#241208'; mapCtx.lineWidth=1.5; mapCtx.beginPath(); mapCtx.arc(mx,my,6,0,Math.PI*2); mapCtx.fill(); mapCtx.stroke(); mapCtx.fillStyle='#241208'; mapCtx.font='bold 8px sans-serif'; mapCtx.textAlign='center'; mapCtx.fillText(n.init,mx,my+3); });
         {
           const [fx, fy] = toB(FOOD_TOWN_POS.x, FOOD_TOWN_POS.y);
-          mapCtx.fillStyle = '#fff3bf'; mapCtx.font = 'bold 9px sans-serif'; mapCtx.textAlign = 'center';
-          mapCtx.strokeStyle = '#241208'; mapCtx.lineWidth = 2.5;
-          mapCtx.strokeText('Comidas', fx, fy - 14); mapCtx.fillText('Comidas', fx, fy - 14);
+          mapCtx.fillStyle = 'rgba(255, 135, 135, 0.42)';
+          mapCtx.strokeStyle = '#ffe066'; mapCtx.lineWidth = 2.5;
+          mapCtx.beginPath(); mapCtx.arc(fx, fy, 20, 0, Math.PI * 2); mapCtx.fill(); mapCtx.stroke();
+          mapCtx.fillStyle = '#fff3bf'; mapCtx.font = 'bold 10px sans-serif'; mapCtx.textAlign = 'center';
+          mapCtx.strokeStyle = '#241208'; mapCtx.lineWidth = 3;
+          mapCtx.strokeText('Cidade das Comidas', fx, fy - 24); mapCtx.fillText('Cidade das Comidas', fx, fy - 24);
         }
         enemies.forEach(e => { const [mx,my]=toB(e.x,e.y); mapCtx.fillStyle=e.boss?'#ffd92e':'#f23838'; mapCtx.beginPath(); mapCtx.arc(mx,my,e.boss?5:2.8,0,Math.PI*2); mapCtx.fill(); });
         players.forEach(p => { const [mx,my]=toB(p.x,p.y); mapCtx.fillStyle=p.mapCol; mapCtx.strokeStyle='#fff'; mapCtx.lineWidth=2; mapCtx.beginPath(); mapCtx.arc(mx,my,5.5,0,Math.PI*2); mapCtx.fill(); mapCtx.stroke(); });
