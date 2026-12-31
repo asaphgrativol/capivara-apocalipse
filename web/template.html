@@ -1237,7 +1237,15 @@
       const houses = [
         { pos: HOME_POS, key: 'casa_principal', scl: 1.02, colW: 215, colH: 98, mapCol: '#47adb8' },
         { pos: MARKET_POS, key: 'casa_mercado', scl: 1.02, colW: 220, colH: 102, mapCol: '#db5c3d' },
-        { pos: BLUE_POS, key: 'casa_azul', scl: 0.98, colW: 192, colH: 94, mapCol: '#4770cc' }
+        { pos: BLUE_POS, key: 'casa_azul', scl: 0.98, colW: 192, colH: 94, mapCol: '#4770cc' },
+        // Extra village cottage
+        { pos: { x: 1490, y: 1210 }, key: 'casa_azul', scl: 0.88, colW: 172, colH: 84, mapCol: '#4770cc' },
+        // Cidade das Comidas — bustling town full of cozy houses!
+        { pos: { x: 150, y: 1450 }, key: 'casa_principal', scl: 0.92, colW: 188, colH: 88, mapCol: '#ff8787' },
+        { pos: { x: 420, y: 1345 }, key: 'casa_mercado', scl: 0.96, colW: 198, colH: 92, mapCol: '#fcc419' },
+        { pos: { x: 690, y: 1455 }, key: 'casa_azul', scl: 0.92, colW: 182, colH: 86, mapCol: '#74c0fc' },
+        { pos: { x: 135, y: 1745 }, key: 'casa_mercado', scl: 0.88, colW: 180, colH: 84, mapCol: '#ff6b6b' },
+        { pos: { x: 700, y: 1745 }, key: 'casa_principal', scl: 0.88, colW: 180, colH: 84, mapCol: '#51cf66' }
       ];
 
       const propsList = [
@@ -3413,6 +3421,39 @@
           }
         }
 
+        // Everyone walks! All animal merchants & living food villagers stroll cheerfully around!
+        for (let ni = 0; ni < npcs.length; ni++) {
+          const n = npcs[ni];
+          if (n.homeX === undefined) {
+            n.homeX = n.x; n.homeY = n.y;
+            n.wanderR = (n.id === 'paozinho' || n.id === 'limaozinho' || n.id === 'mirtilinho' || n.id === 'moranguinho') ? 165 : 105;
+            n.tx = n.x; n.ty = n.y; n.waitT = Math.random() * 0.8; n.bob = Math.random() * 6; n.flip = false;
+          }
+          // Pause briefly only while trading with this NPC
+          if (mode === 'trade') continue;
+          const dx = n.tx - n.x, dy = n.ty - n.y, dist = Math.hypot(dx, dy);
+          if (dist < 10 || n.waitT > 0) {
+            n.waitT -= dt;
+            n.bob += dt * 3.0;
+            if (n.waitT <= 0) {
+              const a = Math.random() * Math.PI * 2;
+              const r = 28 + Math.random() * n.wanderR;
+              n.tx = n.homeX + Math.cos(a) * r;
+              n.ty = n.homeY + Math.sin(a) * r * 0.78;
+              n.waitT = 0;
+            }
+          } else {
+            const wSpd = 54 + (ni % 3) * 8;
+            const mx = (dx / dist) * wSpd * dt, my = (dy / dist) * wSpd * dt;
+            n.x += mx; n.y += my;
+            n.flip = mx < -0.05;
+            n.bob += dt * 9.5;
+            if (Math.hypot(n.tx - n.x, n.ty - n.y) < 12) {
+              n.waitT = 0.5 + Math.random() * 1.1;
+            }
+          }
+        }
+
         // Spawning (with many varied enemy types!) — ONLY during combat phase outside!
         spawnTimer -= dt;
         const pScale = players.length === 3 ? 1.65 : (players.length === 2 ? 1.35 : 1);
@@ -4472,14 +4513,14 @@
         for (const n of npcs) {
           if (Math.abs(n.x - cam.x) > halfVW + 120 || Math.abs(n.y - cam.y) > halfVH + 140) continue;
           list.push({ y: n.y, fn: () => {
-            const bob = Math.sin(simTime * 3.2 + n.x) * 2.5;
+            const bob = Math.sin(n.bob || (simTime * 3.2 + n.x)) * (n.waitT > 0 ? 2.2 : 4.2);
             ctx.fillStyle = 'rgba(20,34,12,0.28)';
             ctx.beginPath(); ctx.ellipse(n.x, n.y + 4, 28, 10, 0, 0, Math.PI * 2); ctx.fill();
             // Highlight ring
             ctx.strokeStyle = n.col; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.ellipse(n.x, n.y + 2, 30, 12, 0, 0, Math.PI * 2); ctx.stroke();
-            // Non-capybara animal sprite
-            drawImgAnchored(imgs[n.sprite] || imgs.npc_raposa, n.x, n.y + 8 + bob, 0.48, 0.90, false);
+            // Walking villager sprite (animal or living food!)
+            drawImgAnchored(imgs[n.sprite] || imgs.npc_raposa, n.x, n.y + 8 + bob, 0.48, 0.90, !!n.flip);
             // Name badge
             ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1f1208';
             ctx.strokeText(n.name, n.x, n.y - 84 + bob);
