@@ -1700,8 +1700,46 @@
             { title: 'Forja de Diamante', desc: '+25% Dano do time inteiro', costTxt: '1 Diamante', gold: 0, wood: 0, check: () => invMats.diamante >= 1, pay: () => { invMats.diamante -= 1; }, run: () => { dmgMult *= 1.25; sfx.levelup(); } },
             { title: 'Polir Esmeralda', desc: 'Troca 1 Esmeralda por 20 Ouro', costTxt: '1 Esmeralda', gold: 0, wood: 0, check: () => invMats.esmeralda >= 1, pay: () => { invMats.esmeralda -= 1; }, run: () => { gold += 20; sfx.key(); } }
           ]
+        },
+        // Cidade das Comidas — living food villagers!
+        {
+          id: 'paozinho', name: 'Pãozinho (Padeiro Vivo)', init: 'P', sprite: 'npc_paozinho', x: 320, y: 1560,
+          col: '#fcc419', scarf: '#e67700',
+          trades: [
+            { title: '1 Pão Quentinho', desc: 'Cura +1 coração', costTxt: '4 Ouro', gold: 4, wood: 0, run: () => { breadCount++; sfx.heal(); } },
+            { title: '1 Bolo Rosa (Stardew)', desc: '+2❤ e +25% Dano por 25s', costTxt: '8 Ouro', gold: 8, wood: 0, run: () => { invMats.bolo_rosa = (invMats.bolo_rosa || 0) + 1; sfx.chest(); } },
+            { title: '1 Torta de Mirtilo', desc: 'Cura TODO o time (+2❤)', costTxt: '10 Ouro', gold: 10, wood: 0, run: () => { invMats.torta_mirtilo = (invMats.torta_mirtilo || 0) + 1; sfx.levelup(); } }
+          ]
+        },
+        {
+          id: 'limaozinho', name: 'Limãozinho (Sucos Vivos)', init: 'L', sprite: 'npc_limaozinho', x: 515, y: 1555,
+          col: '#ffe066', scarf: '#fab005',
+          trades: [
+            { title: '1 Café Expresso', desc: '+Velocidade por 32s', costTxt: '6 Ouro', gold: 6, wood: 0, run: () => { invMats.cafe_expresso = (invMats.cafe_expresso || 0) + 1; sfx.key(); } },
+            { title: '1 Salada da Vila', desc: '+2❤ Saúde rápida', costTxt: '5 Ouro', gold: 5, wood: 0, run: () => { invMats.salada_vila = (invMats.salada_vila || 0) + 1; sfx.heal(); } },
+            { title: 'Curar Agora (+2❤)', desc: 'Recupera vida do time na hora!', costTxt: '7 Ouro', gold: 7, wood: 0, run: () => { players.forEach(p => { if (!p.downed) p.hp = Math.min(p.maxHp, p.hp + 2); }); sfx.heal(); } }
+          ]
+        },
+        {
+          id: 'mirtilinho', name: 'Mirtilinho (Aldeão Doce)', init: 'I', sprite: 'npc_mirtilinho', x: 350, y: 1655,
+          col: '#748ffc', scarf: '#3b5bdb',
+          trades: [
+            { title: '1 Sopa de Abóbora', desc: '+2❤ e Escudo por 28s', costTxt: '7 Ouro', gold: 7, wood: 0, run: () => { invMats.sopa_abobora = (invMats.sopa_abobora || 0) + 1; sfx.chest(); } },
+            { title: '1 Poção Azul', desc: 'Cura o time + Turbo', costTxt: '11 Ouro', gold: 11, wood: 0, run: () => { potionCount++; sfx.key(); } },
+            { title: '2 Tortas de Mirtilo', desc: 'Combo especial da cidade!', costTxt: '16 Ouro', gold: 16, wood: 0, run: () => { invMats.torta_mirtilo = (invMats.torta_mirtilo || 0) + 2; sfx.levelup(); } }
+          ]
+        },
+        {
+          id: 'moranguinho', name: 'Moranguinho (Frutas Boas)', init: 'R', sprite: 'npc_moranguinho', x: 485, y: 1655,
+          col: '#ff6b6b', scarf: '#c92a2a',
+          trades: [
+            { title: '2 Maçãs Frescas', desc: '+1❤ cada maçã boa', costTxt: '4 Ouro', gold: 4, wood: 0, run: () => { invMats.maca = (invMats.maca || 0) + 2; sfx.heal(); } },
+            { title: '2 Melancias Doces', desc: '+1❤ e Turbo', costTxt: '6 Ouro', gold: 6, wood: 0, run: () => { invMats.melancia = (invMats.melancia || 0) + 2; sfx.key(); } },
+            { title: 'Cesta de Frutas', desc: '+2 Maçã, +2 Pera, +2 Banana', costTxt: '9 Ouro', gold: 9, wood: 0, run: () => { invMats.maca += 2; invMats.pera += 2; invMats.banana += 2; sfx.chest(); } }
+          ]
         }
       ];
+      const FOOD_TOWN_POS = { x: 420, y: 1595 };
       let houseTurretLv = 0, houseTurretCd = 0.6;
       let melonTimer = 0, melonOwner = 0, melonCd = 0.6;
 
@@ -4291,6 +4329,40 @@
           ctx.restore();
         }
 
+        // Cidade das Comidas — cozy living food village plaza!
+        if (Math.abs(FOOD_TOWN_POS.x - cam.x) < halfVW + 360 && Math.abs(FOOD_TOWN_POS.y - cam.y) < halfVH + 360) {
+          const fx = FOOD_TOWN_POS.x, fy = FOOD_TOWN_POS.y;
+          ctx.save();
+          // Warm sandy cobblestone plaza
+          const fg = ctx.createRadialGradient(fx, fy, 40, fx, fy, 250);
+          fg.addColorStop(0, 'rgba(232, 198, 134, 0.90)');
+          fg.addColorStop(0.72, 'rgba(210, 174, 112, 0.55)');
+          fg.addColorStop(1, 'rgba(105, 166, 69, 0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath(); ctx.ellipse(fx, fy, 250, 185, 0, 0, Math.PI * 2); ctx.fill();
+          // Cute garden flowers around plaza
+          const flCols = ['#ff8787', '#ffd43b', '#74c0fc', '#ffa8a8', '#b197fc'];
+          for (let i = 0; i < 16; i++) {
+            const a = (i / 16) * Math.PI * 2;
+            const px = fx + Math.cos(a) * 185, py = fy + Math.sin(a) * 138;
+            ctx.fillStyle = flCols[i % flCols.length];
+            ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+          }
+          // Cute central stone wishing well
+          ctx.fillStyle = '#868e96'; ctx.strokeStyle = '#2b2420'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(fx, fy + 2, 28, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#40b5e6';
+          ctx.beginPath(); ctx.ellipse(fx, fy, 20, 12, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#7c4d25';
+          ctx.fillRect(fx - 22, fy - 30, 6, 32); ctx.fillRect(fx + 16, fy - 30, 6, 32);
+          ctx.fillStyle = '#b84233';
+          ctx.beginPath(); ctx.moveTo(fx - 30, fy - 26); ctx.lineTo(fx, fy - 48); ctx.lineTo(fx + 30, fy - 26); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Town welcome banner
+          ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#26140a';
+          ctx.strokeText('Cidade das Comidas', fx, fy - 140); ctx.fillStyle = '#ffe066'; ctx.fillText('Cidade das Comidas', fx, fy - 140);
+          ctx.restore();
+        }
+
         // Lilypads bobbing
         for (const lp of lilypads) {
           const ly = lp.y + Math.sin(simTime * 1.8 + lp.rot) * 2.5;
@@ -4885,6 +4957,12 @@
         builds.forEach(bl => { const [mx,my]=toB(bl.x,bl.y); mapCtx.fillStyle='#e8b87d'; mapCtx.fillRect(mx-3,my-3,6,6); });
         chests.forEach(ch => { if(ch.opened)return; const [mx,my]=toB(ch.x,ch.y); mapCtx.fillStyle=ch.col; mapCtx.strokeStyle='#241208'; mapCtx.lineWidth=1.5; mapCtx.beginPath(); mapCtx.arc(mx,my,4.5,0,Math.PI*2); mapCtx.fill(); mapCtx.stroke(); });
         npcs.forEach(n => { const [mx,my]=toB(n.x,n.y); mapCtx.fillStyle='#ffd43b'; mapCtx.strokeStyle='#241208'; mapCtx.lineWidth=1.5; mapCtx.beginPath(); mapCtx.arc(mx,my,6,0,Math.PI*2); mapCtx.fill(); mapCtx.stroke(); mapCtx.fillStyle='#241208'; mapCtx.font='bold 8px sans-serif'; mapCtx.textAlign='center'; mapCtx.fillText(n.init,mx,my+3); });
+        {
+          const [fx, fy] = toB(FOOD_TOWN_POS.x, FOOD_TOWN_POS.y);
+          mapCtx.fillStyle = '#fff3bf'; mapCtx.font = 'bold 9px sans-serif'; mapCtx.textAlign = 'center';
+          mapCtx.strokeStyle = '#241208'; mapCtx.lineWidth = 2.5;
+          mapCtx.strokeText('Comidas', fx, fy - 14); mapCtx.fillText('Comidas', fx, fy - 14);
+        }
         enemies.forEach(e => { const [mx,my]=toB(e.x,e.y); mapCtx.fillStyle=e.boss?'#ffd92e':'#f23838'; mapCtx.beginPath(); mapCtx.arc(mx,my,e.boss?5:2.8,0,Math.PI*2); mapCtx.fill(); });
         players.forEach(p => { const [mx,my]=toB(p.x,p.y); mapCtx.fillStyle=p.mapCol; mapCtx.strokeStyle='#fff'; mapCtx.lineWidth=2; mapCtx.beginPath(); mapCtx.arc(mx,my,5.5,0,Math.PI*2); mapCtx.fill(); mapCtx.stroke(); });
         mapCtx.restore();
