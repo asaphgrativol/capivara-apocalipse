@@ -707,6 +707,22 @@
       </div>
     </div>
 
+    <!-- Victory Overlay (Final Boss defeated!) -->
+    <div id="ovVictory" class="overlay hidden" style="z-index:38">
+      <div class="modal" style="max-width:440px;border-color:#ffe066">
+        <div style="font-size:38px;line-height:1">🏆</div>
+        <h2 style="color:#ffe066">VITÓRIA! VOCÊ VENCEU!</h2>
+        <p>A <strong>Lacraia Gigantesca do Pântano</strong> foi derrotada e a vila está salva para sempre!</p>
+        <div class="go-grid">
+          <div class="go-box"><div class="go-lbl">Pontuação</div><div id="vicScore" class="go-val">0</div></div>
+          <div class="go-box"><div class="go-lbl">Rodada</div><div id="vicRound" class="go-val">1</div></div>
+          <div class="go-box"><div class="go-lbl">Nível</div><div id="vicLv" class="go-val">1</div></div>
+          <div class="go-box"><div class="go-lbl">Monstros</div><div id="vicKills" class="go-val">0</div></div>
+        </div>
+        <button id="btnVicRetry" class="gold-btn" style="padding:13px;font-size:16px" type="button">JOGAR DE NOVO</button>
+      </div>
+    </div>
+
     <!-- Floating Build Bar (B) -->
     <div id="buildBar">
       <button class="build-btn sel" data-b="fence" type="button"><span>[5] Cerca</span><span class="b-cost">2 Madeira</span></button>
@@ -745,6 +761,7 @@
           <span><i class="map-dot" style="background:#a61e4d"></i>Castelo</span>
           <span><i class="map-dot" style="background:#748ffc"></i>Mina</span>
           <span><i class="map-dot" style="background:#adb5bd"></i>Ruína</span>
+          <span><i class="map-dot" style="background:#e03131"></i>Pântano / Chefão</span>
         </div>
         <button id="btnMapClose" class="gold-btn" style="padding:10px" type="button">Fechar Mapa (V / Esc)</button>
       </div>
@@ -1623,6 +1640,8 @@
       const ROUND_COMBAT_DUR = 55;
       const ROUND_PREP_DUR = 30;
       const MACHINE_POS = { x: 1220, y: 985 };
+      const SWAMP_POS = { x: 2680, y: 1760 };
+      let swampBossDefeated = false;
       let roundNum = 1, roundPhase = 'combat', roundTimer = ROUND_COMBAT_DUR;
       let pendingUpgrades = 0, machinePulse = 0;
       let interior = null; // null or { type:'mine'|'castle'|'ruin'|'house', w, h, returnX, returnY, chests:[], bed:null, ladder:null, cart:{x,y,dir,riding} }
@@ -1719,6 +1738,7 @@
       const ovPause = document.getElementById('ovPause');
       const ovLevelUp = document.getElementById('ovLevelUp');
       const ovGameOver = document.getElementById('ovGameOver');
+      const ovVictory = document.getElementById('ovVictory');
       const ovTrade = document.getElementById('ovTrade');
       const ovMap = document.getElementById('ovMap');
       const ovInv = document.getElementById('ovInv');
@@ -1739,6 +1759,7 @@
         ovPause.classList.toggle('hidden', m !== 'paused');
         ovLevelUp.classList.toggle('hidden', m !== 'levelup');
         ovGameOver.classList.toggle('hidden', m !== 'gameover');
+        ovVictory.classList.toggle('hidden', m !== 'victory');
         ovTrade.classList.toggle('hidden', m !== 'trade');
         ovMap.classList.toggle('hidden', m !== 'map');
         ovInv.classList.toggle('hidden', m !== 'inv');
@@ -1870,10 +1891,12 @@
           espectro_nevoa: { hp: 44, spd: 162, r: 24, scl: 0.42, xp: 32, pts: 65, scol: '#74c0fc', base: 'banana_podre', tint: 'rgba(130, 210, 255, 0.50)' },
           golem_pedra: { hp: 135, spd: 68, r: 34, scl: 0.52, xp: 48, pts: 95, scol: '#adb5bd', base: 'maca_podre', tint: 'rgba(100, 108, 118, 0.55)' },
           aranha_bosque: { hp: 48, spd: 170, r: 22, scl: 0.39, xp: 26, pts: 50, scol: '#40c057', base: 'banana_podre', tint: 'rgba(20, 80, 35, 0.48)' },
-          cavaleiro_vinho: { hp: 115, spd: 118, r: 30, scl: 0.48, xp: 56, pts: 120, scol: '#c2255c', base: 'uva_podre', tint: 'rgba(135, 18, 52, 0.52)' }
+          cavaleiro_vinho: { hp: 115, spd: 118, r: 30, scl: 0.48, xp: 56, pts: 120, scol: '#c2255c', base: 'uva_podre', tint: 'rgba(135, 18, 52, 0.52)' },
+          boss_lacraia: { hp: 2200, spd: 108, r: 68, scl: 0.90, xp: 500, pts: 5000, scol: '#ff4d2e', base: 'boss_lacraia', tint: null }
         }[kind];
+        const isFinal = kind === 'boss_lacraia';
         let mutant = null;
-        if (kind !== 'chefe_abacaxi') {
+        if (kind !== 'chefe_abacaxi' && !isFinal) {
           const mutChance = roundNum >= 4 ? 0.62 : (roundNum >= 3 ? 0.42 : (roundNum >= 2 || elapsed >= 45 ? 0.24 : 0.08));
           if (Math.random() < mutChance) {
             const mKeys = Object.keys(MUTANT_TYPES);
@@ -1882,11 +1905,11 @@
         }
         const mDef = mutant ? MUTANT_TYPES[mutant] : null;
         enemies.push({
-          kind, boss: kind === 'chefe_abacaxi', x, y,
+          kind, boss: kind === 'chefe_abacaxi' || isFinal, finalBoss: isFinal, x, y,
           base: cfg.base, tint: cfg.tint,
           mutant, mutantCol: mDef ? mDef.col : null, mutantLabel: mDef ? mDef.label : '',
-          hp: Math.round(cfg.hp * hpS * (mDef ? mDef.hpMul : 1)), maxHp: Math.round(cfg.hp * hpS * (mDef ? mDef.hpMul : 1)),
-          spd: cfg.spd * spdS * (mDef ? mDef.spdMul : 1), dmg: dmg + (mutant === 'gigante' ? 1 : 0),
+          hp: Math.round(cfg.hp * (isFinal ? 1 : hpS) * (mDef ? mDef.hpMul : 1)), maxHp: Math.round(cfg.hp * (isFinal ? 1 : hpS) * (mDef ? mDef.hpMul : 1)),
+          spd: cfg.spd * (isFinal ? 1 : spdS) * (mDef ? mDef.spdMul : 1), dmg: isFinal ? 1 : (dmg + (mutant === 'gigante' ? 1 : 0)),
           r: Math.round(cfg.r * (mDef ? Math.min(1.25, mDef.sclMul) : 1)), scl: cfg.scl * (mDef ? mDef.sclMul : 1),
           xp: Math.round(cfg.xp * (mDef ? 1.5 : 1)), pts: Math.round(cfg.pts * (1 + (level - 1) * 0.15) * (mDef ? 1.6 : 1)),
           scol: mDef ? mDef.col : cfg.scol, kx: 0, ky: 0, flash: 0, cd: 1.4 + Math.random(),
@@ -1993,6 +2016,8 @@
         spawnEnemyKind('maca_podre', 1435, 1070);
         spawnEnemyKind('banana_podre', 1525, 1045);
         spawnEnemyKind('uva_podre', 1610, 1075);
+        swampBossDefeated = false;
+        spawnEnemyKind('boss_lacraia', SWAMP_POS.x, SWAMP_POS.y + 155);
         cam.x = 1275; cam.y = 1030; cam.zoom = 1;
         syncHud();
       }
@@ -2677,6 +2702,17 @@
           slashes.push({ kind: 'whirl', dir: 1, x: e.x, y: e.y - 24, angle: 0, arc: Math.PI * 2, range: 105, col: '#ff6b2b', peakW: 22, life: 0.28, max: 0.28 });
           players.forEach(pl => { if (!pl.downed && Math.hypot(pl.x - e.x, pl.y - e.y) < 92) hurtPlayer(pl, 1); });
         }
+        if (e.finalBoss) {
+          swampBossDefeated = true;
+          addShake(12, 0.5);
+          sfx.levelup();
+          document.getElementById('vicScore').textContent = String(score);
+          document.getElementById('vicRound').textContent = String(roundNum);
+          document.getElementById('vicLv').textContent = String(level);
+          document.getElementById('vicKills').textContent = String(kills);
+          setMode('victory');
+          return;
+        }
         if (e.boss) {
           addShake(10, 0.4);
           gold += 18; wood += 8; invMats.diamante += 1; invMats.cristal += 1;
@@ -2765,12 +2801,13 @@
       function finishRoundCombat() {
         // Central machine fires and destroys ALL enemies on the map!
         machinePulse = 1.0;
-        const wiped = enemies.length;
+        const wiped = enemies.filter(e => !e.finalBoss).length;
         enemies.forEach(e => {
+          if (e.finalBoss) return;
           score += Math.round(e.pts * 0.5);
           burst(e.x, e.y - 24, '#4de1ff', 6, 180);
         });
-        enemies = [];
+        enemies = enemies.filter(e => e.finalBoss);
         projectiles = projectiles.filter(pr => pr.player);
         gold += 6 + roundNum * 2;
         wood += 3;
@@ -3098,6 +3135,22 @@
           if (ml > 1) { mx /= ml; my /= ml; }
           if (wantDash) tryDash(p, mx, my);
 
+          if (p.burnTimer > 0) {
+            p.burnTimer -= dt;
+            p.burnTick = (p.burnTick || 1.75) - dt;
+            if (Math.random() < 0.25 && particles.length < 130) {
+              particles.push({ x: p.x + (Math.random() - 0.5) * 24, y: p.y - 26, vx: (Math.random() - 0.5) * 18, vy: -55, r: 4, col: Math.random() < 0.5 ? '#ff6b2b' : '#ffd43b', life: 0.35, max: 0.35 });
+            }
+            if (p.burnTick <= 0) {
+              p.burnTick = 1.85;
+              hurtPlayer(p, 1);
+              addFloat(p.x, p.y - 78, 'QUEIMANDO!', '#ff7a29');
+            }
+          }
+          if (p.fatigueTimer > 0) {
+            p.fatigueTimer = Math.max(0, p.fatigueTimer - dt);
+            mx = 0; my = 0; wantDash = false;
+          }
           const spd = playerSpeed * (p.turboLeft > 0 ? 1.42 : 1) * (foodSpeedT > 0 ? 1.28 : 1);
           if (p.dashTimer > 0) {
             p.dashTimer -= dt;
@@ -3413,7 +3466,31 @@
           const ux = dx / d, uy = dy / d;
           const prevX = e.x, prevY = e.y;
 
-          if (e.boss) {
+          if (e.finalBoss) {
+            if (d > 820) {
+              // Patrol calmly in front of her Swamp Ruined Castle until approached!
+              const hx = SWAMP_POS.x + Math.cos(simTime * 0.6) * 90 - e.x;
+              const hy = SWAMP_POS.y + 155 + Math.sin(simTime * 0.6) * 45 - e.y;
+              e.x += hx * dt * 1.2; e.y += hy * dt * 1.2;
+            } else {
+              e.cd -= dt;
+              if (e.telegraph > 0) { e.telegraph -= dt; if (e.telegraph <= 0) { e.dashT = 0.42; e.dvx = ux * 360; e.dvy = uy * 360; } }
+              else if (e.dashT > 0) { e.dashT -= dt; e.x += e.dvx * dt; e.y += e.dvy * dt; }
+              else {
+                e.x += ux * e.spd * dt; e.y += uy * e.spd * dt;
+                if (e.cd <= 0) {
+                  if (Math.random() < 0.65) {
+                    // Fiery red burst bolts that inflict Fatigue (Cansaço [K]) & Burn!
+                    for (let k = 0; k < 8; k++) {
+                      const a = Math.PI * 2 * k / 8 + simTime * 0.35;
+                      projectiles.push({ player: false, x: e.x, y: e.y - 34, vx: Math.cos(a) * 265, vy: Math.sin(a) * 265, r: 10, dmg: 1, life: 2.8, col: '#ff2b2b', kind: 'lacraia_fire' });
+                    }
+                    e.squash = 1.22; e.cd = 3.1;
+                  } else { e.telegraph = 0.65; e.cd = 3.2; }
+                }
+              }
+            }
+          } else if (e.boss) {
             e.cd -= dt;
             if (e.telegraph > 0) { e.telegraph -= dt; if (e.telegraph <= 0) { e.dashT = 0.44; e.dvx = ux * 380; e.dvy = uy * 380; } }
             else if (e.dashT > 0) { e.dashT -= dt; e.x += e.dvx * dt; e.y += e.dvy * dt; }
@@ -3456,7 +3533,15 @@
             if (sd > 0.1 && sd < ms) { const push = (ms - sd) * 0.45; e.x += (sx / sd) * push; e.y += (sy / sd) * push; o.x -= (sx / sd) * push; o.y -= (sy / sd) * push; }
           }
           e.flip = dx < 0;
-          for (const p of players) if (!p.downed && Math.hypot(p.x - e.x, p.y - e.y) < e.r + 20) hurtPlayer(p, e.dmg);
+          for (const p of players) if (!p.downed && Math.hypot(p.x - e.x, p.y - e.y) < e.r + 20) {
+            hurtPlayer(p, e.dmg);
+            if (e.finalBoss && !p.downed) {
+              p.fatigueTimer = Math.max(p.fatigueTimer || 0, 2.6);
+              p.burnTimer = Math.max(p.burnTimer || 0, 4.2);
+              p.burnTick = p.burnTick || 1.75;
+              showToast('VOCÊ ESTÁ COM O EFEITO DO CHEFE!', 'Cansaço e fogo! Aperte K (ou Acordar)!', 2.8);
+            }
+          }
         }
 
         // Projectiles
@@ -3486,7 +3571,16 @@
               }
             }
           } else if (!dead) {
-            for (const pl of players) if (!pl.downed && Math.hypot(p.x - pl.x, p.y - (pl.y - 24)) < 22 + p.r) { hurtPlayer(pl, p.dmg); dead = true; break; }
+            for (const pl of players) if (!pl.downed && Math.hypot(p.x - pl.x, p.y - (pl.y - 24)) < 22 + p.r) {
+              hurtPlayer(pl, p.dmg);
+              if (p.kind === 'lacraia_fire' && !pl.downed) {
+                pl.fatigueTimer = Math.max(pl.fatigueTimer || 0, 2.6);
+                pl.burnTimer = Math.max(pl.burnTimer || 0, 4.2);
+                pl.burnTick = pl.burnTick || 1.75;
+                showToast('VOCÊ ESTÁ COM O EFEITO DO CHEFE!', 'Cansaço e fogo! Aperte K (ou Acordar)!', 2.8);
+              }
+              dead = true; break;
+            }
           }
           if (dead) {
             if (p.kind === 'bomb') detonateBomb(p);
@@ -3928,13 +4022,17 @@
         ctx.restore(); // end player root
         }
 
-        // Orbiting golden dizzy stars when downed
-        if (p.downed) {
-          ctx.fillStyle = '#ffe659';
+        // Orbiting golden dizzy stars when downed or fatigued by Giant Centipede
+        if (p.downed || p.fatigueTimer > 0) {
+          ctx.fillStyle = p.fatigueTimer > 0 ? '#ff6b6b' : '#ffe659';
           for (let s = 0; s < 3; s++) {
             const a = simTime * 4.5 + s * (Math.PI * 2 / 3);
             const sx = p.x + Math.cos(a) * 24, sy = p.y - 54 + Math.sin(a) * 7;
             ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill();
+          }
+          if (p.fatigueTimer > 0) {
+            ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#1b0b0b';
+            ctx.strokeText('CANSAÇO! [K]', p.x, p.y - 94); ctx.fillStyle = '#ff8787'; ctx.fillText('CANSAÇO! [K]', p.x, p.y - 94);
           }
         }
 
@@ -4264,6 +4362,34 @@
             ctx.lineWidth = 18 * machinePulse + 4;
             ctx.beginPath(); ctx.arc(mx, my - 24, pr, 0, Math.PI * 2); ctx.stroke();
           }
+          ctx.restore();
+        }
+
+        // Pântano da Lacraia — murky swamp landmark with GIGANTIC ruined swamp castle!
+        if (Math.abs(SWAMP_POS.x - cam.x) < halfVW + 620 && Math.abs(SWAMP_POS.y - cam.y) < halfVH + 620) {
+          const sx = SWAMP_POS.x, sy = SWAMP_POS.y;
+          ctx.save();
+          const sg = ctx.createRadialGradient(sx, sy + 20, 80, sx, sy + 20, 560);
+          sg.addColorStop(0, 'rgba(62, 74, 42, 0.92)');
+          sg.addColorStop(0.55, 'rgba(72, 92, 46, 0.65)');
+          sg.addColorStop(1, 'rgba(105, 166, 69, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath(); ctx.ellipse(sx, sy + 20, 560, 440, 0, 0, Math.PI * 2); ctx.fill();
+          const pools = [[-220, 170, 92], [230, 150, 86], [-180, -140, 74], [250, -90, 78]];
+          for (const [ox, oy, pr] of pools) {
+            ctx.fillStyle = 'rgba(46, 68, 38, 0.82)';
+            ctx.beginPath(); ctx.ellipse(sx + ox, sy + oy, pr, pr * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+            const bR = 4 + ((simTime * 10 + ox) % 10);
+            ctx.strokeStyle = 'rgba(155, 224, 96, 0.45)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(sx + ox + Math.sin(simTime + oy) * 14, sy + oy, bR, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = 'rgba(16, 22, 10, 0.40)';
+          ctx.beginPath(); ctx.ellipse(sx, sy + 64, 260, 92, 0, 0, Math.PI * 2); ctx.fill();
+          drawImgAnchored(imgs.est_castelo_pantano, sx, sy + 72, 1.24, 0.88, false);
+          ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#140e08';
+          ctx.strokeText(swampBossDefeated ? 'Pântano (Vencido!)' : 'Pântano • Lacraia Gigante', sx, sy - 375);
+          ctx.fillStyle = swampBossDefeated ? '#ffe066' : '#ff6b6b';
+          ctx.fillText(swampBossDefeated ? 'Pântano (Vencido!)' : 'Pântano • Lacraia Gigante', sx, sy - 375);
           ctx.restore();
         }
 
@@ -4861,6 +4987,17 @@
         builds.forEach(bl => { const [mx,my]=toB(bl.x,bl.y); mapCtx.fillStyle='#e8b87d'; mapCtx.fillRect(mx-3,my-3,6,6); });
         chests.forEach(ch => { if(ch.opened)return; const [mx,my]=toB(ch.x,ch.y); mapCtx.fillStyle=ch.col; mapCtx.strokeStyle='#241208'; mapCtx.lineWidth=1.5; mapCtx.beginPath(); mapCtx.arc(mx,my,4.5,0,Math.PI*2); mapCtx.fill(); mapCtx.stroke(); });
         npcs.forEach(n => { const [mx,my]=toB(n.x,n.y); mapCtx.fillStyle='#ffd43b'; mapCtx.strokeStyle='#241208'; mapCtx.lineWidth=1.5; mapCtx.beginPath(); mapCtx.arc(mx,my,6,0,Math.PI*2); mapCtx.fill(); mapCtx.stroke(); mapCtx.fillStyle='#241208'; mapCtx.font='bold 8px sans-serif'; mapCtx.textAlign='center'; mapCtx.fillText(n.init,mx,my+3); });
+        // Pântano & Chefão Final (Lacraia Gigante)
+        {
+          const [sx, sy] = toB(SWAMP_POS.x, SWAMP_POS.y);
+          mapCtx.fillStyle = 'rgba(72, 92, 46, 0.78)';
+          mapCtx.beginPath(); mapCtx.arc(sx, sy, 22, 0, Math.PI * 2); mapCtx.fill();
+          mapCtx.fillStyle = swampBossDefeated ? '#ffe066' : '#e03131';
+          mapCtx.strokeStyle = '#1b0b0b'; mapCtx.lineWidth = 2;
+          mapCtx.beginPath(); mapCtx.arc(sx, sy, 8, 0, Math.PI * 2); mapCtx.fill(); mapCtx.stroke();
+          mapCtx.fillStyle = '#fff'; mapCtx.font = 'bold 9px sans-serif'; mapCtx.textAlign = 'center';
+          mapCtx.fillText(swampBossDefeated ? 'Vencido!' : 'CHEFÃO', sx, sy - 11);
+        }
         enemies.forEach(e => { const [mx,my]=toB(e.x,e.y); mapCtx.fillStyle=e.boss?'#ffd92e':'#f23838'; mapCtx.beginPath(); mapCtx.arc(mx,my,e.boss?5:2.8,0,Math.PI*2); mapCtx.fill(); });
         players.forEach(p => { const [mx,my]=toB(p.x,p.y); mapCtx.fillStyle=p.mapCol; mapCtx.strokeStyle='#fff'; mapCtx.lineWidth=2; mapCtx.beginPath(); mapCtx.arc(mx,my,5.5,0,Math.PI*2); mapCtx.fill(); mapCtx.stroke(); });
         mapCtx.restore();
@@ -5235,9 +5372,12 @@
           document.getElementById('j3DownAlert').style.display = p3.downed ? 'block' : 'none';
         } else p3El.style.display = 'none';
 
-        const boss = enemies.find(e => e.boss);
+        const boss = enemies.find(e => e.boss && (!e.finalBoss || Math.hypot(e.x - cam.x, e.y - cam.y) < 1050));
         document.getElementById('bossWrap').style.display = boss ? 'block' : 'none';
-        if (boss) document.getElementById('bossFill').style.width = Math.max(0, (boss.hp / Math.max(1, boss.maxHp)) * 100) + '%';
+        if (boss) {
+          document.getElementById('bossName').textContent = boss.finalBoss ? 'LACRAIA DO PÂNTANO (CHEFÃO FINAL)' : 'REI ABACAXI PODRE';
+          document.getElementById('bossFill').style.width = Math.max(0, (boss.hp / Math.max(1, boss.maxHp)) * 100) + '%';
+        }
 
         const ba = document.getElementById('btnAuto');
         ba.textContent = autoAttack ? 'Auto: ON' : 'Auto';
@@ -5339,6 +5479,7 @@
       document.getElementById('btnResume').onclick = () => { setMode('playing'); canvas.focus(); };
       document.getElementById('btnRestartPause').onclick = () => startGame(numPlayers);
       document.getElementById('btnRetry').onclick = () => startGame(numPlayers);
+      document.getElementById('btnVicRetry').onclick = () => startGame(numPlayers);
       document.getElementById('btnInv').onclick = () => { if (mode === 'playing') setMode('inv'); else if (mode === 'inv') setMode('playing'); };
       document.getElementById('btnStartRound').onclick = (e) => { e.stopPropagation(); if (roundPhase === 'prep' && mode === 'playing') { ensureAudio(); startNextRound(); } };
       document.getElementById('btnInvClose').onclick = () => { setMode('playing'); canvas.focus(); };
@@ -5517,6 +5658,18 @@
         if (e.code === 'KeyP') { if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing'); return; }
         if (e.code === 'KeyV') { if (mode === 'playing') setMode('map'); else if (mode === 'map') setMode('playing'); return; }
         if (e.code === 'KeyC') { if (mode === 'playing') setMode('inv'); else if (mode === 'inv') setMode('playing'); return; }
+        if (e.code === 'KeyK' && mode === 'playing') {
+          let woke = false;
+          players.forEach(pl => {
+            if (pl.fatigueTimer > 0) {
+              pl.fatigueTimer = Math.max(0, pl.fatigueTimer - 1.1);
+              woke = true;
+              if (pl.fatigueTimer <= 0) addFloat(pl.x, pl.y - 78, 'ACORDOU!', '#99f58e');
+            }
+          });
+          if (woke) { sfx.key(); syncHud(); }
+          return;
+        }
         if (e.code === 'KeyE') {
           if (mode === 'trade' || mode === 'forge') { setMode('playing'); return; }
           if (mode === 'playing') { triggerNearestInteract(); return; }
