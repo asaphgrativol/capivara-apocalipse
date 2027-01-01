@@ -559,6 +559,7 @@
         <button id="btnMap" class="mini-btn" type="button" title="Mapa (V)">Mapa</button>
         <button id="btnAuto" class="mini-btn" type="button">Auto</button>
         <button id="btnMute" class="mini-btn" type="button">Som</button>
+        <button id="btnSave" class="mini-btn" type="button" title="Salvar Jogo">Salvar</button>
         <button id="btnPause" class="mini-btn" type="button">Pausa</button>
         <button id="btnFull" class="mini-btn" type="button" title="Tela cheia">&#9974;</button>
       </div>
@@ -673,6 +674,7 @@
           <button id="btn2P" class="gold-btn unselected" type="button">2 JOGADORES</button>
           <button id="btn3P" class="gold-btn selected" type="button">3 JOGADORES</button>
         </div>
+        <button id="btnContinueSave" class="gold-btn" style="display:none;padding:11px;font-size:14px;background:linear-gradient(180deg,#7ae8ff 0%,#22b8cf 100%);border-color:#0b4f5c;color:#052c36" type="button">CONTINUAR JOGO SALVO</button>
       </div>
     </div>
 
@@ -682,6 +684,7 @@
         <h2>Jogo Pausado</h2>
         <p>Sua vila continua te esperando!</p>
         <button id="btnResume" class="gold-btn" style="padding:12px" type="button">Continuar (A / Start)</button>
+        <button id="btnSavePause" class="gold-btn" style="padding:10px;font-size:14px;background:linear-gradient(180deg,#7ae8ff 0%,#22b8cf 100%);border-color:#0b4f5c;color:#052c36" type="button">Salvar Jogo</button>
         <button id="btnRestartPause" class="mini-btn" style="padding:10px;font-size:14px" type="button">Reiniciar Partida</button>
       </div>
     </div>
@@ -947,6 +950,118 @@
       }
       function saveBest(v) {
         try { localStorage.setItem(SAVE_KEY, String(Math.floor(v))); } catch (e) {}
+      }
+
+      const SLOT_SAVE_KEY = 'capivara_save_slot_v1';
+      function getSavedGame() {
+        try {
+          const raw = localStorage.getItem(SLOT_SAVE_KEY);
+          if (!raw) return null;
+          const d = JSON.parse(raw);
+          return d && d.version === 1 ? d : null;
+        } catch (e) { return null; }
+      }
+      function updateContinueBtn() {
+        const btn = document.getElementById('btnContinueSave');
+        if (!btn) return;
+        const sv = getSavedGame();
+        if (sv) {
+          btn.style.display = 'block';
+          btn.textContent = `CONTINUAR (Rodada ${sv.roundNum || 1} • Nv ${sv.level || 1} • ${sv.score || 0} pts)`;
+        } else {
+          btn.style.display = 'none';
+        }
+      }
+      function saveGameState(showMsg = false) {
+        try {
+          if (!players || !players.length) return false;
+          const data = {
+            version: 1,
+            savedAt: Date.now(),
+            numPlayers,
+            level, xp, xpNext, score, kills, elapsed,
+            roundNum, roundPhase, roundTimer, pendingUpgrades,
+            playerSpeed, dmgMult, fireMult, dashMaxCd,
+            wood, gold, breadCount, potionCount,
+            invKeys, invMats, gear, unlockedWeapons,
+            houseTurretLv,
+            builds: builds.map(bl => ({ type: bl.type, x: Math.round(bl.x), y: Math.round(bl.y), r: bl.r, hp: bl.hp, cd: bl.cd || 0.3, healT: bl.healT || 0 })),
+            companion: { active: !!companion.active, x: Math.round(companion.x), y: Math.round(companion.y) },
+            players: players.map(p => ({
+              x: Math.round(interior ? interior.returnX : p.x),
+              y: Math.round(interior ? interior.returnY : p.y),
+              hp: p.hp, maxHp: p.maxHp, weaponIdx: p.weaponIdx
+            }))
+          };
+          localStorage.setItem(SLOT_SAVE_KEY, JSON.stringify(data));
+          updateContinueBtn();
+          if (showMsg) {
+            sfx.key();
+            showToast('JOGO SALVO!', `Rodada ${roundNum} • Nv ${level} salvo com sucesso!`, 2.2);
+          }
+          return true;
+        } catch (e) {
+          if (showMsg) showToast('Não foi possível salvar', 'Espaço cheio no navegador', 2.2);
+          return false;
+        }
+      }
+      function loadGameState() {
+        const sv = getSavedGame();
+        if (!sv) return false;
+        ensureAudio();
+        resetState(Math.max(1, Math.min(3, sv.numPlayers || 1)));
+        level = sv.level || 1;
+        xp = sv.xp || 0;
+        xpNext = sv.xpNext || 55;
+        score = sv.score || 0;
+        kills = sv.kills || 0;
+        elapsed = sv.elapsed || 0;
+        roundNum = sv.roundNum || 1;
+        roundPhase = sv.roundPhase === 'prep' ? 'prep' : 'combat';
+        roundTimer = typeof sv.roundTimer === 'number' ? sv.roundTimer : (roundPhase === 'prep' ? ROUND_PREP_DUR : ROUND_COMBAT_DUR);
+        pendingUpgrades = sv.pendingUpgrades || 0;
+        playerSpeed = sv.playerSpeed || 248;
+        dmgMult = sv.dmgMult || 1;
+        fireMult = sv.fireMult || 1;
+        dashMaxCd = sv.dashMaxCd || 1.65;
+        wood = typeof sv.wood === 'number' ? sv.wood : 8;
+        gold = typeof sv.gold === 'number' ? sv.gold : 15;
+        breadCount = typeof sv.breadCount === 'number' ? sv.breadCount : 1;
+        potionCount = typeof sv.potionCount === 'number' ? sv.potionCount : 1;
+        if (sv.invKeys) invKeys = Object.assign({ prata: 0, verde: 0, vermelha: 0, azul: 0 }, sv.invKeys);
+        if (sv.invMats) invMats = Object.assign(invMats, sv.invMats);
+        if (sv.gear) gear = Object.assign({ pickaxe: false, armor: false, boots: false, amulet: false }, sv.gear);
+        if (Array.isArray(sv.unlockedWeapons)) {
+          for (let i = 0; i < Math.min(unlockedWeapons.length, sv.unlockedWeapons.length); i++) {
+            unlockedWeapons[i] = !!sv.unlockedWeapons[i];
+          }
+        }
+        houseTurretLv = sv.houseTurretLv || 0;
+        builds = Array.isArray(sv.builds) ? sv.builds : [];
+        if (sv.companion && sv.companion.active) {
+          companion.active = true;
+          companion.x = sv.companion.x || 1200;
+          companion.y = sv.companion.y || 1100;
+        }
+        if (Array.isArray(sv.players)) {
+          sv.players.forEach((sp, i) => {
+            if (!players[i]) return;
+            players[i].x = typeof sp.x === 'number' ? sp.x : players[i].x;
+            players[i].y = typeof sp.y === 'number' ? sp.y : players[i].y;
+            players[i].maxHp = Math.max(1, sp.maxHp || players[i].maxHp);
+            players[i].hp = Math.max(1, Math.min(players[i].maxHp, sp.hp || players[i].maxHp));
+            if (typeof sp.weaponIdx === 'number' && sp.weaponIdx >= 0 && sp.weaponIdx < WEAPONS.length) {
+              players[i].weaponIdx = sp.weaponIdx;
+            }
+          });
+          if (players[0]) { cam.x = players[0].x; cam.y = players[0].y; }
+        }
+        setMode('playing');
+        syncHud();
+        sfx.levelup();
+        showToast('JOGO CARREGADO!', `Rodada ${roundNum} • Nv ${level} — bom jogo!`, 2.6);
+        canvas.focus();
+        return true;
       }
 
       // Warm, Organic, Anti-Fatigue Web Audio Foley & SFX Engine
@@ -1815,6 +1930,7 @@
         ovForge.classList.toggle('hidden', m !== 'forge');
         touchJoyEl.classList.toggle('playing', m === 'playing');
         if (m !== 'playing') { mouse.down = false; touchAtkHeld = false; touchJoy.active = false; touchJoy.dx = 0; touchJoy.dy = 0; touchKnobEl.style.transform = ''; }
+        if (m === 'title') updateContinueBtn();
         if (m === 'map') renderBigMap();
         if (m === 'inv') renderInv();
         if (m === 'forge') renderForgeList();
@@ -2859,6 +2975,7 @@
         showToast(`RODADA ${roundNum} SOBREVIVIDA!`, `A Máquina destruiu ${wiped} inimigos! Hora dos upgrades!`, 3.4);
         // Always grant at least 1 upgrade for surviving the round
         if (pendingUpgrades <= 0) pendingUpgrades = 1;
+        saveGameState(false);
         openLevelUp();
       }
 
@@ -2868,6 +2985,7 @@
         roundTimer = ROUND_COMBAT_DUR;
         spawnTimer = 0.6;
         sfx.key();
+        saveGameState(false);
         showToast(`RODADA ${roundNum}!`, 'Sobreviva até a Máquina recarregar!', 2.6);
         syncHud();
       }
@@ -5525,7 +5643,9 @@
       btn1P.onclick = () => startGame(1);
       btn2P.onclick = () => startGame(2);
       btn3P.onclick = () => startGame(3);
+      document.getElementById('btnContinueSave').onclick = () => loadGameState();
       document.getElementById('btnResume').onclick = () => { setMode('playing'); canvas.focus(); };
+      document.getElementById('btnSavePause').onclick = () => { ensureAudio(); saveGameState(true); };
       document.getElementById('btnRestartPause').onclick = () => startGame(numPlayers);
       document.getElementById('btnRetry').onclick = () => startGame(numPlayers);
       document.getElementById('btnInv').onclick = () => { if (mode === 'playing') setMode('inv'); else if (mode === 'inv') setMode('playing'); };
@@ -5545,6 +5665,7 @@
       document.getElementById('btnForgeClose').onclick = () => { setMode('playing'); canvas.focus(); };
       document.getElementById('btnAuto').onclick = () => { autoAttack = !autoAttack; showToast('Auto-Ataque ' + (autoAttack ? 'LIGADO' : 'DESLIGADO'), '', 1.4); syncHud(); };
       document.getElementById('btnMute').onclick = () => { muted = !muted; if (!muted) ensureAudio(); syncHud(); };
+      document.getElementById('btnSave').onclick = () => { ensureAudio(); saveGameState(true); };
       document.getElementById('btnPause').onclick = () => { if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing'); };
       document.getElementById('btnFull').onclick = () => {
         try {
